@@ -14,7 +14,7 @@ $python = ".\.venv\Scripts\python.exe"
 & $python check.py
 ```
 
-For synthetic checks alone, requirements.txt suffices. The check runs three unit tests, then repeats eight two-round synthetic configurations on CPU and compares their logs byte for byte. No workstation data or GPU is required. Direct research dependencies are pinned. Record pip freeze for the real environment.
+For synthetic checks alone, requirements.txt suffices. The check runs five unit tests, then repeats eight two-round synthetic configurations on CPU and compares their logs byte for byte. No workstation data or GPU is required. Direct research dependencies are pinned. Record pip freeze for the real environment.
 
 ## MH-01 and MH-02 · Read-only qualification
 
@@ -22,10 +22,10 @@ Set DATA_ROOT to the existing storage root containing processed/ton-iot/hpa-v1-r
 
 ```powershell
 if (-not $env:DATA_ROOT) { throw "Set DATA_ROOT to the DataHub storage root" }
-& $python experiments/benign/pilot.py outputs/qualification --root "$env:DATA_ROOT"
+& $python experiments/benign/pilot.py outputs/qualification-observation --root "$env:DATA_ROOT"
 ```
 
-The DataHub adapter checks the manifest and reads train and development only. Inspect outputs/qualification/allocation.json. Review class counts across clients and width groups before proceeding. No training occurs here. Existing output directories are never reused.
+The DataHub adapter checks the manifest and reads train and development only. Inspect outputs/qualification-observation/allocation.json. Review class counts across clients and width groups before proceeding. No training occurs here. Existing output directories are never reused.
 
 ## MH-03 and MH-04 · Paired feasibility screen
 
