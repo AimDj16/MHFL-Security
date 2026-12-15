@@ -18,7 +18,7 @@ def utility(source):
     cases = {f"{kind}-{pct}" for kind in KINDS for pct in LEVELS}
     for seed in (42, 211):
         for distribution in ("iid", "skew"):
-            for mode in ("C0", "C1", "C2"):
+            for mode in meta.get("controls", ("C0", "C1", "C2")):
                 key = f"{seed}-{distribution}-{mode}"
                 rows = read(source/f"{key}.jsonl")
                 if [r["round"] for r in rows] != list(range(1, rounds+1)):

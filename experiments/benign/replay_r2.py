@@ -33,6 +33,8 @@ def run(args):
     out, ref, prior = [p.resolve() for p in (args.output,args.reference,args.prior)]
     if out.exists() or any(p in out.parents for p in (ref,prior,args.baseline.resolve())):
         raise FileExistsError("Choose a fresh destination outside previous results")
+    controls = {"homogeneous": ("H0",), "heterogeneous": ("C0","C1","C2"),
+                "all": ("H0","C0","C1","C2")}[args.controls]
     configure_device(args.device)
     meta=json.loads((prior/"allocation.json").read_text())
     require(meta["source"]==("synthetic" if args.synthetic else PIN) and
@@ -77,7 +79,7 @@ def run(args):
             clients,check=allocate(y,groups,seed,kind=="skew")
             strata=np.array(report["strata"])
             require(check["allocation"]==report["allocation"],"Assignment mismatch")
-            for mode in ("C0","C1","C2"):
+            for mode in controls:
                 print(key,mode,flush=True)
                 evidence=[]
                 def observer(row,mapped,updates):
@@ -90,7 +92,8 @@ def run(args):
                                    device=args.device, prediction_observer=(
                                        outcomes.observe(key, mode, "clean-0") if outcomes else None))
                 name=f"{key}-{mode}.jsonl"
-                require(json.loads(json.dumps(history))==read(prior/name),"E1.3 replay differs: "+name)
+                if mode != "H0":  # H0 is checked directly against E1.2 FedAvg in experiment.
+                    require(json.loads(json.dumps(history))==read(prior/name),"E1.3 replay differs: "+name)
                 require(len(history)==(2 if args.synthetic else 32),"Incomplete replay")
                 if args.attacks:
                     for kind in KINDS:
@@ -109,7 +112,7 @@ def run(args):
                     for entry in evidence:
                         print(json.dumps(entry,allow_nan=False),file=f)
     require(hashes()==before,"Prior results changed")
-    manifest = dict(source=meta["source"], hashes=before, device=args.device)
+    manifest = dict(source=meta["source"], hashes=before, device=args.device, controls=controls)
     if args.class_evidence:
         manifest["class_evidence_sha256"] = hashlib.sha256((out/"class-evidence.csv").read_bytes()).hexdigest()
     if args.attacks:
@@ -127,6 +130,7 @@ if __name__=="__main__":
     p.add_argument("--baseline",type=Path,default=Path("outputs/benign-observation"))
     p.add_argument("--reference",type=Path,default=Path("outputs/benign-e12"))
     p.add_argument("--prior",type=Path,default=Path("outputs/benign-e13"))
+    p.add_argument("--controls", choices=("homogeneous","heterogeneous","all"), default="heterogeneous")
     p.add_argument("--device", choices=("cpu","cuda"), default="cpu")
     p.add_argument("--class-evidence", action="store_true", help="Aggregate paired development recall by class")
     p.add_argument("--attacks", action="store_true", help="Train separate poisoned trajectories")

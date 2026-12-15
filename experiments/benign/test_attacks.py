@@ -25,6 +25,17 @@ class AttackTests(unittest.TestCase):
             ref = Path(tmp)
             (ref/"diagnostics").mkdir()
             run(*data, True, 2, ref/"test-FedRolex.jsonl", diagnostics=True)
+            from r2 import observe
+            from e2 import placement
+            run(*data, False, 2, ref/"test-FedAvg.jsonl", diagnostics=True)
+            evidence = []
+            def collect(row, mapped, updates):
+                evidence.append(observe(row, mapped, updates, 42, "H0", actual="clean-0"))
+            experiment(*data, "H0", ref, "test", ref, collect)
+            self.assertEqual(len(evidence), 2)
+            for entry in evidence:
+                self.assertEqual(entry["widths"], [32]*30)
+                np.testing.assert_array_equal(entry["ranks"], placement(np.array([8,16,32])[self.strata],42))
             clean = experiment(*data, "C1", ref, "test", ref)
             for kind in KINDS:
                 attack = Attack(kind, 20, 42, self.strata)

@@ -35,12 +35,12 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
     parent = ModelState(ModelSpec("P", "mlp", 0, tuple(backend.describe(state))), state)
     layers = (Layer("0.weight", ("0.bias",)), Layer("2.weight", ("2.bias",)))
     rates = {str(i): (.25, .5, 1.)[g] for i, g in enumerate(strata)}
-    name = key + "-FedRolex.jsonl"
+    name = key + ("-FedAvg.jsonl" if mode == "H0" else "-FedRolex.jsonl")
     ref = read(reference/name)
     diag = read(reference/"diagnostics"/name)
     require(ref[0]["initial"] == hashlib.sha256(b"".join(v.tobytes() for v in state.values())).hexdigest(),
             "Initial model mismatch")
-    widths = (8, 16, 32)
+    widths = (32,) if mode == "H0" else (8, 16, 32)
     members = {w: np.flatnonzero(strata == j).tolist() for j, w in enumerate(widths)}
     independent = {}
     train_y = y if attack is None else attack.training_labels(y, clients)
@@ -49,7 +49,7 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
         for r, expected in enumerate(ref[1:]):
             assignments = tuple(Assignment(str(i), parent.spec) for i in range(30))
             plan = RoundPlan(str(r), r, ArchitectureRelation.STRUCTURALLY_RELATED, assignments)
-            strategy = (FedRolex.prepare(plan, layers, rates, convention="paper")
+            strategy = None if mode == "H0" else (FedRolex.prepare(plan, layers, rates, convention="paper")
                         if mode == "C0" else HeteroFL.prepare(plan, layers, rates))
             if mode == "C2" and not r:
                 for w in widths:
@@ -63,13 +63,15 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
             records = []
             observed = []
             for i, a in enumerate(assignments):
-                assigned = widths[strata[i]]
+                assigned = 32 if mode == "H0" else widths[strata[i]]
                 ids = np.random.default_rng([seed, r, i]).permutation(np.flatnonzero(clients == i))
                 features, targets = mlp.client_batch(ids, train_y)
                 # Diagnostics always use clean labels, even if local training did not.
                 clean_targets = targets if train_y is y else y[ids]
                 for w in (widths if mode == "C0" and attack is None else (assigned,)):
-                    if mode == "C2":
+                    if mode == "H0":
+                        base = parent.state
+                    elif mode == "C2":
                         base = independent[w].state
                     else:
                         donor = i if w == assigned else members[w][0]
@@ -85,9 +87,9 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
                     norm = float(np.linalg.norm(delta))
                     probes[w].record(i, base, local, model, features, clean_targets)
                     d = probes[w].rows[-1]
-                    if attack is None and w == assigned and (mode == "C0" or r == 0):
+                    if attack is None and w == assigned and (mode in ("C0", "H0") or r == 0):
                         require(norm == expected["clients"][i]["norm"], "Replay norm mismatch")
-                        if mode == "C0":
+                        if mode in ("C0", "H0"):
                             require(d == diag[r]["clients"][i], "Diagnostic replay mismatch")
                     if mode == "C2":
                         del d["parent_loss"]
@@ -114,16 +116,22 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
                           for w, p in independent.items()}
             else:
                 require(len(updates) == 30, "Incomplete shared aggregation")
-                parent = strategy.aggregate(parent, updates, backend=backend).result.models[0]
+                if mode == "H0":
+                    parent = run_round(plan, {"P": parent}, updates, backend=backend,
+                                       strategy=FedAvg(backend)).models[0]
+                else:
+                    parent = strategy.aggregate(parent, updates, backend=backend).result.models[0]
                 scores = {32: mlp.evaluate(parent.state, observer=prediction_observer,
                                            round_id=r+1, width=32)}
-                if attack is None and (mode == "C0" or r == 0):
+                if attack is None and (mode in ("C0", "H0") or r == 0):
                     require(scores[32] == expected["macro_f1"], "Parent F1 mismatch")
             info = {w: probes[w].widths[w] for w in widths}
             row = dict(round=r+1, widths=info, dev_f1_after=scores, clients=records)
             print(json.dumps(row, allow_nan=False), file=log, flush=True)
             if observer is not None:
-                observer(row, strategy.mapped if mode != "C2" else None, observed)
+                if mode == "H0":
+                    row["placement_widths"] = np.array([8, 16, 32])[strata].tolist()
+                observer(row, strategy.mapped if mode in ("C0", "C1") else None, observed)
             history.append(row)
     return history
 

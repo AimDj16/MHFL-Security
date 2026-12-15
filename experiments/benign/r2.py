@@ -49,9 +49,14 @@ def observe(row,mapped,updates,seed,mode, *, actual=None):
         raise ValueError("Invalid cohort")
     w = np.array([c["width"] for c in cs])
     sigma = np.array([c["norm"]/np.sqrt(c["dimension"]) for c in cs])
-    ranks = placement(w,seed)
+    ranks = placement(np.asarray(row.get("placement_widths", w)),seed)
     r = row["round"]
-    if mode == "C2":
+    if mode == "H0":
+        if mapped is not None or not np.all(w == 32):
+            raise ValueError("Expected full-width FedAvg")
+        scopes = [(np.arange(30), None)]
+        axis = list(range(32))
+    elif mode == "C2":
         if mapped is not None:
             raise ValueError("Independent models cannot share coordinates")
         scopes = [(np.flatnonzero(w==v),None) for v in WIDTHS]

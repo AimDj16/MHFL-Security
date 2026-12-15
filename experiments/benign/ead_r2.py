@@ -73,6 +73,12 @@ def screen(x,w,method,seed,engine):
     return scores,votes
 
 
+def methods_for(mode):
+    if mode == "H0":
+        return ("raw",)
+    return ("separate",) if mode=="C2" else ("raw","z","mad","separate")
+
+
 def trajectory(path,engine,field="features"):
     key,mode=path.stem.rsplit("-",1)
     seed=int(key.split("-")[0])
@@ -85,7 +91,7 @@ def trajectory(path,engine,field="features"):
         for condition,features in entry[field].items():
             case,pct=condition.split("-")
             mask=np.array(entry["ranks"])<=int(pct)//10
-            methods=("separate",) if mode=="C2" else ("raw","z","mad","separate")
+            methods=methods_for(mode)
             for method in methods:
                 scores,votes=screen(np.array(features),w,method,100*seed+r,engine)
                 df=pd.DataFrame(dict(setting=key,control=mode,round=r,condition=case,
@@ -119,10 +125,10 @@ def summarise(data):
             return a
         a=rates(keys)
         for field in ("recall","fpr"):
-            b=rates(keys+["width"])[field].unstack()
+            b=rates(keys+["width"])[field].unstack().reindex(columns=WIDTHS)
             for w in WIDTHS:
                 a[f"{field}_{w}"]=b[w]
-            a[field+"_gap"]=b.max(axis=1)-b.min(axis=1)
+            a[field+"_gap"]=(b.max(axis=1)-b.min(axis=1)).where(b.count(axis=1)>1)
         frames.append(a.assign(rule=rule).reset_index())
     result=pd.concat(frames,ignore_index=True)
     # Pair each designated set with its original clean decisions.
@@ -150,14 +156,15 @@ def run(source,out,jobs,engine,field="features"):
     if out.exists() or Path(str(out)+".zip").exists() or source.resolve() in out.resolve().parents:
         raise FileExistsError("Use a fresh output outside the verified replay")
     out.mkdir(parents=True)
+    controls = meta.get("controls", ("C0","C1","C2"))
     paths=[source/f"{seed}-{dist}-{c}.jsonl" for seed in (42,211)
-           for dist in ("iid","skew") for c in ("C0","C1","C2")]
+           for dist in ("iid","skew") for c in controls]
     with threadpool_limits(1),parallel_config(backend="loky",inner_max_num_threads=1):
         data=pd.concat(Parallel(n_jobs=jobs,verbose=10)(
             delayed(trajectory)(f,engine,field) for f in paths),ignore_index=True)
     n=2 if meta["source"]=="synthetic" else 32
     conditions = 1 + len(meta["attacks"])*len(meta["percentages"]) if meta.get("propagated") else 7
-    if len(data)!=4*9*n*conditions*30:
+    if len(data)!=4*sum(len(methods_for(c)) for c in controls)*n*conditions*30:
         raise ValueError("Incomplete score grid")
     data["window"]=np.where(data["round"]<=n//2,"early","late")
     data.to_csv(out/"decisions.csv",index=False)

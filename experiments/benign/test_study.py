@@ -38,7 +38,7 @@ class StudyTests(unittest.TestCase):
 
     def test_commands(self):
         args = SimpleNamespace(output=Path("fresh"), root=Path("data"), synthetic=False,
-                               qualified=Path("prior/allocation.json"), device="cuda", attacks=True)
+                               qualified=Path("prior/allocation.json"), device="cuda", controls="all", attacks=True)
         stages = list(commands(args))
         self.assertEqual([s[0] for s in stages], ["class_support.py", "pilot.py", "run_e12.py",
                                                  "run_e13.py", "replay_r2.py", "attack_utility.py"])

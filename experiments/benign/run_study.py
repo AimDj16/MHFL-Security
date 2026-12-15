@@ -52,7 +52,7 @@ def commands(args):
     yield ["run_e12.py", *src, *device, "--baseline", pilot, "--output", ref]
     yield ["run_e13.py", *src, *device, "--baseline", pilot, "--reference", ref, "--output", prior]
     yield ["replay_r2.py", *src, *device, "--baseline", pilot, "--reference", ref,
-           "--prior", prior, "--output", evidence, "--class-evidence",
+           "--prior", prior, "--output", evidence, "--class-evidence", "--controls", args.controls,
            *(["--attacks"] if args.attacks else [])]
     if args.attacks:
         yield ["attack_utility.py", evidence, out/"attack-utility.csv"]
@@ -67,6 +67,7 @@ def main():
     src.add_argument("--root", type=Path)
     p.add_argument("--qualified", type=Path, help="Previously reviewed observation allocation.json")
     p.add_argument("--output", type=Path)
+    p.add_argument("--controls", choices=("all","heterogeneous"), default="all")
     p.add_argument("--attacks", action="store_true", help="Include the existing untargeted conditions")
     args = p.parse_args()
     if args.check:

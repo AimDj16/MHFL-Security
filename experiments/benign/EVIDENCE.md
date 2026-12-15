@@ -96,3 +96,20 @@ sample,group,reference,candidate,reference_variant,candidate_variant,reference_p
 Read the event changes and interactions in both `by_row` and `by_group`. Positive differences mean more of the specified error. Rates are fractions. Keep the source data and label definition blinded during analysis. For confirmatory inference, collect independent seeds and use a separately approved evaluation set. Resample matched groups together when estimating within-run uncertainty. The reserved test partition remains untouched.
 
 [BackdoorBench](https://scispace.com/papers/backdoorbench-a-comprehensive-benchmark-of-backdoor-learning-242432ne) motivates standardized comparisons. [FedNoRo](https://scispace.com/papers/fednoro-towards-noise-robust-federated-learning-by-19fd51vk) discusses class imbalance and heterogeneous label noise in federated learning. The paired contrasts here are proposed study measures. Neither paper establishes any ToN-IoT result.
+
+## H0 homogeneous FedAvg
+
+Fresh run_study.py runs now include H0 alongside C0–C2. Use --controls heterogeneous for the original grid. With --attacks the complete grid has 16 clean and 144 affected trajectories. H0 adds four clean and 36 affected trajectories. The earlier E1.3 archive remains unchanged.
+
+H0 trains all 30 clients on the same width-32 model and aggregates by sample count. Each clean round must match the original E1.2 FedAvg norms, client diagnostics and parent F1. The seeded strata determine placement only, preserving client identities across controls. All clients share the full update for directional scoring. Use raw global detection against C0 and C1. Within-width gaps are undefined for H0. C2 has separate fits and is a different comparison. H0 versus C0 changes aggregation as well as local architecture.
+
+To add only H0 to an existing GPU study, use its completed reference directories and the same GPU environment. Choose new output names. For existing CPU references use --device cpu and the original CPU interpreter. Direct replay_r2.py continues to default to the original C0–C2 grid.
+
+```powershell
+$d = "outputs/gpu-study"
+& $gpuPython experiments/benign/replay_r2.py --device cuda --root "$env:DATA_ROOT" --controls homogeneous --attacks --class-evidence --baseline "$d/benign-observation" --reference "$d/benign-e12" --prior "$d/benign-e13" --output outputs/h0
+if ($LASTEXITCODE -ne 0) { throw "H0 failed" }
+& $gpuPython experiments/benign/attack_utility.py outputs/h0 outputs/h0-utility.csv
+& $gpuPython experiments/benign/ead_r2.py outputs/h0 outputs/h0-directions --jobs 6
+& $gpuPython experiments/benign/ead_r2.py outputs/h0 outputs/h0-magnitudes --magnitudes --jobs 6
+```
