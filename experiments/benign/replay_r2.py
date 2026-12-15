@@ -1,0 +1,79 @@
+"""Replay the archived E1.3 settings with a passive R2 observer."""
+import argparse
+import hashlib
+import json
+import tempfile
+from pathlib import Path
+import numpy as np
+from pilot import PIN, allocate
+from run_e13 import experiment,require
+from e12 import read
+from r2 import observe
+
+
+def run(args):
+    out, ref, prior = [p.resolve() for p in (args.output,args.reference,args.prior)]
+    if out.exists() or any(p in out.parents for p in (ref,prior,args.baseline.resolve())):
+        raise FileExistsError("Choose a fresh destination outside previous results")
+    meta=json.loads((prior/"allocation.json").read_text())
+    require(meta["source"]==("synthetic" if args.synthetic else PIN) and
+            meta["allocation_policy"]=="observation","Wrong allocation")
+    require(set(meta["allocations"])=={f"{s}-{d}" for s in (42,211) for d in ("iid","skew")},"Incomplete plans")
+    def hashes():
+        return {name+"/"+str(f.relative_to(folder)):hashlib.sha256(f.read_bytes()).hexdigest()
+                for name,folder in (("pilot",args.baseline),("e12",ref),("e13",prior))
+                for f in folder.rglob("*") if f.is_file()}
+    before=hashes()
+    for name,digest in json.loads((prior/"reference-sha256.json").read_text()).items():
+        normal = name.replace(chr(92),"/")
+        require(any(k.replace(chr(92),"/")==normal and v==digest for k,v in before.items()),"Baseline changed")
+    if args.synthetic:
+        rng = np.random.default_rng(211)
+        x = rng.normal(size=(1350, 909)).astype("f4")
+        dev, x = x[1200:], x[:1200]
+        y, labels = np.arange(1200)%10, np.arange(150)%10
+        groups = np.arange(len(y))
+        groups[:100] //= 2
+    else:
+        from datahub.adapters.tabular import ton_iot_n5 as n5
+        if n5.MANIFEST_SHA256 != PIN:
+            raise ValueError("Wrong DataHub adapter")
+        pop = n5.load_ton_iot_n5(args.root, category="processed")
+        t, d = (pop.get_partition(k).batch for k in ("train", "development"))
+        x, dev, groups = t.observations, d.observations, t.group_ids
+        y, labels = (np.asarray(b.labels).reshape(-1).astype("int64") for b in (t, d))
+    require(np.isfinite(x).all() and np.isfinite(dev).all(), "Nonfinite data")
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for key,report in meta["allocations"].items():
+            s,kind=key.split("-")
+            seed=int(s)
+            clients,check=allocate(y,groups,seed,kind=="skew")
+            strata=np.array(report["strata"])
+            require(check["allocation"]==report["allocation"],"Assignment mismatch")
+            for mode in ("C0","C1","C2"):
+                print(key,mode,flush=True)
+                evidence=[]
+                def observer(row,mapped,updates):
+                    evidence.append(observe(row,mapped,updates,seed,mode))
+                history=experiment(x,y,dev,labels,clients,strata,seed,mode,ref,key,Path(tmp),observer)
+                name=f"{key}-{mode}.jsonl"
+                require(json.loads(json.dumps(history))==read(prior/name),"E1.3 replay differs: "+name)
+                require(len(history)==(2 if args.synthetic else 32),"Incomplete replay")
+                with (out/name).open("x") as f:
+                    for entry in evidence:
+                        print(json.dumps(entry,allow_nan=False),file=f)
+    require(hashes()==before,"Prior results changed")
+    (out/"verified.json").write_text(json.dumps(dict(source=meta["source"],hashes=before),indent=2))
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    src=p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--root",type=Path)
+    src.add_argument("--synthetic",action="store_true")
+    p.add_argument("--baseline",type=Path,default=Path("outputs/benign-observation"))
+    p.add_argument("--reference",type=Path,default=Path("outputs/benign-e12"))
+    p.add_argument("--prior",type=Path,default=Path("outputs/benign-e13"))
+    p.add_argument("--output",type=Path,default=Path("outputs/e22-r2"))
+    run(p.parse_args())

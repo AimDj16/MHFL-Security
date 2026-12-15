@@ -18,7 +18,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, out):
+def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, out, observer=None):
     from fedagghub.heterofl import HeteroFL
     import torch
     from torch import nn
@@ -82,6 +82,7 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
             probes = {w: Probe(independent[w].state if mode == "C2" else parent.state,
                                restore, evaluate, r if mode == "C0" else 0) for w in widths}
             records = []
+            observed = []
             for i, a in enumerate(assignments):
                 assigned = widths[strata[i]]
                 ids = np.random.default_rng([seed, r, i]).permutation(np.flatnonzero(clients == i))
@@ -115,6 +116,8 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
                                         dimension=len(delta)))
                     if w != assigned:
                         continue
+                    if observer is not None:
+                        observed.append({k: local[k]-base[k] for k in local})
                     if mode == "C2":
                         a2 = Assignment(str(i), independent[w].spec)
                         separate[w].append(Contribution(str(r), r, a2, len(ids), local))
@@ -138,6 +141,8 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
             info = {w: probes[w].widths[w] for w in widths}
             row = dict(round=r+1, widths=info, dev_f1_after=scores, clients=records)
             print(json.dumps(row, allow_nan=False), file=log, flush=True)
+            if observer is not None:
+                observer(row, strategy.mapped if mode != "C2" else None, observed)
             history.append(row)
     return history
 
