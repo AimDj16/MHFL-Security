@@ -9,7 +9,7 @@ import numpy as np
 PIN = "e856e56036034a92c04acc504f1ef865a5f16b04e7df26aff6ce49e3c63c84f5"
 
 
-def allocate(y, groups, seed, skew):
+def _greedy(y, groups, seed, skew):
     rng = np.random.default_rng(seed)
     groups = np.asarray(groups).reshape(-1)
     if len(y) != len(groups) or not np.array_equal(np.unique(y), np.arange(10)):
@@ -47,13 +47,65 @@ def allocate(y, groups, seed, skew):
     rest = np.flatnonzero(owner < 0)
     owner[rest] = rng.permutation(np.repeat(np.arange(30), capacity))
     clients = owner[inv]
+    return clients
+
+
+def _stratified(y, seed):
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(30)
+    clients = np.full(len(y), -1, dtype=int)
+    offset = 0
+    # Continue the cycle across classes so rounding cannot accumulate.
+    for c in rng.permutation(10):
+        rows = rng.permutation(np.flatnonzero(y == c))
+        clients[rows] = order[(offset + np.arange(len(rows))) % 30]
+        offset += len(rows)
+    return clients
+
+
+def allocate(y, groups, seed, skew, policy="observation"):
+    y = np.asarray(y).reshape(-1)
+    groups = np.asarray(groups).reshape(-1)
+    if len(groups) != len(y) or not np.array_equal(np.unique(y), np.arange(10)):
+        raise ValueError("Expected ten classes and one group per row")
+    if policy == "group":
+        clients = _greedy(y, groups, seed, skew)
+    elif policy == "observation":
+        clients = (_greedy(y, np.arange(len(y)), seed, True) if skew
+                   else _stratified(y, seed))
+    else:
+        raise ValueError("Unknown allocation policy")
+
+    # Each position in this vector represents exactly one training row.
+    if clients.shape != y.shape or np.any((clients < 0) | (clients >= 30)):
+        raise ValueError("Invalid row ownership")
+    _, inv = np.unique(groups, return_inverse=True)
+    owners = np.bincount(np.unique(inv * 30 + clients) // 30)
+    shared = owners > 1
+    if policy == "group" and shared.any():
+        raise ValueError("Split feature group")
     observed = np.bincount(10*clients+y, minlength=300).reshape(30, 10)
     sizes = observed.sum(1)
     if sizes.min() < 1 or np.ptp(sizes) > 1:
         raise ValueError("Size imbalance")
     tv = .5*np.abs(observed/sizes[:, None] - observed.sum(0)/len(y)).sum(1)
-    return clients, dict(counts=observed.tolist(), mean_tv=float(tv.mean()),
-                         allocation=hashlib.sha256(clients.astype("<i4").tobytes()).hexdigest())
+    if not np.array_equal(observed.sum(0), np.bincount(y)):
+        raise ValueError("Class totals differ")
+    spread = np.ptp(observed, axis=0)
+    if policy == "observation" and not skew and (
+            tv.max() > .005 or spread.max() > 1 or observed.min() == 0):
+        raise ValueError("Stratified IID qualification failed")
+    return clients, dict(
+        rows_assigned_once=len(clients),
+        shared_feature_groups=int(shared.sum()),
+        rows_in_shared_groups=int(shared[inv].sum()),
+        total_feature_groups=len(owners),
+        client_tv=tv.tolist(), median_tv=float(np.median(tv)),
+        p95_tv=float(np.percentile(tv, 95)), max_tv=float(tv.max()),
+        class_count_spread=spread.tolist(),
+        missing_classes=[np.flatnonzero(row == 0).tolist() for row in observed],
+        counts=observed.tolist(), mean_tv=float(tv.mean()),
+        allocation=hashlib.sha256(clients.astype("<i4").tobytes()).hexdigest())
 
 
 def run(x, y, dev, labels, clients, strata, seed, rolling, rounds, path):
@@ -139,6 +191,8 @@ def main():
     src.add_argument("--synthetic", action="store_true")
     p.add_argument("--train", action="store_true")
     p.add_argument("--qualified", type=Path, help="Reviewed allocation.json for real training")
+    p.add_argument("--allocation-policy", choices=("observation", "group"),
+                   default="observation")
     args = p.parse_args()
     if args.train and not args.synthetic and not args.qualified:
         p.error("Real training requires --qualified PATH_TO_ALLOCATION_JSON")
@@ -164,13 +218,15 @@ def main():
     for seed in (42, 211):
         strata = np.random.default_rng([seed, 90]).permutation(np.repeat(np.arange(3), 10))
         for skew in (False, True):
-            clients, report = allocate(y, groups, seed, skew)
+            clients, report = allocate(y, groups, seed, skew, args.allocation_policy)
+            counts = np.asarray(report["counts"])
+            report["stratum_counts"] = [counts[strata == i].sum(0).tolist() for i in range(3)]
             key = f"{seed}-{'skew' if skew else 'iid'}"
             reports[key] = dict(report, strata=strata.tolist())
             for rolling in (False, True):
                 name = key + ("-FedRolex" if rolling else "-FedAvg")
                 jobs.append((clients, strata, seed, rolling, args.output/(name+".jsonl")))
-    summary = dict(source="synthetic" if args.synthetic else PIN, allocations=reports)
+    summary = dict(allocation_policy=args.allocation_policy, source="synthetic" if args.synthetic else PIN, allocations=reports)
     (args.output/"allocation.json").write_text(json.dumps(summary, indent=2))
     for key, report in reports.items():
         print(key, report["mean_tv"])
