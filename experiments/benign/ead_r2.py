@@ -73,7 +73,7 @@ def screen(x,w,method,seed,engine):
     return scores,votes
 
 
-def trajectory(path,engine):
+def trajectory(path,engine,field="features"):
     key,mode=path.stem.rsplit("-",1)
     seed=int(key.split("-")[0])
     rows=read(path)
@@ -82,7 +82,7 @@ def trajectory(path,engine):
         if entry["round"]!=r:
             raise ValueError("Round mismatch")
         w=np.array(entry["widths"])
-        for condition,features in entry["features"].items():
+        for condition,features in entry[field].items():
             case,pct=condition.split("-")
             mask=np.array(entry["ranks"])<=int(pct)//10
             methods=("separate",) if mode=="C2" else ("raw","z","mad","separate")
@@ -140,9 +140,13 @@ def summarise(data):
     return result
 
 
-def run(source,out,jobs,engine):
+def run(source,out,jobs,engine,field="features"):
     import sklearn
     meta=json.loads((source/"verified.json").read_text())
+    if field == "magnitudes" and not meta.get("propagated"):
+        raise ValueError("Magnitude scoring requires --attacks replay")
+    if meta.get("propagated"):
+        meta["scored_field"] = field
     if out.exists() or Path(str(out)+".zip").exists() or source.resolve() in out.resolve().parents:
         raise FileExistsError("Use a fresh output outside the verified replay")
     out.mkdir(parents=True)
@@ -150,9 +154,10 @@ def run(source,out,jobs,engine):
            for dist in ("iid","skew") for c in ("C0","C1","C2")]
     with threadpool_limits(1),parallel_config(backend="loky",inner_max_num_threads=1):
         data=pd.concat(Parallel(n_jobs=jobs,verbose=10)(
-            delayed(trajectory)(f,engine) for f in paths),ignore_index=True)
+            delayed(trajectory)(f,engine,field) for f in paths),ignore_index=True)
     n=2 if meta["source"]=="synthetic" else 32
-    if len(data)!=4*9*n*7*30:
+    conditions = 1 + len(meta["attacks"])*len(meta["percentages"]) if meta.get("propagated") else 7
+    if len(data)!=4*9*n*conditions*30:
         raise ValueError("Incomplete score grid")
     data["window"]=np.where(data["round"]<=n//2,"early","late")
     data.to_csv(out/"decisions.csv",index=False)
@@ -180,5 +185,6 @@ if __name__=="__main__":
     p.add_argument("output",type=Path)
     p.add_argument("--jobs",type=int,default=1)
     p.add_argument("--engine",choices=("sklearn","pyod"),default="sklearn")
+    p.add_argument("--magnitudes", action="store_true", help="Score full submitted block norms")
     args=p.parse_args()
-    run(args.source,args.output,args.jobs,args.engine)
+    run(args.source,args.output,args.jobs,args.engine,"magnitudes" if args.magnitudes else "features")

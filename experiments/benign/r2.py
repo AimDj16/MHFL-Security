@@ -43,7 +43,7 @@ def distance(x):
     return 1-np.clip(np.sum(unit*peer,axis=1)/scale,-1,1)
 
 
-def observe(row,mapped,updates,seed,mode):
+def observe(row,mapped,updates,seed,mode, *, actual=None):
     cs = [c for c in row["clients"] if c["assigned"]]
     if [c["client"] for c in cs] != list(range(30)) or len(updates)!=30:
         raise ValueError("Invalid cohort")
@@ -73,6 +73,9 @@ def observe(row,mapped,updates,seed,mode):
             blocks = {k:np.array([updates[i][k].ravel() for i in ids],float) for k in FEATURES}
         for j,k in enumerate(FEATURES):
             clean = blocks[k]
+            if actual is not None:
+                features.setdefault(actual,np.empty((30,4)))[ids,j] = distance(clean)
+                continue
             noise = rng.standard_normal(clean.shape)*sigma[ids,None]
             for condition in ("clean","sign","gaussian"):
                 for level in ([0] if condition=="clean" else [1,2,3]):

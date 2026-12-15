@@ -34,3 +34,7 @@ Read the [protocol and decision criteria](experiments/benign/README.md) first. I
 The pilot compares FedAvg with FedRolex in paper mode. The first diagnostic flags a fixed fraction offline using norm and RMS. It cannot establish poisoning detection performance. Neither the reserved test set nor a paid compute service is used.
 
 Migrated from [FedAggHub PR #13](https://github.com/AimDj16/FedAggHub/pull/13). Aggregation remains in FedAggHub. Dataset handling remains in AI-Security-DataHub.
+
+## Untargeted poisoning experiments
+
+See the [attack protocol and commands](experiments/benign/ATTACKS.md) for separate label-flipping, Gaussian-noise and sign-flipping training runs and paired detector evaluation.

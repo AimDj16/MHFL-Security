@@ -9,6 +9,21 @@ from pilot import PIN, allocate
 from run_e13 import experiment,require
 from e12 import read
 from r2 import observe
+from attacks import Attack, KINDS, LEVELS
+from e15 import FEATURES
+
+
+def collect(entry, row, mapped, updates, seed, mode, name):
+    measured = observe(row, mapped, updates, seed, mode, actual=name)
+    if not entry:
+        entry.update(measured, magnitudes={}, dev_f1_after={})
+    else:
+        for field in ("round", "shared_hidden", "widths", "ranks"):
+            require(entry[field] == measured[field], "Unpaired attack trajectory")
+        entry["features"].update(measured["features"])
+    entry["magnitudes"][name] = [[c["delta_norms"][k] for k in FEATURES]
+                                 for c in row["clients"] if c["assigned"]]
+    entry["dev_f1_after"][name] = row["dev_f1_after"]
 
 
 def run(args):
@@ -55,16 +70,36 @@ def run(args):
                 print(key,mode,flush=True)
                 evidence=[]
                 def observer(row,mapped,updates):
-                    evidence.append(observe(row,mapped,updates,seed,mode))
+                    if args.attacks:
+                        evidence.append({})
+                        collect(evidence[-1], row, mapped, updates, seed, mode, "clean-0")
+                    else:
+                        evidence.append(observe(row,mapped,updates,seed,mode))
                 history=experiment(x,y,dev,labels,clients,strata,seed,mode,ref,key,Path(tmp),observer)
                 name=f"{key}-{mode}.jsonl"
                 require(json.loads(json.dumps(history))==read(prior/name),"E1.3 replay differs: "+name)
                 require(len(history)==(2 if args.synthetic else 32),"Incomplete replay")
+                if args.attacks:
+                    for kind in KINDS:
+                        for percent in LEVELS:
+                            attack = Attack(kind, percent, seed, strata)
+                            def record(row, mapped, updates):
+                                collect(evidence[row["round"]-1], row, mapped, updates,
+                                        seed, mode, attack.name)
+                            folder = Path(tmp)/attack.name
+                            folder.mkdir(exist_ok=True)
+                            experiment(x,y,dev,labels,clients,strata,seed,mode,ref,key,
+                                       folder,record,attack=attack)
                 with (out/name).open("x") as f:
                     for entry in evidence:
                         print(json.dumps(entry,allow_nan=False),file=f)
     require(hashes()==before,"Prior results changed")
-    (out/"verified.json").write_text(json.dumps(dict(source=meta["source"],hashes=before),indent=2))
+    manifest = dict(source=meta["source"], hashes=before)
+    if args.attacks:
+        manifest.update(propagated=True, attacks=KINDS, percentages=LEVELS,
+                        placement_stream=202, label_stream=301, gaussian_stream=302,
+                        feature_order=FEATURES, noise_energy_ratio=1)
+    (out/"verified.json").write_text(json.dumps(manifest,indent=2))
 
 
 if __name__=="__main__":
@@ -75,5 +110,9 @@ if __name__=="__main__":
     p.add_argument("--baseline",type=Path,default=Path("outputs/benign-observation"))
     p.add_argument("--reference",type=Path,default=Path("outputs/benign-e12"))
     p.add_argument("--prior",type=Path,default=Path("outputs/benign-e13"))
-    p.add_argument("--output",type=Path,default=Path("outputs/e22-r2"))
-    run(p.parse_args())
+    p.add_argument("--attacks", action="store_true", help="Train separate poisoned trajectories")
+    p.add_argument("--output",type=Path)
+    args = p.parse_args()
+    if args.output is None:
+        args.output = Path("outputs/attacks" if args.attacks else "outputs/e22-r2")
+    run(args)

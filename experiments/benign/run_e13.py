@@ -18,7 +18,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, out, observer=None):
+def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, out, observer=None, *, attack=None):
     from fedagghub.heterofl import HeteroFL
     import torch
     from torch import nn
@@ -65,6 +65,7 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
     widths = (8, 16, 32)
     members = {w: np.flatnonzero(strata == j).tolist() for j, w in enumerate(widths)}
     independent = {}
+    train_y = y if attack is None else attack.training_labels(y, clients)
     history = []
     with (out/f"{key}-{mode}.jsonl").open("x") as log:
         for r, expected in enumerate(ref[1:]):
@@ -86,7 +87,7 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
             for i, a in enumerate(assignments):
                 assigned = widths[strata[i]]
                 ids = np.random.default_rng([seed, r, i]).permutation(np.flatnonzero(clients == i))
-                for w in (widths if mode == "C0" else (assigned,)):
+                for w in (widths if mode == "C0" and attack is None else (assigned,)):
                     if mode == "C2":
                         base = independent[w].state
                     else:
@@ -97,16 +98,21 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
                     for start in range(0, len(ids), 128):
                         batch = ids[start:start+128]
                         opt.zero_grad()
-                        loss = nn.functional.cross_entropy(model(torch.tensor(x[batch])), torch.tensor(y[batch]))
+                        loss = nn.functional.cross_entropy(model(torch.tensor(x[batch])), torch.tensor(train_y[batch]))
                         require(loss.isfinite(), "Nonfinite loss")
                         loss.backward()
                         opt.step()
                     local = arrays(model)
+                    if attack is not None:
+                        submitted = attack.submission(base, local, i, r + 1)
+                        if submitted is not local:
+                            local = submitted
+                            model = restore(local)
                     delta = np.concatenate([(v-base[k]).ravel() for k, v in local.items()])
                     norm = float(np.linalg.norm(delta))
                     probes[w].record(i, base, local, model, x[ids], y[ids])
                     d = probes[w].rows[-1]
-                    if w == assigned and (mode == "C0" or r == 0):
+                    if attack is None and w == assigned and (mode == "C0" or r == 0):
                         require(norm == expected["clients"][i]["norm"], "Replay norm mismatch")
                         if mode == "C0":
                             require(d == diag[r]["clients"][i], "Diagnostic replay mismatch")
@@ -136,7 +142,7 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
                 require(len(updates) == 30, "Incomplete shared aggregation")
                 parent = strategy.aggregate(parent, updates, backend=backend).result.models[0]
                 scores = {32: evaluate(parent.state)}
-                if mode == "C0" or r == 0:
+                if attack is None and (mode == "C0" or r == 0):
                     require(scores[32] == expected["macro_f1"], "Parent F1 mismatch")
             info = {w: probes[w].widths[w] for w in widths}
             row = dict(round=r+1, widths=info, dev_f1_after=scores, clients=records)
