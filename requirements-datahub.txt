@@ -1,0 +1,2 @@
+-r requirements.txt
+ai-security-datahub @ git+https://github.com/AimDj16/AI-Security-DataHub.git@f6bd1540801b49d30a98de21a1981d0378be963d

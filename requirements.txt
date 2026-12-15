@@ -1,0 +1,3 @@
+numpy==2.3.5
+torch==2.15.0
+fedagghub @ git+https://github.com/AimDj16/FedAggHub.git@cf4a32e9a95160c6771c9bbf145ea925c748fcd6
