@@ -18,10 +18,10 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, out, observer=None, *, attack=None):
+def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, out,
+               observer=None, *, attack=None, device="cpu", prediction_observer=None):
     from fedagghub.heterofl import HeteroFL
-    import torch
-    from torch import nn
+    from torch_device import LocalMLP, arrays
     from fedagghub.averaging import FedAvg
     from fedagghub.backends.numpy import NumPyBackend
     from fedagghub.core import (ArchitectureRelation, Assignment, Contribution,
@@ -29,31 +29,9 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
     from fedagghub.fedrolex import FedRolex
     from fedagghub.heterofl import Layer
 
-    torch.set_num_threads(1)
-    torch.manual_seed(seed)
-    torch.use_deterministic_algorithms(True)
+    mlp = LocalMLP(x, dev, labels, seed, device)
     backend = NumPyBackend()
-
-    def net(width):
-        return nn.Sequential(nn.Linear(x.shape[1], width), nn.ReLU(), nn.Linear(width, 10))
-
-    def arrays(model):
-        return {k: v.detach().numpy().copy() for k, v in model.state_dict().items()}
-
-    def restore(state):
-        model = net(len(state["0.bias"]))
-        model.load_state_dict({k: torch.from_numpy(v.copy()) for k, v in state.items()})
-        return model
-
-    def evaluate(state):
-        with torch.no_grad():
-            logits = restore(state)(torch.tensor(dev))
-            if not logits.isfinite().all():
-                raise ValueError("Nonfinite predictions")
-            cm = np.bincount(10*labels + logits.argmax(1).numpy(), minlength=100).reshape(10, 10)
-            return float((2*cm.diagonal() / np.maximum(cm.sum(0)+cm.sum(1), 1)).mean())
-
-    state = arrays(net(32))
+    state = arrays(mlp.net(32))
     parent = ModelState(ModelSpec("P", "mlp", 0, tuple(backend.describe(state))), state)
     layers = (Layer("0.weight", ("0.bias",)), Layer("2.weight", ("2.bias",)))
     rates = {str(i): (.25, .5, 1.)[g] for i, g in enumerate(strata)}
@@ -81,36 +59,31 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
             updates = []
             separate = {w: [] for w in widths}
             probes = {w: Probe(independent[w].state if mode == "C2" else parent.state,
-                               restore, evaluate, r if mode == "C0" else 0) for w in widths}
+                               mlp.restore, mlp.evaluate, r if mode == "C0" else 0) for w in widths}
             records = []
             observed = []
             for i, a in enumerate(assignments):
                 assigned = widths[strata[i]]
                 ids = np.random.default_rng([seed, r, i]).permutation(np.flatnonzero(clients == i))
+                features, targets = mlp.client_batch(ids, train_y)
+                # Diagnostics always use clean labels, even if local training did not.
+                clean_targets = targets if train_y is y else y[ids]
                 for w in (widths if mode == "C0" and attack is None else (assigned,)):
                     if mode == "C2":
                         base = independent[w].state
                     else:
                         donor = i if w == assigned else members[w][0]
                         base = strategy.extract(parent, str(donor), backend=backend)
-                    model = restore(base)
-                    opt = torch.optim.SGD(model.parameters(), lr=.05)
-                    for start in range(0, len(ids), 128):
-                        batch = ids[start:start+128]
-                        opt.zero_grad()
-                        loss = nn.functional.cross_entropy(model(torch.tensor(x[batch])), torch.tensor(train_y[batch]))
-                        require(loss.isfinite(), "Nonfinite loss")
-                        loss.backward()
-                        opt.step()
+                    model = mlp.fit(base, features, targets)
                     local = arrays(model)
                     if attack is not None:
                         submitted = attack.submission(base, local, i, r + 1)
                         if submitted is not local:
                             local = submitted
-                            model = restore(local)
+                            model = mlp.restore(local)
                     delta = np.concatenate([(v-base[k]).ravel() for k, v in local.items()])
                     norm = float(np.linalg.norm(delta))
-                    probes[w].record(i, base, local, model, x[ids], y[ids])
+                    probes[w].record(i, base, local, model, features, clean_targets)
                     d = probes[w].rows[-1]
                     if attack is None and w == assigned and (mode == "C0" or r == 0):
                         require(norm == expected["clients"][i]["norm"], "Replay norm mismatch")
@@ -137,11 +110,13 @@ def experiment(x, y, dev, labels, clients, strata, seed, mode, reference, key, o
                     result = run_round(sub, {"P": independent[w]}, group,
                                        backend=backend, strategy=FedAvg(backend))
                     independent[w] = result.models[0]
-                scores = {w: evaluate(p.state) for w, p in independent.items()}
+                scores = {w: mlp.evaluate(p.state, observer=prediction_observer, round_id=r+1, width=w)
+                          for w, p in independent.items()}
             else:
                 require(len(updates) == 30, "Incomplete shared aggregation")
                 parent = strategy.aggregate(parent, updates, backend=backend).result.models[0]
-                scores = {32: evaluate(parent.state)}
+                scores = {32: mlp.evaluate(parent.state, observer=prediction_observer,
+                                           round_id=r+1, width=32)}
                 if attack is None and (mode == "C0" or r == 0):
                     require(scores[32] == expected["macro_f1"], "Parent F1 mismatch")
             info = {w: probes[w].widths[w] for w in widths}
@@ -189,8 +164,10 @@ def paired(key, history):
 
 
 def run(args):
+    from torch_device import configure_device
     from contextlib import redirect_stdout
     import io
+    configure_device(args.device)
     base, ref, out = (p.resolve() for p in (args.baseline, args.reference, args.output))
     archive = Path(str(out)+".zip")
     if out.exists() or archive.exists() or base in out.parents or ref in out.parents:
@@ -234,7 +211,8 @@ def run(args):
                 and strata.tolist() == report["strata"], "Training assignment mismatch")
         for mode in ("C0", "C1", "C2"):
             print("Running", key, mode, flush=True)
-            history = experiment(x, y, dev, labels, clients, strata, seed, mode, ref, key, out)
+            history = experiment(x, y, dev, labels, clients, strata, seed, mode, ref, key, out,
+                                 device=args.device)
             summaries.extend(summarise(key, mode, history))
             if mode == "C0":
                 pairs.extend(paired(key, history))
@@ -257,6 +235,7 @@ if __name__ == "__main__":
     src = parser.add_mutually_exclusive_group(required=True)
     src.add_argument("--root", type=Path)
     src.add_argument("--synthetic", action="store_true")
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--baseline", type=Path, default=Path("outputs/benign-observation"))
     parser.add_argument("--reference", type=Path, default=Path("outputs/benign-e12"))
     parser.add_argument("--output", type=Path, default=Path("outputs/benign-e13"))

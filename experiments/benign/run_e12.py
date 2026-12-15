@@ -14,7 +14,10 @@ HERE = Path(__file__).resolve().parent
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", required=True, type=Path)
+    src = parser.add_mutually_exclusive_group(required=True)
+    src.add_argument("--root", type=Path)
+    src.add_argument("--synthetic", action="store_true")
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--baseline", type=Path, default=Path("outputs/benign-observation"))
     parser.add_argument("--output", type=Path, default=Path("outputs/benign-e12"))
     args = parser.parse_args()
@@ -35,7 +38,8 @@ def main():
         return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
     before = hashes()
-    subprocess.run([sys.executable, str(HERE/"pilot.py"), str(out), "--root", str(args.root),
+    source = ["--synthetic"] if args.synthetic else ["--root", str(args.root)]
+    subprocess.run([sys.executable, str(HERE/"pilot.py"), str(out), *source, "--device", args.device,
                     "--allocation-policy", "observation", "--qualified", str(meta),
                     "--train", "--diagnostics"], check=True)
     subprocess.run([sys.executable, str(HERE/"e12.py"), str(base), str(out)], check=True)

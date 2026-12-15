@@ -38,3 +38,7 @@ Migrated from [FedAggHub PR #13](https://github.com/AimDj16/FedAggHub/pull/13). 
 ## Untargeted poisoning experiments
 
 See the [attack protocol and commands](experiments/benign/ATTACKS.md) for separate label-flipping, Gaussian-noise and sign-flipping training runs and paired detector evaluation.
+
+## CUDA and class-level evidence
+
+The [workstation guide and research protocol](experiments/benign/EVIDENCE.md) covers the read-only ToN-IoT class audit, fresh CPU or NVIDIA CUDA runs, matched recall changes and interpretation of independent blinded evaluation panels.

@@ -3,7 +3,7 @@ import json
 
 import numpy as np
 import torch
-from torch.nn.functional import cross_entropy
+from torch_device import cross_entropy
 
 
 def loss(model, x, y):
@@ -36,7 +36,8 @@ class Probe:
             if width not in self.widths:
                 self.widths[width] = dict(hidden_indices=idx.tolist(),
                                           dev_f1_before=self.evaluate(base))
-            x, y = torch.from_numpy(x), torch.from_numpy(y)
+            device = next(trained.parameters()).device
+            x, y = torch.as_tensor(x, device=device), torch.as_tensor(y, device=device)
             start = self.restore(base)
             full = self.restore(self.parent)
             parts = {k: float(np.linalg.norm(local[k] - v)) for k, v in base.items()}

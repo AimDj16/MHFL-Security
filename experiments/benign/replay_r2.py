@@ -1,5 +1,6 @@
 """Replay the archived E1.3 settings with a passive R2 observer."""
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import tempfile
@@ -11,6 +12,8 @@ from e12 import read
 from r2 import observe
 from attacks import Attack, KINDS, LEVELS
 from e15 import FEATURES
+from class_evidence import ClassEvidence
+from torch_device import configure_device
 
 
 def collect(entry, row, mapped, updates, seed, mode, name):
@@ -30,6 +33,7 @@ def run(args):
     out, ref, prior = [p.resolve() for p in (args.output,args.reference,args.prior)]
     if out.exists() or any(p in out.parents for p in (ref,prior,args.baseline.resolve())):
         raise FileExistsError("Choose a fresh destination outside previous results")
+    configure_device(args.device)
     meta=json.loads((prior/"allocation.json").read_text())
     require(meta["source"]==("synthetic" if args.synthetic else PIN) and
             meta["allocation_policy"]=="observation","Wrong allocation")
@@ -49,6 +53,8 @@ def run(args):
         y, labels = np.arange(1200)%10, np.arange(150)%10
         groups = np.arange(len(y))
         groups[:100] //= 2
+        dev_groups = np.arange(len(labels))
+        names = tuple(f"class_{i}" for i in range(10))
     else:
         from datahub.adapters.tabular import ton_iot_n5 as n5
         if n5.MANIFEST_SHA256 != PIN:
@@ -57,9 +63,14 @@ def run(args):
         t, d = (pop.get_partition(k).batch for k in ("train", "development"))
         x, dev, groups = t.observations, d.observations, t.group_ids
         y, labels = (np.asarray(b.labels).reshape(-1).astype("int64") for b in (t, d))
+        dev_groups, names = d.group_ids, pop.schema.class_names
     require(np.isfinite(x).all() and np.isfinite(dev).all(), "Nonfinite data")
     out.mkdir(parents=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+        outcomes = None
+        if args.class_evidence:
+            stream = stack.enter_context((out/"class-evidence.csv").open("x", newline=""))
+            outcomes = ClassEvidence(stream, labels, dev_groups, names)
         for key,report in meta["allocations"].items():
             s,kind=key.split("-")
             seed=int(s)
@@ -75,7 +86,9 @@ def run(args):
                         collect(evidence[-1], row, mapped, updates, seed, mode, "clean-0")
                     else:
                         evidence.append(observe(row,mapped,updates,seed,mode))
-                history=experiment(x,y,dev,labels,clients,strata,seed,mode,ref,key,Path(tmp),observer)
+                history=experiment(x,y,dev,labels,clients,strata,seed,mode,ref,key,Path(tmp),observer,
+                                   device=args.device, prediction_observer=(
+                                       outcomes.observe(key, mode, "clean-0") if outcomes else None))
                 name=f"{key}-{mode}.jsonl"
                 require(json.loads(json.dumps(history))==read(prior/name),"E1.3 replay differs: "+name)
                 require(len(history)==(2 if args.synthetic else 32),"Incomplete replay")
@@ -89,12 +102,16 @@ def run(args):
                             folder = Path(tmp)/attack.name
                             folder.mkdir(exist_ok=True)
                             experiment(x,y,dev,labels,clients,strata,seed,mode,ref,key,
-                                       folder,record,attack=attack)
+                                       folder,record,attack=attack,device=args.device,
+                                       prediction_observer=(
+                                           outcomes.observe(key, mode, attack.name) if outcomes else None))
                 with (out/name).open("x") as f:
                     for entry in evidence:
                         print(json.dumps(entry,allow_nan=False),file=f)
     require(hashes()==before,"Prior results changed")
-    manifest = dict(source=meta["source"], hashes=before)
+    manifest = dict(source=meta["source"], hashes=before, device=args.device)
+    if args.class_evidence:
+        manifest["class_evidence_sha256"] = hashlib.sha256((out/"class-evidence.csv").read_bytes()).hexdigest()
     if args.attacks:
         manifest.update(propagated=True, attacks=KINDS, percentages=LEVELS,
                         placement_stream=202, label_stream=301, gaussian_stream=302,
@@ -110,6 +127,8 @@ if __name__=="__main__":
     p.add_argument("--baseline",type=Path,default=Path("outputs/benign-observation"))
     p.add_argument("--reference",type=Path,default=Path("outputs/benign-e12"))
     p.add_argument("--prior",type=Path,default=Path("outputs/benign-e13"))
+    p.add_argument("--device", choices=("cpu","cuda"), default="cpu")
+    p.add_argument("--class-evidence", action="store_true", help="Aggregate paired development recall by class")
     p.add_argument("--attacks", action="store_true", help="Train separate poisoned trajectories")
     p.add_argument("--output",type=Path)
     args = p.parse_args()
