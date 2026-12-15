@@ -108,7 +108,7 @@ def allocate(y, groups, seed, skew, policy="observation"):
         allocation=hashlib.sha256(clients.astype("<i4").tobytes()).hexdigest())
 
 
-def run(x, y, dev, labels, clients, strata, seed, rolling, rounds, path):
+def run(x, y, dev, labels, clients, strata, seed, rolling, rounds, path, diagnostics=False):
     import torch
     from torch import nn
     from fedagghub.averaging import FedAvg
@@ -146,13 +146,20 @@ def run(x, y, dev, labels, clients, strata, seed, rolling, rounds, path):
     parent = ModelState(ModelSpec("P", "mlp", 0, tuple(backend.describe(state))), state)
     layers = (Layer("0.weight", ("0.bias",)), Layer("2.weight", ("2.bias",)))
     rates = {str(i): (.25, .5, 1.)[g] for i, g in enumerate(strata)}
-    with path.open("x") as log:
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        log = stack.enter_context(path.open("x"))
+        if diagnostics:
+            from diagnostics import Probe
+            side = stack.enter_context((path.parent/"diagnostics"/path.name).open("x"))
         print(json.dumps(dict(round=0, macro_f1=evaluate(state), allocation=hashlib.sha256(clients.astype("<i4").tobytes()).hexdigest(), initial=hashlib.sha256(b"".join(v.tobytes() for v in state.values())).hexdigest())), file=log)
         for r in range(rounds):
             assignments = tuple(Assignment(str(i), parent.spec) for i in range(30))
             plan = RoundPlan(str(r), r, ArchitectureRelation.STRUCTURALLY_RELATED, assignments)
             if rolling:
                 strategy = FedRolex.prepare(plan, layers, rates, convention="paper")
+            if diagnostics:
+                probe = Probe(parent.state, restore, evaluate, r if rolling else 0)
             updates, records = [], []
             for i, a in enumerate(assignments):
                 base = strategy.extract(parent, str(i), backend=backend) if rolling else parent.state
@@ -173,11 +180,15 @@ def run(x, y, dev, labels, clients, strata, seed, rolling, rounds, path):
                     raise ValueError("Nonfinite update")
                 records.append(dict(client=i, width=len(local["0.bias"]), stratum=int(strata[i]),
                                     norm=float(np.linalg.norm(delta)), dimension=len(delta)))
+                if diagnostics:
+                    probe.record(i, base, local, model, x[ids], y[ids])
                 updates.append(Contribution(str(r), r, a, len(ids), local))
             if rolling:
                 out = strategy.aggregate(parent, updates, backend=backend).result
             else:
                 out = run_round(plan, {"P": parent}, updates, backend=backend, strategy=FedAvg(backend))
+            if diagnostics:
+                probe.write(side, r + 1)
             parent = out.models[0]
             print(json.dumps(dict(round=r+1, macro_f1=evaluate(parent.state), clients=records)),
                   file=log, flush=True)
@@ -193,7 +204,10 @@ def main():
     p.add_argument("--qualified", type=Path, help="Reviewed allocation.json for real training")
     p.add_argument("--allocation-policy", choices=("observation", "group"),
                    default="observation")
+    p.add_argument("--diagnostics", action="store_true")
     args = p.parse_args()
+    if args.diagnostics and not args.train:
+        p.error("--diagnostics requires --train")
     if args.train and not args.synthetic and not args.qualified:
         p.error("Real training requires --qualified PATH_TO_ALLOCATION_JSON")
     if args.synthetic:
@@ -240,8 +254,10 @@ def main():
         if json.loads(args.qualified.read_text()) != summary:
             raise ValueError("Allocation differs from qualification")
     if args.train:
+        if args.diagnostics:
+            (args.output/"diagnostics").mkdir()
         for clients, strata, seed, rolling, path in jobs:
-            run(x, y, dev, labels, clients, strata, seed, rolling, 2 if args.synthetic else 32, path)
+            run(x, y, dev, labels, clients, strata, seed, rolling, 2 if args.synthetic else 32, path, args.diagnostics)
 
 
 if __name__ == "__main__":
