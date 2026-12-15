@@ -54,3 +54,30 @@ norms combine weight and bias in quadrature. Compare the initial round and
 rounds 17–32 separately for each seed and distribution. Full-width extraction
 is a negative control for the loss gap. Width and rolling schedule remain
 coupled, so associations cannot identify the causal effect of rotation.
+
+## E1.3 paired benign controls
+
+Run from repository root with the original environment and both completed log directories present.
+
+```powershell
+python experiments/benign/run_e13.py --root E:\DataHub
+```
+
+Inputs default to outputs/benign-observation and outputs/benign-e12. The runner
+checks their allocations, trajectories and diagnostic mappings. It requires a
+fresh outputs/benign-e13 directory and ZIP path. Use --output to choose another
+fresh path. The synthetic integration test is experiments/benign/test_e13.py.
+
+* C0 replays the assigned FedRolex clients and checks recorded norms, client diagnostics and post-round parent development F1 against E1.2. Only assigned updates enter aggregation.
+* C1 fixes the prefix indices via the FedAggHub HeteroFL mapper. This keeps a shared parent and mapped aggregation. Rotation and the resulting parameter coverage change together.
+* C2 initialises three independent models from the same first-round prefixes. Each receives sample-weighted FedAvg from its ten assigned clients every round. The extraction gap is undefined. Each independent model has fewer contributing clients and different data coverage than the shared parent.
+* C3 evaluates every C0 client at widths 8, 16 and 32 with identical example order, starting from the same rolling parent. Two extra fits per client are discarded. The paired CSV subtracts width 32 from each narrower width. This is a local comparison conditional on the C0 trajectory.
+
+Use widths.csv for the median raw norm, local losses, pre-training development
+F1 and top-three flag rates within each assigned width. Compare the mean
+small-minus-large norm gap over rounds 17–32 separately per seed and distribution.
+Use C0 versus C1 for rotation, C1 versus C2 for shared training and C3-matched.csv
+for within-client differences. Retain rounds 1–8 for the early comparison.
+Inspect losses alongside norms. Treat seeds as replication units. Neither clients
+nor rounds provide independent replications of the full training procedure.
+No test data are loaded. All 30 clients participate in every round.
