@@ -5,13 +5,14 @@ import torch
 from torch_device import arrays
 
 
-def clients(model, state, ids, y, seed, r, width, measure, fallback=()):
+def clients(model, state, ids, y, seed, r, width, measure, fallback=(), *, client_ids=None):
     def clock():
         if model.device.type == "cuda":
             torch.cuda.synchronize()
         return perf_counter()
 
-    order = [np.random.default_rng([seed,r-1,i]).permutation(a) for i,a in enumerate(ids)]
+    keys = range(len(ids)) if client_ids is None else client_ids
+    order = [np.random.default_rng([seed,r-1,int(keys[i])]).permutation(a) for i,a in enumerate(ids)]
     def sequential(i):
         x,t = model.client_batch(order[i],y)
         before = measure(model.restore(state),x,t)
