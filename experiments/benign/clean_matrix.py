@@ -107,7 +107,7 @@ def fit(model,ids,y,seed,r,plan,exceptions=(),serial=False):
     rows = []
     for w,members in groups.items():
         replay = [j for j,i in enumerate(members) if i in exceptions]
-        batch = 1 if serial else len(members)
+        batch = 1 if serial or len(replay)==len(members) else len(members)
         for j,before,after,local,t in clients(model,bases[w],[ids[i] for i in members],
                 y,seed,r,batch,measure,replay,client_ids=members):
             rows.append((members[j],before,after,local,t))
@@ -133,7 +133,7 @@ def qualify(model,state,ids,y,seed,widths):
     return dict(replay=sorted(failed),audit=log)
 
 
-def train(folder,model,state,ids,y,seed,widths,exceptions,context,rounds):
+def train(folder,model,state,ids,y,seed,widths,exceptions,context,rounds,*,planner=round_plan):
     cuda = model.device.type=="cuda"
     def clock():
         if cuda:
@@ -161,7 +161,7 @@ def train(folder,model,state,ids,y,seed,widths,exceptions,context,rounds):
         start = clock()
         records,payload,agg = [],0,0.
         if r:
-            plan = round_plan(state,r,widths)
+            plan = planner(state,r,widths)
             rows = fit(model,ids,y,seed,r,plan,exceptions)
             for i,before,after,local,t in rows:
                 w = widths[i]
