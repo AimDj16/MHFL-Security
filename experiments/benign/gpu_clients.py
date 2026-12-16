@@ -5,23 +5,26 @@ import torch
 from torch_device import arrays
 
 
-def clients(model, state, ids, y, seed, r, width, measure):
+def clients(model, state, ids, y, seed, r, width, measure, fallback=()):
     def clock():
         if model.device.type == "cuda":
             torch.cuda.synchronize()
         return perf_counter()
 
     order = [np.random.default_rng([seed,r-1,i]).permutation(a) for i,a in enumerate(ids)]
+    def sequential(i):
+        x,t = model.client_batch(order[i],y)
+        before = measure(model.restore(state),x,t)
+        tick = clock()
+        net = model.fit(state,x,t)
+        elapsed = clock()-tick
+        return i,before,measure(net,x,t),arrays(net),elapsed
+
     for start in range(0,len(ids),width):
         chunk = order[start:start+width]
         b = len(chunk)
         if width == 1:
-            x,t = model.client_batch(chunk[0],y)
-            before = measure(model.restore(state),x,t)
-            tick = clock()
-            net = model.fit(state,x,t)
-            elapsed = clock()-tick
-            yield start, before, measure(net,x,t), arrays(net), elapsed
+            yield sequential(start)
             continue
 
         # Padding never participates in a client's loss or accuracy.
@@ -67,50 +70,91 @@ def clients(model, state, ids, y, seed, r, width, measure):
         if not all(np.isfinite(v).all() for v in values.values()):
             raise FloatingPointError("Nonfinite local weights")
         for i in range(b):
+            # Keep batch dimensions and IDs stable. Only the replay is submitted.
+            if start+i in fallback:
+                yield sequential(start+i)
+                continue
             yield start+i,before[i],after[i],{k:v[i].copy() for k,v in values.items()},elapsed
 
 
-def benchmark(model,state,ids,y,seed,measure):
-    """Compare the same first local epoch, excluding FedAvg and logging."""
-    def trial(width):
+def differences(reference,result):
+    """Check every client, including every parameter and both local evaluations."""
+    failures = {}
+    error = 0.
+    for a,b in zip(reference,result,strict=True):
+        i = a[0]
+        if i!=b[0] or a[3].keys()!=b[3].keys():
+            raise ValueError("Contribution identity mismatch")
+        faults = {}
+        for k,v in a[3].items():
+            w = b[3][k]
+            if v.shape!=w.shape or v.dtype!=w.dtype or not np.isfinite(w).all():
+                raise ValueError(f"Invalid parameter {i} {k}")
+            diff = float(np.abs(v-w).max())
+            error = max(error,diff)
+            if not np.allclose(v,w,rtol=1e-4,atol=1e-5):
+                faults[k] = diff
+        for pos in (1,2):
+            for key in ("accuracy","loss"):
+                u,v = a[pos][key],b[pos][key]
+                if not np.isfinite(v):
+                    raise ValueError("Nonfinite metrics")
+                if not np.isclose(u,v,rtol=1e-4,atol=1e-4):
+                    faults[f"{pos}.{key}"] = abs(u-v)
+        if faults:
+            failures[i] = faults
+    return failures,error
+
+
+def benchmark(model,state,ids,y,seed,measure,aggregate):
+    """Freeze a fallback set using three sequential reference states before timing."""
+    def trial(base,r,width,fallback=()):
         tick = perf_counter()
-        result = list(clients(model,state,ids,y,seed,1,width,measure))
+        result = list(clients(model,base,ids,y,seed,r,width,measure,fallback))
         return result,perf_counter()-tick
 
     cpu = torch.get_rng_state()
     cuda = torch.cuda.get_rng_state() if model.device.type=="cuda" else None
     table = {}
     try:
-        reference,_ = trial(1)
+        refs = []
+        base = state
+        for r in (1,2,3):
+            ref,_ = trial(base,r,1)
+            refs.append((base,r,ref))
+            base = aggregate(base,r,ref)
         for width in (1,5,10,15,30):
             try:
-                if width != 1:
-                    trial(width)
-                times = []
+                diagnostics = []
+                fallback = set()
+                if width!=1:
+                    for base,r,ref in refs:
+                        raw,_ = trial(base,r,width)
+                        failed,err = differences(ref,raw)
+                        fallback.update(failed)
+                        diagnostics.append(dict(round=r,failures=failed,max_abs=err))
+                fallback = sorted(fallback)
                 error = 0.
-                for _ in range(2):
-                    result,seconds = trial(width)
-                    times.append(seconds)
-                    for a,b in zip(reference,result,strict=True):
-                        for k,v in a[3].items():
-                            diff = np.abs(v-b[3][k])
-                            error = max(error,float(diff.max()))
-                            if not np.allclose(v,b[3][k],rtol=1e-4,atol=1e-5):
-                                raise ValueError(f"client {a[0]} {k} max abs {error}")
-                        for pos in (1,2):
-                            for key in ("accuracy","loss"):
-                                if not np.isclose(a[pos][key],b[pos][key],rtol=1e-4,atol=1e-4):
-                                    raise ValueError(f"client {a[0]} {key} mismatch")
-                table[str(width)] = dict(seconds=times,median_s=float(np.median(times)),max_abs=error)
+                times = []
+                for base,r,ref in refs:
+                    result,elapsed = trial(base,r,width,fallback)
+                    failed,err = differences(ref,result)
+                    if failed:
+                        raise ValueError(f"Recheck failed at round {r}: {failed}")
+                    error = max(error,err)
+                    times.append(elapsed)
+                table[str(width)] = dict(seconds=times,median_s=float(np.median(times)),
+                    max_abs=error,sequential_clients=fallback,raw=diagnostics)
             except (ValueError,torch.cuda.OutOfMemoryError,FloatingPointError) as exc:
                 if width==1:
                     raise
                 table[str(width)] = dict(rejected=str(exc))
-            print("Group size",width,table[str(width)],flush=True)
+            print("Group size",width,{k:v for k,v in table[str(width)].items() if k!="raw"},flush=True)
     finally:
         torch.set_rng_state(cpu)
         if cuda is not None:
             torch.cuda.set_rng_state(cuda)
     winner = min(table,key=lambda k:table[k].get("median_s",float("inf")))
-    print("Selected group size",winner,flush=True)
-    return dict(group=int(winner),trials=table)
+    fallback = table[winner]["sequential_clients"]
+    print("Selected group size",winner,"sequential exceptions",fallback,flush=True)
+    return dict(group=int(winner),sequential_clients=fallback,trials=table)
