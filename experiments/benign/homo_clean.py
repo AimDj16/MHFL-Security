@@ -1,5 +1,8 @@
 """Clean full-participation development study. No reserved test split or defence."""
 import argparse
+from contextlib import nullcontext
+from gpu_clients import benchmark, clients
+from gpu_meter import monitor
 import hashlib
 import json
 import os
@@ -147,6 +150,18 @@ def study(folder, data, seed, args, env):
                 initial=hashlib.sha256(b"".join(a.tobytes() for a in state.values())).hexdigest(),
                 rounds=rounds,train=len(y),development=len(labels),parameters=sum(a.size for a in state.values()),
                 protocol="HOMO FedAvg observation IID 30/30 width32 SGD lr=.05 epoch1 batch128")
+    group = 1
+    if getattr(args,"optimise",False):
+        report = folder/"benchmark.json"
+        if args.resume:
+            group = json.loads(report.read_text())["group"]
+        else:
+            choice = benchmark(model,state,ids,y,seed,measure)
+            save(report,choice)
+            group = choice["group"]
+        check(group in (1,5,10,15,30),"Invalid group")
+        mark.update(client_group=group,fit_timing="shared batch seconds" if group>1 else "client seconds",
+                    engine=hashlib.sha256(Path(__file__).with_name("gpu_clients.py").read_bytes()).hexdigest())
     manifest = folder/"manifest.json"
     if manifest.exists():
         check(manifest.read_text(encoding="utf8")==encode(mark),"Resume context changed")
@@ -189,20 +204,15 @@ def study(folder, data, seed, args, env):
                              tuple(Assignment(str(i),spec) for i in range(30)))
             updates = []
             base_norm = np.linalg.norm(np.concatenate([a.ravel() for a in state.values()]))
-            for i,a in enumerate(plan.assignments):
-                rows = np.random.default_rng([seed,r-1,i]).permutation(ids[i])
-                fx,fy = model.client_batch(rows,y)
-                before = measure(model.restore(state),fx,fy)
-                tick = clock()
-                net = model.fit(state,fx,fy)
-                fit = clock()-tick
-                after = measure(net,fx,fy)
-                local = arrays(net)
+            for i,before,after,local,fit in clients(model,state,ids,y,seed,r,group,measure):
+                a = plan.assignments[i]
+                rows = ids[i]
                 parts = {key:local[key]-state[key] for key in state}
                 delta = np.concatenate([v.ravel() for v in parts.values()]).astype(float)
                 norm = np.linalg.norm(delta)
                 records.append(dict(client=i,width=32,n=len(rows),steps=(len(rows)+127)//128,
-                                    before=before,after=after,fit_s=fit,l1=abs(delta).sum(),l2=norm,
+                                    before=before,after=after,fit_s=fit if group==1 else None,
+                                    group_fit_s=fit,group_id=i//group,l1=abs(delta).sum(),l2=norm,
                                     rms=norm/np.sqrt(delta.size),relative=norm/(float(base_norm)+1e-12),
                                     field_l2={key:float(np.linalg.norm(v)) for key,v in parts.items()}))
                 updates.append(Contribution(str(r-1),r-1,a,len(rows),local))
@@ -246,7 +256,12 @@ def main():
     p.add_argument("--resume",action="store_true")
     p.add_argument("--qualify",action="store_true")
     p.add_argument("--smoke",action="store_true")
+    p.add_argument("--optimise",action="store_true",help="Benchmark independent CUDA client groups and log GPU 0")
     args = p.parse_args()
+    if args.optimise:
+        check(args.device=="cuda","Use CUDA")
+        check(os.environ.get("CUDA_VISIBLE_DEVICES","0")=="0" and torch.cuda.device_count()==1,
+              "Telemetry requires a single GPU at index 0")
     check(args.smoke or args.root,"Supply DataHub root")
     configure_device(args.device)
     out = args.output.resolve()
@@ -272,7 +287,10 @@ def main():
     for name in ("ton-iot","5g-nidd"):
         data = load(name,args.root,args.smoke)
         for seed in (42,211):
-            study(out/f"{name}-{seed}",data,seed,args,env)
+            folder = out/f"{name}-{seed}"
+            phase = "qualification" if args.qualify else ("smoke" if args.smoke else "training")
+            with monitor(folder.parent,folder.name+"-"+phase,save) if args.optimise else nullcontext():
+                study(folder,data,seed,args,env)
         del data
     if args.qualify:
         save(out/"qualified.json",env)
