@@ -1,4 +1,4 @@
-"""Independent batched SGD for the clean two-layer HOMO benchmark."""
+"""Independent batched SGD for the clean sequential ReLU MLP benchmark."""
 from time import perf_counter
 import numpy as np
 import torch
@@ -38,10 +38,12 @@ def clients(model, state, ids, y, seed, r, width, measure, fallback=(), *, clien
         params = {k:torch.as_tensor(v,device=x.device).unsqueeze(0).repeat(
             b,*([1]*v.ndim)).requires_grad_() for k,v in state.items()}
 
+        layers = sorted((k.split(".")[0] for k in params if k.endswith(".weight")),key=int)
+
         def forward(z):
-            for layer in ("0","2"):
+            for layer in layers:
                 z = torch.bmm(z,params[layer+".weight"].transpose(1,2))+params[layer+".bias"][:,None]
-                if layer == "0":
+                if layer != layers[-1]:
                     z = z.relu()
             return z
 
