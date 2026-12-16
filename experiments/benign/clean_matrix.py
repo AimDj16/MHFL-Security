@@ -171,7 +171,9 @@ def train(folder,model,state,ids,y,seed,widths,exceptions,context,rounds):
                 norm = np.linalg.norm(delta)
                 relative = norm/(np.linalg.norm(np.concatenate([v.ravel() for v in base.values()]))+1e-12)
                 payload += sum(v.nbytes for v in local.values())
-                records.append(dict(client=i,width=w,n=len(ids[i]),steps=(len(ids[i])+127)//128,
+                batch = getattr(model,"batch_size",128)
+                steps = getattr(model,"epochs",1)*((len(ids[i])+batch-1)//batch)
+                records.append(dict(client=i,width=w,n=len(ids[i]),steps=steps,
                     before=before,after=after,l1=abs(delta).sum(),l2=norm,rms=norm/np.sqrt(delta.size),
                     relative=relative,field_l2={k:float(np.linalg.norm(v)) for k,v in parts.items()},
                     sequential_replay=i in exceptions,group_id=w,fit_s=t if i in exceptions else None,
