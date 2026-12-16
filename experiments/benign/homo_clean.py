@@ -150,17 +150,29 @@ def study(folder, data, seed, args, env):
                 initial=hashlib.sha256(b"".join(a.tobytes() for a in state.values())).hexdigest(),
                 rounds=rounds,train=len(y),development=len(labels),parameters=sum(a.size for a in state.values()),
                 protocol="HOMO FedAvg observation IID 30/30 width32 SGD lr=.05 epoch1 batch128")
+    fallback = []
     group = 1
     if getattr(args,"optimise",False):
         report = folder/"benchmark.json"
         if args.resume:
-            group = json.loads(report.read_text())["group"]
+            choice = json.loads(report.read_text())
         else:
-            choice = benchmark(model,state,ids,y,seed,measure)
+            def aggregate(base,r,reference):
+                spec = ModelSpec("P","mlp",r-1,tuple(backend.describe(base)))
+                plan = RoundPlan(str(r-1),r-1,ArchitectureRelation.IDENTICAL,
+                                 tuple(Assignment(str(i),spec) for i in range(len(ids))))
+                updates = [Contribution(str(r-1),r-1,plan.assignments[i],len(ids[i]),local)
+                           for i,_,_,local,_ in reference]
+                result = run_round(plan,{"P":ModelState(spec,base)},updates,
+                                   backend=backend,strategy=FedAvg(backend))
+                check(result.total_samples==len(y),"Qualification denominator")
+                return result.models[0].state
+            choice = benchmark(model,state,ids,y,seed,measure,aggregate)
             save(report,choice)
-            group = choice["group"]
+        fallback = choice["sequential_clients"]
+        group = choice["group"]
         check(group in (1,5,10,15,30),"Invalid group")
-        mark.update(client_group=group,fit_timing="shared batch seconds" if group>1 else "client seconds",
+        mark.update(client_group=group,sequential_clients=fallback,fit_timing="shared batch seconds" if group>1 else "client seconds",
                     engine=hashlib.sha256(Path(__file__).with_name("gpu_clients.py").read_bytes()).hexdigest())
     manifest = folder/"manifest.json"
     if manifest.exists():
@@ -204,15 +216,16 @@ def study(folder, data, seed, args, env):
                              tuple(Assignment(str(i),spec) for i in range(30)))
             updates = []
             base_norm = np.linalg.norm(np.concatenate([a.ravel() for a in state.values()]))
-            for i,before,after,local,fit in clients(model,state,ids,y,seed,r,group,measure):
+            for i,before,after,local,fit in clients(model,state,ids,y,seed,r,group,measure,fallback):
                 a = plan.assignments[i]
                 rows = ids[i]
                 parts = {key:local[key]-state[key] for key in state}
                 delta = np.concatenate([v.ravel() for v in parts.values()]).astype(float)
                 norm = np.linalg.norm(delta)
                 records.append(dict(client=i,width=32,n=len(rows),steps=(len(rows)+127)//128,
-                                    before=before,after=after,fit_s=fit if group==1 else None,
-                                    group_fit_s=fit,group_id=i//group,l1=abs(delta).sum(),l2=norm,
+                                    before=before,after=after,fit_s=fit if group==1 or i in fallback else None,
+                                    sequential_replay=i in fallback,
+                                    group_fit_s=None if i in fallback else fit,group_id=i//group,l1=abs(delta).sum(),l2=norm,
                                     rms=norm/np.sqrt(delta.size),relative=norm/(float(base_norm)+1e-12),
                                     field_l2={key:float(np.linalg.norm(v)) for key,v in parts.items()}))
                 updates.append(Contribution(str(r-1),r-1,a,len(rows),local))
