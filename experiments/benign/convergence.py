@@ -49,9 +49,9 @@ def write(path,rows):
         writer.writerows(rows)
 
 
-def analyse(out):
+def analyse(out,names=NAMES,phase="extension"):
     global_rows,classes,windows,energy = [],[],[],[]
-    for name in NAMES:
+    for name in names:
         folder = out/name
         labels = read(folder/"manifest.json")["classes"]
         history = read(folder/"history.json")
@@ -84,7 +84,7 @@ def analyse(out):
             windows.append(record)
             print(name,r,"macro-F1",round(record["macro_f1"],6),
                   "32-round gain (pp)",round(100*record["macro_f1_gain32"],3))
-        for path in sorted(out.glob(f"gpu-{name}-extension-*.json")):
+        for path in sorted(out.glob(f"gpu-{name}-{phase}-*.json")):
             log = read(path)
             s = log["summary"]
             energy.append(dict(experiment=name,session=log["start_utc"],wall_s=log["wall_s"],
@@ -94,9 +94,9 @@ def analyse(out):
     write(out/"per_class.csv",classes)
     write(out/"windows.csv",windows)
     if energy:
-        write(out/"extension_energy.csv",energy)
+        write(out/f"{phase}_energy.csv",energy)
     changes = []
-    for name in NAMES:
+    for name in names:
         for a,b in zip([x for x in classes if x["experiment"]==name and x["round"]==96],
                        [x for x in classes if x["experiment"]==name and x["round"]==192],strict=True):
             changes.append(dict(experiment=name,label=a["label"],support=a["support"],
