@@ -13,11 +13,22 @@ def clients(model, state, ids, y, seed, r, width, measure, fallback=(), *, clien
 
     keys = range(len(ids)) if client_ids is None else client_ids
     order = [np.random.default_rng([seed,r-1,int(keys[i])]).permutation(a) for i,a in enumerate(ids)]
+    epochs = getattr(model,"epochs",1)
+    batch = getattr(model,"batch_size",128)
+    def indices(i,e):
+        if e==0:
+            return order[i]
+        return np.random.default_rng([seed,r-1,int(keys[i]),e]).permutation(ids[i])
+
     def sequential(i):
         x,t = model.client_batch(order[i],y)
         before = measure(model.restore(state),x,t)
         tick = clock()
-        net = model.fit(state,x,t)
+        if hasattr(model,"fit_epochs"):
+            net = model.fit_epochs(state,((x,t) if e==0 else model.client_batch(indices(i,e),y)
+                                          for e in range(epochs)))
+        else:
+            net = model.fit(state,x,t)
         elapsed = clock()-tick
         return i,before,measure(net,x,t),arrays(net),elapsed
 
@@ -60,13 +71,21 @@ def clients(model, state, ids, y, seed, r, width, measure, fallback=(), *, clien
 
         before = stats()
         tick = clock()
-        opt = torch.optim.SGD(params.values(),lr=.05,foreach=False)
-        for j in range(0,n,128):
-            s = slice(j,j+128)
-            opt.zero_grad(set_to_none=True)
-            # Sum independent means. Averaging across clients would rescale SGD.
-            losses(forward(x[:,s]),t[:,s],valid[:,s]).sum().backward()
-            opt.step()
+        opt = (model.optimiser(params.values()) if hasattr(model,"optimiser")
+               else torch.optim.SGD(params.values(),lr=.05,foreach=False))
+        original = x,t
+        for e in range(epochs):
+            if e:
+                extra = np.stack([np.pad(indices(i,e),(0,n-len(ids[i]))) for i in range(start,start+b)])
+                x,t = model.client_batch(extra.ravel(),y)
+                x,t = x.reshape(b,n,-1),t.reshape(b,n)
+            for j in range(0,n,batch):
+                s = slice(j,j+batch)
+                opt.zero_grad(set_to_none=True)
+                # Each client contributes its own mean, independent of group size.
+                losses(forward(x[:,s]),t[:,s],valid[:,s]).sum().backward()
+                opt.step()
+        x,t = original
         elapsed = clock()-tick
         after = stats()
         values = {k:p.detach().cpu().numpy() for k,p in params.items()}
