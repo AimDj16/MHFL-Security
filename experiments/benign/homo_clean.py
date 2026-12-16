@@ -174,13 +174,23 @@ def study(folder, data, seed, args, env):
         check(group in (1,5,10,15,30),"Invalid group")
         mark.update(client_group=group,sequential_clients=fallback,fit_timing="shared batch seconds" if group>1 else "client seconds",
                     engine=hashlib.sha256(Path(__file__).with_name("gpu_clients.py").read_bytes()).hexdigest())
-    manifest = folder/"manifest.json"
+    cut = 2 if args.smoke else 96
+    if getattr(args,"extend",None):
+        original = dict(mark,**args.prior)
+        check((folder/"manifest.json").read_text(encoding="utf8")==encode(original),
+              "Original data, allocation, initialisation or training settings changed")
+        rounds = 2*cut
+        mark.update(rounds=rounds,source_sha256=args.source_hash,continued_after=cut)
+        manifest = folder/"extension.json"
+    else:
+        manifest = folder/"manifest.json"
     if manifest.exists():
         check(manifest.read_text(encoding="utf8")==encode(mark),"Resume context changed")
     else:
-        check(not list(folder.glob("*.npz")),"Missing manifest")
+        check(not list(folder.glob("*.npz")) or (getattr(args,"extend",None) and not (folder/f"round-{cut+1:03}.npz").exists()),"Missing manifest")
         save(manifest,mark)
-    save(folder/"allocation.json",audit)
+    if not getattr(args,"extend",None):
+        save(folder/"allocation.json",audit)
     print(folder.name,"mean TV",audit["mean_tv"],"shared groups",audit["shared_feature_groups"],flush=True)
     if args.qualify:
         return
@@ -191,6 +201,10 @@ def study(folder, data, seed, args, env):
         if cuda:
             torch.cuda.synchronize()
         return perf_counter()
+    present = sorted(int(p.stem.split("-")[1]) for p in folder.glob("round-*.npz"))
+    check(present==list(range(len(present))) and len(present)<=rounds+1,"Checkpoint gap")
+    if getattr(args,"extend",None):
+        check(len(present)>cut,"Missing source checkpoints")
     for r in range(rounds+1):
         file = folder/f"round-{r:03}.npz"
         if file.exists():
@@ -198,7 +212,8 @@ def study(folder, data, seed, args, env):
             with np.load(file,allow_pickle=False) as z:
                 state = {key:z[key] for key in state}
                 rec = json.loads(str(z["record"]))
-                check(rec["round"]==r and rec["context"]==hashlib.sha256(encode(mark).encode()).hexdigest(),
+                context = original if getattr(args,"extend",None) and r<=cut else mark
+                check(rec["round"]==r and rec["context"]==hashlib.sha256(encode(context).encode()).hexdigest(),
                       "Checkpoint mismatch")
                 torch.set_rng_state(torch.from_numpy(z["cpu"]))
                 if cuda:
@@ -247,14 +262,14 @@ def study(folder, data, seed, args, env):
                      gpu=torch.cuda.get_rng_state().numpy() if cuda else np.empty(0))
         os.replace(tmp,file)
         history.append(rec)
-        if r in (0,2,20,32,50,64,96) or r%10==0:
+        if r in (0,2,20,32,50,64,96,128,160,192) or r%10==0:
             print(folder.name,r,metrics["accuracy"],metrics["macro_f1"],flush=True)
     save(folder/"history.json",history)
     summary = {}
     for field in ("accuracy","macro_f1","loss"):
         v = np.array([row[field] for row in history])
         summary[field] = dict(final=v[-1],aulc=((v[1:]+v[:-1])/2).mean(),
-                              milestones={str(i):v[i] for i in [0,2,20,32,50,64,96] if i<=rounds})
+                              milestones={str(i):v[i] for i in [0,2,20,32,50,64,96,128,160,192] if i<=rounds})
         if not args.smoke:
             summary[field].update(last10=v[-10:].mean(),sd10=v[-10:].std(),
                                   change10=v[-10:].mean()-v[-20:-10].mean(),historical32=v[29:33].mean())
@@ -270,7 +285,12 @@ def main():
     p.add_argument("--qualify",action="store_true")
     p.add_argument("--smoke",action="store_true")
     p.add_argument("--optimise",action="store_true",help="Benchmark independent CUDA client groups and log GPU 0")
+    p.add_argument("--extend",type=Path,help="Original PC02 96-round ZIP")
     args = p.parse_args()
+    restarting = args.resume
+    if args.extend:
+        check(args.optimise and not args.smoke and not args.qualify,"Use --optimise with real data")
+        check(not args.resume or (args.output/"extension_run.json").exists(),"Use a dedicated extension folder")
     if args.optimise:
         check(args.device=="cuda","Use CUDA")
         check(os.environ.get("CUDA_VISIBLE_DEVICES","0")=="0" and torch.cuda.device_count()==1,
@@ -295,6 +315,13 @@ def main():
             dist = importlib.metadata.distribution(package)
             env[package+"_version"] = dist.version
             env[package+"_origin"] = json.loads(dist.read_text("direct_url.json") or "{}").get("vcs_info",{})
+    if args.extend:
+        import convergence
+        args.prior = convergence.prepare(args.extend,out,env,restarting)
+        args.source_hash = convergence.PIN
+        args.resume = True
+        save(out/"qualified.json",args.prior)
+        save(out/"extension_run.json",dict(**env,source=args.source_hash))
     if not args.smoke and not args.resume:
         args.qualify=True
     for name in ("ton-iot","5g-nidd"):
@@ -302,6 +329,8 @@ def main():
         for seed in (42,211):
             folder = out/f"{name}-{seed}"
             phase = "qualification" if args.qualify else ("smoke" if args.smoke else "training")
+            if args.extend:
+                phase = "extension"
             with monitor(folder.parent,folder.name+"-"+phase,save) if args.optimise else nullcontext():
                 study(folder,data,seed,args,env)
         del data
@@ -309,8 +338,10 @@ def main():
         save(out/"qualified.json",env)
         print("QUALIFIED. Review allocation.json before --resume.",out)
         return
+    if args.extend:
+        convergence.analyse(out)
     checksums = {str(f.relative_to(out).as_posix()):hashlib.sha256(f.read_bytes()).hexdigest()
-                 for f in out.rglob("*") if f.is_file() and f.suffix in (".json",".npz")}
+                 for f in out.rglob("*") if f.is_file() and f.suffix in (".json",".npz",".csv")}
     temp = archive.with_suffix(".partial")
     with ZipFile(temp,"w",ZIP_DEFLATED) as z:
         for name in checksums:
