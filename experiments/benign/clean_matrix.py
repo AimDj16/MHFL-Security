@@ -86,7 +86,8 @@ def round_plan(state,r,widths):
             item = strategy.extract(parent,str(i),backend=BACKEND)
             check(all(np.array_equal(item[key],v) for key,v in bases[w].items()),"Different maps within width")
     else:
-        bases = {32:state}
+        check(len(groups)==1 and widths[0]==len(state["0.bias"]),"Homogeneous width mismatch")
+        bases = {widths[0]:state}
 
     def aggregate(rows,ids):
         check([a[0] for a in rows]==list(range(30)),"Client order")
