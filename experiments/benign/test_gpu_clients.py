@@ -23,6 +23,30 @@ class Groups(unittest.TestCase):
                     np.testing.assert_allclose(v,b[3][key],rtol=1e-4,atol=1e-5)
                 self.assertAlmostEqual(a[2]["loss"],b[2]["loss"],places=5)
 
+    def test_fallback(self):
+        from gpu_clients import differences
+        configure_device("cpu")
+        x = np.random.default_rng(2).normal(size=(399,89)).astype("f4")
+        y = np.arange(len(x))%9
+        model = Model(x,x,y,211,"cpu")
+        model.k = 9
+        state = arrays(model.net(32))
+        ids = np.array_split(np.arange(len(y)),3)
+        def run(width,exceptions=()):
+            return list(clients(model,state,ids,y,211,3,width,measure,exceptions))
+        ref = run(1)
+        raw = run(3)
+        raw[1][3]["0.weight"][0,0] += .001
+        raw[2][2]["accuracy"] += .01
+        failed,_ = differences(ref,raw)
+        self.assertEqual(set(failed),{1,2})
+        result = run(3,failed)
+        self.assertEqual(differences(ref,result)[0],{})
+        self.assertEqual([row[0] for row in result],[0,1,2])
+        for i in failed:
+            for k,v in ref[i][3].items():
+                np.testing.assert_array_equal(v,result[i][3][k])
+
     def test_energy(self):
         samples = [dict(s=t,watts=w,util_percent=0,memory_MiB=12,temp_C=30)
                    for t,w in [(0,100),(2,200),(3,None),(4,100),(10,100)]]
