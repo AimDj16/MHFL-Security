@@ -204,8 +204,30 @@ def main():
                  cuda=torch.version.cuda,cudnn=torch.backends.cudnn.version(),
                  fedagghub=f.fedagghub.__version__,host=platform.node(),
                  gpu=torch.cuda.get_device_name(),datahub=f.DH,handoff=f.LOCK)
+        pc01=env["host"]=="STU-CZC6237384"
         for k,v in env.items():
+            if pc01 and k=="host":
+                check(prior[k]=="STU-CZC623738D","Unexpected E56 source")
+                continue
             check(prior[k]==v,"Changed E56 environment: "+k)
+        if pc01:
+            path=args.source.parent/"E57-Images-20261217-134224-343.zip"
+            with ZipFile(path) as z:
+                files=json.loads(z.read("SHA256.json"))
+                check(sum(n.count("/")==1 and n.endswith(".npz") for n in files)==3860,"Incomplete E57")
+                check(all(hashlib.sha256(z.read(n)).hexdigest()==v for n,v in files.items()),"E57 integrity")
+                key="verification/replay.json"
+                check(key in files,"Replay missing")
+                proof=json.loads(z.read(key))
+                check(proof["reference_sha256"]==PIN and proof["execution_host"]==env["host"] and
+                      proof["source_host"]==prior["host"],"Replay provenance")
+                rows=proof["checks"]
+                check(len(rows)==4 and {v["reference"] for v in rows}==
+                      {f"{d}-{seed}-HOMO-E2" for seed in SEEDS for d in ("fashion-mnist","cifar10")}
+                      and all(v["rounds"]==[0,1,2,3] and v["parameters_exact"] and v["predictions_exact"]
+                              and v["confusions_exact"] for v in rows),"Replay failed")
+                env.update(replay_sha256=files[key],reference_host=prior["host"])
+            print("E57 archive and PC01 replay verified",flush=True)
         env.update(commit=f.git(here,"rev-parse","HEAD"),source=PIN,rounds=192,
                    architecture="CIFAR ResNet-20 option A",parameters=sum(p.numel() for p in network(42,"cpu").parameters()),
                    batch=64,epochs=2,seeds=list(SEEDS),reserved_test_accessed=False)
