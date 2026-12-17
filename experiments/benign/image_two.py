@@ -1,4 +1,4 @@
-"""PC02 E5.7B two-epoch, paired clean C7 matrix."""
+"""PC01 E5.7B two-epoch, paired clean C7 matrix."""
 import argparse
 import hashlib
 import io
@@ -27,6 +27,8 @@ GRID.update(B256E2=(256,2), B64E2=(64,2))
 
 
 def trajectory(out,source,name,mode,method,seed,data,owner,allocation,widths,env):
+    replay=mode=="HOMO"
+    limit=3 if replay else ROUNDS
     setting=SETTINGS[name]
     baseline = f"{name}-{seed}-HOMO-E2"
     key = f"{name}-{seed}-{mode}-{method}"
@@ -39,7 +41,7 @@ def trajectory(out,source,name,mode,method,seed,data,owner,allocation,widths,env
     mark = json.loads(source.read(baseline+"/allocation.json"))
     cal = np.random.default_rng([seed,817]).permutation(len(x))[:1024]
     check(mark["calibration_positions"]==cal.tolist(),"Calibration drift")
-    if mode=="HM":
+    if mode in ("HM","HOMO"):
         check(mark["allocation"]==allocation and np.array_equal(mark["owner"],owner),"Unmatched IID")
     cal=torch.as_tensor(cal,device=x.device)
     save(folder/"allocation.json",dict(owner=owner,allocation=allocation,widths=widths,
@@ -58,7 +60,7 @@ def trajectory(out,source,name,mode,method,seed,data,owner,allocation,widths,env
     # Each atomic checkpoint contains metrics and predictions. Retain full weights
     # at milestones and at the latest round, compacting only after the next commit.
     files = sorted(folder.glob("round-*.npz"))
-    check(len(files)<=ROUNDS+1,"Unexpected checkpoint")
+    check(len(files)<=limit+1,"Unexpected checkpoint")
     for r,p in enumerate(files):
         check(p.name==f"round-{r:03}.npz","Missing round")
         with np.load(p,allow_pickle=False) as z:
@@ -66,14 +68,14 @@ def trajectory(out,source,name,mode,method,seed,data,owner,allocation,widths,env
             check(row["context"]==context and row["round"]==r,"Changed context")
             if r in KEEP or r==len(files)-1:
                 state = {k:z[k] for k in state}
-            if r==0:
+            if r==0 or replay:
                 compare_prefix(source,baseline,r,state,z["prediction"],(row["primary"],row["without_flags"]))
         history.append(row)
-    if len(files)==ROUNDS+1:
+    if len(files)==limit+1:
         return history
     engines={w:Clients(x,y,ids,seed,bases[w],policy[str(w)]["lanes"],g) for w,g in groups.items()}
     with monitor(folder,"training",save):
-        for r in range(len(files),ROUNDS+1):
+        for r in range(len(files),limit+1):
             start = perf_counter()
             torch.cuda.reset_peak_memory_stats()
             clients,payload,agg,train = [],0,0.,0.
@@ -97,7 +99,7 @@ def trajectory(out,source,name,mode,method,seed,data,owner,allocation,widths,env
                 agg = perf_counter()-tick
                 del rows,aggregate
             primary,alt,pred = f.evaluate(master,state,x,cal,dev,truth,flags)
-            if r==0:
+            if r==0 or replay:
                 compare_prefix(source,baseline,r,state,pred,(primary,alt))
             row = dict(context=context,round=r,primary=primary,without_flags=alt,clients=clients,setting=setting,batch=GRID[setting][0],epochs=GRID[setting][1],
                        lr=lr(r-1) if r else None,upload_bytes=payload,download_bytes=payload,
@@ -108,6 +110,36 @@ def trajectory(out,source,name,mode,method,seed,data,owner,allocation,widths,env
             if r in KEEP or r%10==0:
                 print(key,r,"accuracy",primary["accuracy"],"macro-F1",primary["macro_f1"],flush=True)
     return history
+
+
+def check_environment(prior,current):
+    check(prior["host"]=="STU-CZC623738D" and current["host"]=="STU-CZC6237384",
+          "Expected PC02 evidence and PC01 execution")
+    for k,v in current.items():
+        if k!="host":
+            check(prior[k]==v,"Environment mismatch "+k)
+
+
+def verify_replays(out,source,verified,parts,env):
+    # Keep replay artefacts distinct from the 20 experimental trajectories.
+    folder=out/"verification"
+    folder.mkdir(exist_ok=True)
+    evidence=[]
+    for name,(train,dev) in verified.items():
+        data=(torch.tensor(train[0],device="cuda"),torch.tensor(train[1],device="cuda"),
+              torch.tensor(dev[0],device="cuda"),dev[1],dev[3])
+        for seed in SEEDS:
+            owner,sha=parts[name,seed][0][None]
+            key=f"{name}-{seed}-HOMO-E2"
+            history=trajectory(folder,source,name,"HOMO","FedAvg",seed,data,owner,sha,[64]*30,env)
+            check([row["round"] for row in history]==[0,1,2,3],"Incomplete replay")
+            evidence.append(dict(reference=key,rounds=[0,1,2,3],allocation=sha,
+                parameters_exact=True,predictions_exact=True,confusions_exact=True))
+            print("PC01 vs PC02 EXACT PASS",key,"R0-R3",flush=True)
+        del data
+    check(len(evidence)==4,"Missing reference")
+    save(folder/"replay.json",dict(reference_sha256=PIN,source_host=env["reference_host"],
+                                    execution_host=env["host"],checks=evidence))
 
 
 def main():
@@ -132,11 +164,10 @@ def main():
         current=dict(python=platform.python_version(),numpy=np.__version__,torch=str(torch.__version__),
             cuda=torch.version.cuda,cudnn=torch.backends.cudnn.version(),fedagghub=f.fedagghub.__version__,
             host=platform.node(),gpu=torch.cuda.get_device_name(),datahub=f.DH,handoff=f.LOCK)
-        for k,v in current.items():
-            check(prior[k]==v,"Environment mismatch "+k)
+        check_environment(prior,current)
         check(prior["commit"]=="4071af7d20c933b2e21ad1599ea23970a677b5ab" and prior["rounds"]==192 and prior["epochs"]==[2,5] and prior["batch"]=={"fashion-mnist":256,"cifar10":64},"Provenance")
         env=dict(current,commit=f.git(here,"rev-parse","HEAD"),rounds=192,alpha=.1,widths=[16,32,64],
-                 controls=[PIN],reserved_test_accessed=False,settings=SETTINGS,
+                 controls=[PIN],reference_host=prior["host"],replay_rounds=3,reserved_test_accessed=False,settings=SETTINGS,
                  batch={"fashion-mnist":256,"cifar10":64},epochs=2,optimiser=prior["optimiser"],
                  bn=prior["bn"],lr_schedule=prior["lr_schedule"],
                  code={n:digest(here/(n+".py")) for n in [*prior["code"],"image_two"]})
@@ -177,6 +208,7 @@ def main():
         write(out/"severity.csv",audits)
         write(out/"coverage.csv",structure)
         save(out/"controls.json",{f"{d}-{s}":v for (d,s),v in refs.items()})
+        verify_replays(out,source,verified,parts,env)
         queue=[("HS","FedAvg")]+[(mode,method) for mode in ("HM","HSM") for method in METHODS]
         for name in SETTINGS:
 
@@ -194,6 +226,7 @@ def main():
                     report(out,cases)
                     paired(out,cases,refs)
             del data,train,dev
+    check(len(list((out/"verification").glob("*/round-*.npz")))==16,"Incomplete replay evidence")
     check(len(paired(out,cases,refs))==16 and len(list(out.glob("*/round-*.npz")))==3860,"Incomplete matrix")
     check(digest(args.source)==PIN and f.handoff(args.root)[1]==doc,"Source changed")
     updates=[]
