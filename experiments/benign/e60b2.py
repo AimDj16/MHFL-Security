@@ -104,6 +104,20 @@ def apply(x,names,params,med,mask):
     return z
 
 
+def ton_columns(meta,cfg):
+    """Pair the CSV headers with their frozen numerical coordinates in order."""
+    raw=tuple(meta["numerical_preprocessing"]["retained_features"])
+    encoded=tuple(cfg["numerical_columns"])
+    layout=meta["encoded_representation"]["layout"]
+    require(len(raw)==len(set(raw))==16 and len(layout)==909
+            and cfg["identity_range"]==[16,909],"ToN dimensions")
+    require(encoded==tuple("num::"+c for c in raw),"ToN N5 column order")
+    for source,name,entry in zip(raw,encoded,layout[:16],strict=True):
+        require(entry["kind"]=="numerical" and entry["source_feature"]==source
+                and entry["encoded_name"]==name,"ToN layout mismatch: "+source)
+    return raw,encoded
+
+
 def setup(name,cache,paths,repo,ids,y,idx):
     from datahub.qualification.feature_policy import FeaturePolicy
     from datahub.qualification.normalisation import NormalisationParameters as Params
@@ -111,11 +125,10 @@ def setup(name,cache,paths,repo,ids,y,idx):
         from datahub.preparation import ton_iot as t
         meta=read(paths[META])
         cfg=read(cache/"N5-parameters.json")
-        names=tuple(cfg["numerical_columns"])
-        require(len(names)==16 and names==tuple(meta["numerical_preprocessing"]["retained_features"]),"ToN columns")
+        raw,names=ton_columns(meta,cfg)
         cat=meta["categorical_preprocessing"]
         fields=sorted(cat["vocabularies"],key=lambda c:cat["encoded_offsets"][c]["start"])
-        x,cats=extract(paths[TON],ids,y,names,"type",t.LABEL_TO_INDEX,t.EXPECTED_ROWS,t.CHUNK_SIZE,fields)
+        x,cats=extract(paths[TON],ids,y,raw,"type",t.LABEL_TO_INDEX,t.EXPECTED_ROWS,t.CHUNK_SIZE,fields)
         old=Params(candidate="N5",columns=names,fitting_scope="selected_train",
                    fitting_observations=cfg["fitting_observations"],
                    **{k:tuple(cfg[k]) for k in ("operations","centres","scales","log_references","exponents")})

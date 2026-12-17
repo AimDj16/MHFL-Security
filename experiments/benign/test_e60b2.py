@@ -7,6 +7,22 @@ import e60b2 as m
 
 
 class Refit(unittest.TestCase):
+    def test_ton_layout(self):
+        raw=["field"+str(i) for i in range(16)]
+        names=["num::"+f for f in raw]
+        layout=[dict(kind="numerical",source_feature=f,encoded_name=n)
+                for f,n in zip(raw,names)]+[{}]*893
+        meta=dict(numerical_preprocessing=dict(retained_features=raw),
+                  encoded_representation=dict(layout=layout))
+        cfg=dict(numerical_columns=names,identity_range=[16,909])
+        self.assertEqual(m.ton_columns(meta,cfg),(tuple(raw),tuple(names)))
+        for invalid in (raw,names[::-1]):
+            with self.assertRaises(ValueError):
+                m.ton_columns(meta,dict(cfg,numerical_columns=invalid))
+        layout[0]["source_feature"]=raw[1]
+        with self.assertRaises(ValueError):
+            m.ton_columns(meta,cfg)
+
     def test_fit(self):
         x=np.array([[1.,np.nan],[2,3],[3,5],[9,10]])
         idx=np.array([0,1,2])
