@@ -46,6 +46,27 @@ Push-Location $PSScriptRoot
 try {
     nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv
     if ($LASTEXITCODE) {throw 'GPU unavailable'}
+    # Same isolated dependencies as the successful PC01 E5.8 launch.
+    $fedCommit='6e49f2cc529520fed37ecca4af634550af3148ca'
+    $deps=Join-Path $env:TEMP ("MHFL-E510-deps-"+[guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $deps -ErrorAction Stop | Out-Null
+    Write-Host "Installing isolated dependencies in $deps"
+    & $py -B -m pip install --no-deps --target $deps "git+https://github.com/AimDj16/FedAggHub.git@$fedCommit" "threadpoolctl==3.6.0"
+    if ($LASTEXITCODE) {throw 'Isolated dependency installation failed before training'}
+    $env:PYTHONPATH=$deps
+    $probe=@'
+from pathlib import Path
+import sys
+import fedagghub, threadpoolctl
+root = Path(sys.argv[1]).resolve()
+for module, expected in ((fedagghub, "0.1.0.dev8"), (threadpoolctl, "3.6.0")):
+    if module.__version__ != expected or not Path(module.__file__).resolve().is_relative_to(root):
+        raise RuntimeError(f"Unexpected dependency: {module.__file__}")
+    print("PASS", module.__name__, expected, module.__file__)
+import unified_resnet
+'@
+    $probe | & $py -B - $deps
+    if ($LASTEXITCODE) {throw 'E5.10 dependency check failed before training'}
     $env:E510_ARCHIVE=$prior
     & $py -B -m unittest test_e510 test_resnet_pilot -v
     if ($LASTEXITCODE) {throw 'Tests failed'}
