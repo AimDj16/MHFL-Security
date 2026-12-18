@@ -40,18 +40,19 @@ class Block(nn.Module):
         return torch.relu(self.branch(x) + skip)
 
 
-def network(seed, device):
+def network(seed, device, width=16):
+    check(width in (4,8,16), "Unsupported ResNet-20 base width")
     # Option A shortcuts, no projection or pretrained weights.
     with torch.random.fork_rng(devices=[]):
         torch.random.default_generator.manual_seed(seed)
-        layers = [nn.Conv2d(3,16,3,padding=1,bias=False), nn.BatchNorm2d(16), nn.ReLU()]
-        a = 16
-        for b in (16,32,64):
+        layers = [nn.Conv2d(3,width,3,padding=1,bias=False), nn.BatchNorm2d(width), nn.ReLU()]
+        a = width
+        for b in (width,2*width,4*width):
             for _ in range(3):
                 layers.append(Block(a,b))
                 a = b
         model = nn.Sequential(*layers, nn.AdaptiveAvgPool2d(1), nn.Flatten(),
-                              nn.Linear(64,10), nn.Unflatten(1,(1,10)))
+                              nn.Linear(4*width,10), nn.Unflatten(1,(1,10)))
         for module in model.modules():
             if isinstance(module, nn.Conv2d):
                 nn.init.kaiming_normal_(module.weight, mode="fan_out", nonlinearity="relu")
@@ -68,7 +69,7 @@ class Clients(C7Clients):
         self.members = members
         self.x,self.y,self.seed = x,y,seed
         self.ids = [ids[i] for i in members]
-        self.models = [nn.ModuleList([network(seed,x.device)]) for _ in range(lanes)]
+        self.models = [nn.ModuleList([network(seed,x.device,len(state["0.weight"]))]) for _ in range(lanes)]
         self.streams = [torch.cuda.Stream() for _ in range(lanes)] if x.is_cuda else [None]
         self.buffers = {k:torch.empty((len(members),*v.shape),device=x.device,dtype=torch.float32)
                         for k,v in state.items()}
@@ -114,15 +115,17 @@ def qualify(x,y,ids,seed,state,setting,members):
     return dict(options=options,lanes=winner["lanes"])
 
 
-def trajectory(out,seed,data,mark,env,*,dataset="cifar10",limit=ROUNDS):
+def trajectory(out,seed,data,mark,env,*,dataset="cifar10",limit=ROUNDS,width=16):
     x,y,dev,truth,flags = data
     key = f"{dataset}-{seed}-HOMO-ResNet20"
+    if width != 16:
+        key += f"-w{width}"
     folder = out/key
     folder.mkdir(exist_ok=True)
     ids = [np.flatnonzero(np.asarray(mark["owner"])==i) for i in range(30)]
     check(all(len(v)==f.SPEC[dataset][0]//30 for v in ids),"Wrong client size")
     cal = torch.as_tensor(mark["calibration_positions"],device=x.device)
-    master = network(seed,x.device)
+    master = network(seed,x.device,width)
     state = parameters(master)
     save(folder/"allocation.json",mark)
     path = folder/"execution.json"
