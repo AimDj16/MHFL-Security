@@ -35,7 +35,7 @@ def server_inputs(zips,d,method):
     return inputs,torch.from_numpy(x[val]),torch.tensor(labels[val],dtype=torch.long)
 
 
-def one(out,data,d,seed,mode,method,env,inputs,expected,initial):
+def one(out,data,d,seed,mode,method,env,inputs,expected,initial,*,stop_round=None):
     name=f"{d}-{seed}-{mode}-{method}"
     folder=out/name
     folder.mkdir(exist_ok=True)
@@ -70,7 +70,7 @@ def one(out,data,d,seed,mode,method,env,inputs,expected,initial):
     context=hashlib.sha256(m.encode([mark,replay]).encode()).hexdigest()
     history=[]
     files=sorted(folder.glob("round-*.npz"))
-    rounds=env["rounds"]
+    rounds=env["rounds"] if stop_round is None else stop_round
     check(len(files)<=rounds+1 and all(p.name==f"round-{i:03}.npz" for i,p in enumerate(files)),"Checkpoint gap")
     with m.monitor(out,name+"-training",save) if cuda and len(files)<=rounds else nullcontext():
         for r in range(rounds+1):
@@ -177,3 +177,4 @@ def main():
 
 if __name__=="__main__":
     main()
+
