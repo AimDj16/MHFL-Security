@@ -114,13 +114,13 @@ def qualify(x,y,ids,seed,state,setting,members):
     return dict(options=options,lanes=winner["lanes"])
 
 
-def trajectory(out,seed,data,mark,env):
+def trajectory(out,seed,data,mark,env,*,dataset="cifar10",limit=ROUNDS):
     x,y,dev,truth,flags = data
-    key = f"cifar10-{seed}-HOMO-ResNet20"
+    key = f"{dataset}-{seed}-HOMO-ResNet20"
     folder = out/key
     folder.mkdir(exist_ok=True)
     ids = [np.flatnonzero(np.asarray(mark["owner"])==i) for i in range(30)]
-    check(all(len(v)==1500 for v in ids),"Wrong client size")
+    check(all(len(v)==f.SPEC[dataset][0]//30 for v in ids),"Wrong client size")
     cal = torch.as_tensor(mark["calibration_positions"],device=x.device)
     master = network(seed,x.device)
     state = parameters(master)
@@ -136,7 +136,7 @@ def trajectory(out,seed,data,mark,env):
     context = hashlib.sha256(encode([env,key,mark,policy]).encode()).hexdigest()
     history = []
     files = sorted(folder.glob("round-*.npz"))
-    check(len(files)<=ROUNDS+1,"Unexpected checkpoint")
+    check(len(files)<=limit+1,"Unexpected checkpoint")
     for r,p in enumerate(files):
         check(p.name==f"round-{r:03}.npz","Missing round")
         with np.load(p,allow_pickle=False) as z:
@@ -146,11 +146,11 @@ def trajectory(out,seed,data,mark,env):
                 state = {k:z[k] for k in state}
             check(z["prediction"].shape==truth.shape,"Prediction mismatch")
         history.append(row)
-    if len(files)==ROUNDS+1:
+    if len(files)==limit+1:
         return history
     engine = Clients(x,y,ids,seed,state,policy["lanes"],members)
     with monitor(folder,"training",save):
-        for r in range(len(files),ROUNDS+1):
+        for r in range(len(files),limit+1):
             start = perf_counter()
             torch.cuda.reset_peak_memory_stats()
             clients,payload,agg,train = [],0,0.,0.
@@ -278,4 +278,5 @@ def main():
 
 if __name__=="__main__":
     main()
+
 
