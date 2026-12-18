@@ -115,7 +115,7 @@ def qualify(x,y,ids,seed,state,setting,members):
     return dict(options=options,lanes=winner["lanes"])
 
 
-def trajectory(out,seed,data,mark,env,*,dataset="cifar10",limit=ROUNDS,width=16):
+def trajectory(out,seed,data,mark,env,*,dataset="cifar10",limit=ROUNDS,width=16,client_rows=None):
     x,y,dev,truth,flags = data
     key = f"{dataset}-{seed}-HOMO-ResNet20"
     if width != 16:
@@ -123,7 +123,9 @@ def trajectory(out,seed,data,mark,env,*,dataset="cifar10",limit=ROUNDS,width=16)
     folder = out/key
     folder.mkdir(exist_ok=True)
     ids = [np.flatnonzero(np.asarray(mark["owner"])==i) for i in range(30)]
-    check(all(len(v)==f.SPEC[dataset][0]//30 for v in ids),"Wrong client size")
+    expected = f.SPEC[dataset][0] if client_rows is None else client_rows
+    check(len(x)==len(y)==len(mark["owner"])==expected and expected%30==0 and
+          all(len(v)==expected//30 for v in ids),"Wrong client size")
     cal = torch.as_tensor(mark["calibration_positions"],device=x.device)
     master = network(seed,x.device,width)
     state = parameters(master)

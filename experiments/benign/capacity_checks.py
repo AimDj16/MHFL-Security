@@ -52,7 +52,7 @@ def structural(state, child):
             require(np.array_equal(full[ix], selected), "Scatter failed "+k)
 
 
-def inspect_round(blob, width, r, truth, flags, keep):
+def inspect_round(blob, width, r, truth, flags, keep, *, client_size=None):
     with np.load(io.BytesIO(blob), allow_pickle=False) as z:
         row = json.loads(str(z["record"]))
         pred = z["prediction"]
@@ -65,7 +65,7 @@ def inspect_round(blob, width, r, truth, flags, keep):
                     all(np.isfinite(v).all() for v in weights), "Invalid weights")
         if r:
             require(sorted(c["client"] for c in row["clients"])==list(range(30)) and
-                    all(c["n"]==len(truth)*9//30 and np.isfinite(c["loss"])
+                    all(c["n"]==(client_size if client_size is not None else len(truth)*9//30) and np.isfinite(c["loss"])
                         for c in row["clients"]), "Client coverage")
         for scope, mask in (("primary",np.ones(len(truth),bool)),("without_flags",~flags)):
             y = truth[mask].astype(np.int64)
