@@ -36,11 +36,23 @@ try {
     Start-Transcript -Path $log -NoClobber
     $started = $true
     Write-Host "Images192 $pc $machine $Revision" -ForegroundColor Cyan
-    $active = Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
-        Where-Object { $_.CommandLine -match 'night192|image_e60|pc03_images|resnet_pilot|clean_matrix|e60[a-z]|experiments[\\/]benign' }
-    if ($active) { throw 'Another study process is active. Leave it running and retry after completion.' }
-    $gpu = @(nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits)
-    if ($LASTEXITCODE -or ($gpu | Where-Object { $_ -match '^\s*\d+' })) { throw 'GPU unavailable or compute job active' }
+    $workers = @(Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'")
+    $active = $workers | Where-Object {
+        $_.CommandLine -match 'night192|image_e60|pc03_images|resnet_pilot|clean_matrix|e60[a-z]|experiments[\\/]benign'
+    }
+    if ($active) {
+        $active | Select-Object ProcessId,Name,CreationDate | Format-Table -AutoSize
+        throw 'Another study process is active. Retry after completion.'
+    }
+    $workerIds = @($workers | ForEach-Object { [string]$_.ProcessId })
+    if ($pc -eq 'PC02') {
+        & py -3.14 -B .\night_gpu.py @workerIds
+    } else {
+        & $py -B .\night_gpu.py @workerIds
+    }
+    $gpuExit = $LASTEXITCODE
+    if ($gpuExit -eq 3) { throw 'GPU process listed above requires review. Nothing was stopped.' }
+    if ($gpuExit -ne 0) { throw "GPU status check failed (exit $gpuExit). See diagnostic output above." }
     nvidia-smi --query-gpu=name,driver_version,utilization.gpu,memory.used,temperature.gpu --format=csv
     if ($LASTEXITCODE) { throw 'GPU missing' }
     try {
@@ -109,7 +121,7 @@ public static class ImageAwake {
     $env:PYTHONPATH=$deps
     & $py -B -c 'import sys,pathlib,fedagghub,threadpoolctl; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path(sys.argv[1]).resolve()) for m in (fedagghub,threadpoolctl))' $deps
     if ($LASTEXITCODE) { throw 'Wrong library path' }
-    & $py -B -m unittest -v test_night192 test_image_e60b test_pc03 test_image_e60a test_resnet_pilot
+    & $py -B -m unittest -v test_night_gpu test_night192 test_image_e60b test_pc03 test_image_e60a test_resnet_pilot
     if ($LASTEXITCODE) { throw 'Regression failure' }
     Write-Host "Evidence $out. Repeat the same launcher to resume."
     & $py -B -u .\night192.py --repo $repo --root $root --out $out
