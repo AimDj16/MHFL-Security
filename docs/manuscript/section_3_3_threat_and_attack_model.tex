@@ -1,0 +1,104 @@
+% Frozen Section 3.3. Include after Section 3.2 using \input.
+% The parent manuscript provides amssymb for \varnothing.
+\subsection{Threat and Attack Model}
+\label{sec:threat-and-attack-model}
+
+The registered population of authenticated clients $\mathcal{K}$ is divided into an honest set
+$\mathcal{H}$ and a compromised set $\mathcal{M}$ such that
+\[
+    \mathcal{K}=\mathcal{H}\cup\mathcal{M}, \qquad
+    \mathcal{H}\cap\mathcal{M}=\varnothing.
+\]
+The global malicious-client proportion is $\rho=|\mathcal{M}|/N$, where
+$N=|\mathcal{K}|$. For attacked runs, $0<\rho<1$ and compromise membership
+is fixed throughout the run. The corresponding client identities are
+retained in the matched benign reference for paired analysis. No poisoning
+intervention is applied in the benign reference. Compromise labels are
+experimental ground truth and are unavailable to the server's training
+and aggregation procedures.
+
+All registered clients participate in each communication round. Hence,
+for $t=1,\ldots,T$,
+\[
+    \mathcal{C}_t=\mathcal{K}, \qquad
+    \mathcal{M}_t=\mathcal{M}\cap\mathcal{C}_t=\mathcal{M}, \qquad
+    \rho_t=\rho.
+\]
+The proportion of compromised participants therefore remains constant,
+although a compromised client need not perform a poisoning intervention
+in every round. When inactive, it follows the prescribed benign procedure
+on its unmodified local data.
+
+Under structural model heterogeneity, let $\mathcal{K}_a$ denote the set
+of clients assigned architecture $a$, where
+$a\in\{\mathrm{S},\mathrm{M},\mathrm{L}\}$ denotes the Small, Medium or
+Large model, respectively. For each architecture,
+\[
+    \mathcal{K}_a=\{k\in\mathcal{K}:\mathcal{A}_k=a\}, \qquad
+    \mathcal{M}_a=\mathcal{M}\cap\mathcal{K}_a.
+\]
+The architecture-specific malicious-client proportion is
+$\rho_a=|\mathcal{M}_a|/|\mathcal{K}_a|$. Consequently,
+\[
+    \rho=\sum_{a\in\{\mathrm{S},\mathrm{M},\mathrm{L}\}}
+    \frac{|\mathcal{K}_a|}{N}\rho_a.
+\]
+In the IDS experiments, each of the three groups contains ten of the
+$N=30$ registered clients. The global proportion therefore reduces to
+$\rho=(\rho_{\mathrm{S}}+\rho_{\mathrm{M}}+\rho_{\mathrm{L}})/3$.
+We record the realised composition of each group since the same global
+proportion can correspond to different distributions of compromised
+clients across architectures. Neither $\rho$ nor $\rho_a$ measures the
+influence of their contributions on the models subsequently delivered
+to clients.
+
+The coordinating server is trusted and follows the prescribed protocol.
+Communication is synchronous and reliable.
+The adversary cannot create Sybil identities, alter client participation
+or architecture assignments, or manipulate server-controlled mappings
+and aggregation metadata. Interference with communication and deliberate
+withholding of scheduled contributions are outside the scope of the study.
+Benign data partitions are assigned before poisoning without using
+compromise labels. Subsequent changes to a compromised client's training
+data do not redefine the reference statistical heterogeneity.
+
+The adversary knows the public learning protocol and has access to the
+local data, assigned models and transmitted parameters available through
+its compromised clients. It has no access to honest clients' private data
+or individual current-round updates, or to server parameters withheld
+by the protocol. The server-held distillation and validation data,
+development data and reserved test data remain uncompromised and
+inaccessible to the adversary. Compromised clients may coordinate using
+information legitimately available to them. Whether a particular attack
+involves coordination is specified separately for that attack.
+
+We distinguish the poisoning intervention from its objective. Data
+poisoning modifies local training information while retaining the
+prescribed optimisation procedure. Model poisoning directly manipulates
+the submitted contribution. An untargeted attack seeks to degrade overall
+task utility, whereas a targeted attack seeks to induce a specified
+prediction behaviour. A backdoor attack, for example, seeks to induce
+the target behaviour on triggered inputs while preserving clean-task
+performance. A targeted objective may be pursued through either data
+or model poisoning.
+
+Each compromised client submits a contribution compatible with its
+assigned architecture $\mathcal{A}_k$ and the prescribed communication
+interface. For HeteroFL and FedRolex, client $k$ can contribute only to
+the reference coordinates $\mathcal{I}_k^t$ assigned to its submodel in
+round $t$. The server applies the same reintegration mapping
+$\mathcal{R}_k^t$ to honest and compromised contributions. For
+ClusterFedAvg, FedDF and DCFL-S4, the server processes each submitted
+model according to the corresponding collaboration mechanism, without
+assuming a common parameter mapping across architectures.
+
+The server retains the aggregation, distillation and validation procedures
+prescribed by each method, including the validation decisions of DCFL-S4.
+No additional poisoning defence is enabled. For each representative attack,
+the canonical rule, information assumptions and nominal budget policy
+are held fixed across the compared heterogeneity conditions and compatible
+collaboration mechanisms. The resulting contributions may nevertheless
+differ across conditions. No attack is retuned separately for a particular
+heterogeneity condition. The experimental methodology
+specifies the compromise assignment, activation schedule and parameters
+of each attack.
