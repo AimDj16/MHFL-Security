@@ -115,6 +115,16 @@ def checkpoint_gate(folder,state,context):
     return len(paths)
 
 
+def verify_window(rounds,history,result):
+    # Keep initial predictions for replay, but score only completed training rounds.
+    window=min(rounds,32)
+    require(rounds>0 and result['rounds']==rounds and result['window']==window
+            and [row['round'] for row in history]==list(range(rounds+1)),
+            'Development window mismatch')
+    expected=np.mean([row['macro_f1'] for row in history[rounds-window+1:]])
+    require(abs(result['common_macro_f1']-expected)<1e-12,'Development mean drift')
+
+
 def export(out,key,mark,data,owner,history):
     import evidence as ev
     dest=out/'evidence'/key
@@ -127,8 +137,7 @@ def export(out,key,mark,data,owner,history):
             result=ev.replay(Path(tmp),g.Disk(out/'training'),key,mark,
                              (data[1],data[2],data[3],None),owner,'cuda')
             fresh=Path(tmp)/key
-            require(abs(result['common_macro_f1']-np.mean([v['macro_f1'] for v in history[-32:]]))<1e-12,
-                    'Development mean drift')
+            verify_window(mark['rounds'],history,result)
             if dest.exists():
                 require(g.inventory(fresh)==g.inventory(dest),'Existing prediction evidence changed')
             else:

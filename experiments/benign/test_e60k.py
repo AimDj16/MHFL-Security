@@ -129,6 +129,19 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 k.seal(out)
 
+    def test_development_window(self):
+        for rounds,first in [(1,1),(3,1),(31,1),(32,1),(33,2),(256,225)]:
+            with self.subTest(rounds=rounds):
+                history=[dict(round=i,macro_f1=i/256) for i in range(rounds+1)]
+                result=dict(rounds=rounds,window=rounds-first+1,
+                            common_macro_f1=(first+rounds)/512)
+                k.verify_window(rounds,history,result)
+                history[first-1]['macro_f1']=1.0
+                k.verify_window(rounds,history,result)
+                history[first]['macro_f1']=0.0
+                with self.assertRaisesRegex(ValueError,'Development mean drift'):
+                    k.verify_window(rounds,history,result)
+
     @unittest.skipUnless(sys.platform=='win32','PC02 GPU integration')
     def test_cuda_resume_replay(self):
         import ids_matrix as m
