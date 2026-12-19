@@ -25,7 +25,8 @@ def immutable(path,obj):
 
 def prepare(args,folder,doc,name,prior):
     train,dev,spec = f.dataset(folder,doc,args.root,name)
-    check(spec==json.loads(prior.read(name+"-adapter.json")),"Adapter drift")
+    if prior is not None:
+        check(spec==json.loads(prior.read(name+"-adapter.json")),"Adapter drift")
     raw = args.root/"processed"/name/spec["version"]
     def pixels(part,split):
         x,y,ids = f.adapter.read(raw,part,len(split[1]),split[0].shape[1:])
@@ -143,6 +144,10 @@ def main():
         if not archive.exists():
             study(args,folder,doc,z,env)
     check(source_hash(args.source)==sha and f.handoff(args.root)[1]==doc,"Inputs changed")
+    publish(out,archive)
+
+
+def publish(out,archive):
     files = {v.relative_to(out).as_posix():digest(v) for v in out.rglob("*")
              if v.is_file() and v.suffix in (".csv",".json",".npz")}
     if not archive.exists():
