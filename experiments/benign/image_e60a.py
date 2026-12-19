@@ -71,20 +71,24 @@ def prepare(args,folder,doc,name,prior):
     return (xx,labels,dd,dev[1],dev[3]),marks
 
 
-def study(args,folder,doc,z,env):
+def study(args,folder,doc,z,env,*,prepared=None):
     out = args.out
     cases,rows = {},[]
     # Validate both datasets before launching any GPU trajectories.
-    prepared = {name:prepare(args,folder,doc,name,z) for name in DATASETS}
+    mode = env["mode"]
+    if prepared is None:
+        check(mode=="HOMO","HS requires verified partitions")
+        prepared = {name:prepare(args,folder,doc,name,z) for name in DATASETS}
+    check(set(prepared)==set(DATASETS),"Missing dataset")
     for name in DATASETS:
         cpu,marks = prepared.pop(name)
         data = tuple(torch.tensor(a,device="cuda") for a in cpu[:3])+cpu[3:]
         del cpu
         n = len(data[0])
         for seed in SEEDS:
-            k = key(name,seed)
-            print("E6.0-A",k,"clients",30,"rows/client",n//30,flush=True)
-            p.trajectory(out,seed,data,marks[seed],env,dataset=name,client_rows=n)
+            k = f"{name}-{seed}-{mode}-ResNet20"
+            print(env["stage"],k,"clients",30,"rows/client",n//30,flush=True)
+            p.trajectory(out,seed,data,marks[seed],env,dataset=name,client_rows=n,mode=mode)
             history = [inspect_round((out/k/f"round-{r:03}.npz").read_bytes(),
                        16,r,data[3],data[4],KEEP,client_size=n//30) for r in range(193)]
             cases[k] = history
@@ -92,7 +96,7 @@ def study(args,folder,doc,z,env):
             for scope in SCOPES:
                 last = [v[scope] for v in history[-32:]]
                 mean = np.mean([v["macro_f1"] for v in last])
-                rows.append(dict(dataset=name,seed=seed,mode="HOMO",method="FedAvg",
+                rows.append(dict(dataset=name,seed=seed,mode=mode,method="FedAvg",
                     scope=scope,clients=30,rows_per_client=n//30,
                     local_steps=2*((n//30+63)//64),accuracy32=np.mean([v["accuracy"] for v in last]),
                     delivered_macro_f1_32=mean,global_macro_f1_32=mean,
@@ -101,7 +105,7 @@ def study(args,folder,doc,z,env):
             print("VALIDATED",len(cases),"/4",rows[-2],flush=True)
         del data
         torch.cuda.empty_cache()
-    check(len(cases)==4 and len(list(out.glob("*/round-*.npz")))==772,"Incomplete E6.0-A")
+    check(len(cases)==4 and len(list(out.glob("*/round-*.npz")))==772,"Incomplete image baseline")
 
 
 def main():

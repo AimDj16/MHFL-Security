@@ -115,9 +115,10 @@ def qualify(x,y,ids,seed,state,setting,members):
     return dict(options=options,lanes=winner["lanes"])
 
 
-def trajectory(out,seed,data,mark,env,*,dataset="cifar10",limit=ROUNDS,width=16,client_rows=None):
+def trajectory(out,seed,data,mark,env,*,dataset="cifar10",limit=ROUNDS,width=16,client_rows=None,mode="HOMO"):
     x,y,dev,truth,flags = data
-    key = f"{dataset}-{seed}-HOMO-ResNet20"
+    check(mode in ("HOMO","HS"),"Unexpected homogeneous model mode")
+    key = f"{dataset}-{seed}-{mode}-ResNet20"
     if width != 16:
         key += f"-w{width}"
     folder = out/key
@@ -283,5 +284,3 @@ def main():
 
 if __name__=="__main__":
     main()
-
-

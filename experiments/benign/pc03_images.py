@@ -41,7 +41,7 @@ def qualify(args,folder,doc,ref,env):
     return results
 
 
-def main():
+def main(*,hs=False):
     parser = argparse.ArgumentParser()
     for k in ("repo","root","out"):
         parser.add_argument("--"+k,type=Path,required=True)
@@ -72,27 +72,67 @@ def main():
             epochs=2,rounds=192,seeds=list(SEEDS),clients=30,split_seed=SPLIT_SEED,
             split=[90,5,5],window=[161,192],reserved_test_accessed=False,
             bn="1024 client-only images for evaluator recalibration",full_participation=True)
+    if hs:
+        from image_hs import ALPHA, PINS, PC01_RUN, PC01_COMMIT
+        env.update(stage="E6.0-B-images",mode="HS",alpha=ALPHA,
+                   partition_sha256=PINS,pc01_run=PC01_RUN,pc01_commit=PC01_COMMIT)
     out = args.out
     archive = Path(str(out)+".zip")
     if args.resume:
         check(read(out/"run.json")==env,"Changed resume configuration")
     else:
         check(not out.exists() and not archive.exists(),"Use -Resume for existing evidence")
-    f.dataset(folder,doc,args.root,"fashion-mnist")
-    results = qualify(args,folder,doc,ref,env)
-    torch.cuda.empty_cache()
-    print("PASS both adapters and PC01 prefix. Only continue if E6.0-A is unassigned on PC01.",flush=True)
-    if input("Enter PC03 to train, or press Enter to finish checks only: ").strip()!="PC03":
-        print("Qualification only. No E6 training started.")
-        return
+    if hs:
+        run_hs(args,folder,doc,ref,env,archive)
+    else:
+        f.dataset(folder,doc,args.root,"fashion-mnist")
+        results = qualify(args,folder,doc,ref,env)
+        torch.cuda.empty_cache()
+        print("PASS both adapters and PC01 prefix. Only continue if E6.0-A is unassigned on PC01.",flush=True)
+        if input("Enter PC03 to train, or press Enter to finish checks only: ").strip()!="PC03":
+            print("Qualification only. No E6 training started.")
+            return
+        if not args.resume:
+            out.mkdir(exist_ok=False)
+            save(out/"run.json",env)
+        immutable(out/"pc01_replay.json",results)
+        if not archive.exists():
+            study(args,folder,doc,None,env)
+    check(f.handoff(args.root)[1]==doc,"DataHub changed")
+    publish(out,archive)
+
+
+def run_hs(args,folder,doc,ref,env,archive):
+    from image_e60a import prepare
+    from image_hs import verify_partitions, skew
+    out = args.out
     if not args.resume:
         out.mkdir(exist_ok=False)
         save(out/"run.json",env)
-    immutable(out/"pc01_replay.json",results)
-    if not archive.exists():
-        study(args,folder,doc,None,env)
-    check(f.handoff(args.root)[1]==doc,"DataHub changed")
-    publish(out,archive)
+    if archive.exists():
+        verify_partitions(out)
+        return
+    prepared = {d:prepare(args,folder,doc,d,None) for d in DATASETS}
+    proof = verify_partitions(out)
+    immutable(out/"partition_verification.json",proof)
+    for name,value in proof["actual"].items():
+        print("PASS PC01 partition",name,value,flush=True)
+    rows = []
+    for name in DATASETS:
+        cpu,marks = prepared[name]
+        for seed in SEEDS:
+            mark,audit = skew(name,seed,cpu[1],marks[seed])
+            marks[seed] = mark
+            rows.append(audit)
+            print("HS allocation",audit,flush=True)
+    immutable(out/"ownership.json",rows)
+    f.write(out/"severity.csv",rows)
+    replay = qualify(args,folder,doc,ref,env)
+    immutable(out/"pc01_replay.json",replay)
+    torch.cuda.empty_cache()
+    print("PASS PC03 qualification. Starting four HS trajectories.",flush=True)
+    study(args,folder,doc,None,env,prepared=prepared)
+    verify_partitions(out)
 
 
 if __name__=="__main__":
