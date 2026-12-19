@@ -1,16 +1,21 @@
+% Thesis notation reference: AimDj16/Aimen-PhD-Thesis @ 8b00e86e44489768093f5d1b4a6009a630731c25
+% FrontMatter/notations.tex, FrontMatter/abbreviations.tex and Chapters/Chapter3.tex.
+% Experiment identifier DCFL-S4 denotes DC-FL (S4).
 % Frozen Section 3.3. Include after Section 3.2 using \input.
 % The parent manuscript provides amssymb for \varnothing.
 \subsection{Threat and Attack Model}
 \label{sec:threat-and-attack-model}
 
-The registered population of authenticated clients $\mathcal{K}$ is divided into an honest set
+The federation consists of $N$ registered and authenticated clients,
+denoted by $\mathcal{C}=\{C_1,\ldots,C_N\}$. The registered population
+is divided into an honest set
 $\mathcal{H}$ and a compromised set $\mathcal{M}$ such that
 \[
-    \mathcal{K}=\mathcal{H}\cup\mathcal{M}, \qquad
+    \mathcal{C}=\mathcal{H}\cup\mathcal{M}, \qquad
     \mathcal{H}\cap\mathcal{M}=\varnothing.
 \]
 The global malicious-client proportion is $\rho=|\mathcal{M}|/N$, where
-$N=|\mathcal{K}|$. For attacked runs, $0<\rho<1$ and compromise membership
+$N=|\mathcal{C}|$. For attacked runs, $0<\rho<1$ and compromise membership
 is fixed throughout the run. The corresponding client identities are
 retained in the matched benign reference for paired analysis. No poisoning
 intervention is applied in the benign reference. Compromise labels are
@@ -18,30 +23,32 @@ experimental ground truth and are unavailable to the server's training
 and aggregation procedures.
 
 All registered clients participate in each communication round. Hence,
-for $t=1,\ldots,T$,
+in communication round $r$, the set of selected client indices is
+$\mathcal{S}^r=\{1,\ldots,N\}$. The set of compromised participants
+and their proportion are given by
 \[
-    \mathcal{C}_t=\mathcal{K}, \qquad
-    \mathcal{M}_t=\mathcal{M}\cap\mathcal{C}_t=\mathcal{M}, \qquad
-    \rho_t=\rho.
+    \mathcal{M}^r=\{C_i\in\mathcal{M}:i\in\mathcal{S}^r\}
+    =\mathcal{M}, \qquad
+    \rho^r=\frac{|\mathcal{M}^r|}{|\mathcal{S}^r|}=\rho.
 \]
 The proportion of compromised participants therefore remains constant,
 although a compromised client need not perform a poisoning intervention
 in every round. When inactive, it follows the prescribed benign procedure
 on its unmodified local data.
 
-Under structural model heterogeneity, let $\mathcal{K}_a$ denote the set
+Under structural model heterogeneity, let $\mathcal{C}_a$ denote the set
 of clients assigned architecture $a$, where
 $a\in\{\mathrm{S},\mathrm{M},\mathrm{L}\}$ denotes the Small, Medium or
 Large model, respectively. For each architecture,
 \[
-    \mathcal{K}_a=\{k\in\mathcal{K}:\mathcal{A}_k=a\}, \qquad
-    \mathcal{M}_a=\mathcal{M}\cap\mathcal{K}_a.
+    \mathcal{C}_a=\{C_i\in\mathcal{C}:\mathcal{A}_i=a\}, \qquad
+    \mathcal{M}_a=\mathcal{M}\cap\mathcal{C}_a.
 \]
 The architecture-specific malicious-client proportion is
-$\rho_a=|\mathcal{M}_a|/|\mathcal{K}_a|$. Consequently,
+$\rho_a=|\mathcal{M}_a|/|\mathcal{C}_a|$. Consequently,
 \[
     \rho=\sum_{a\in\{\mathrm{S},\mathrm{M},\mathrm{L}\}}
-    \frac{|\mathcal{K}_a|}{N}\rho_a.
+    \frac{|\mathcal{C}_a|}{N}\rho_a.
 \]
 In the IDS experiments, each of the three groups contains ten of the
 $N=30$ registered clients. The global proportion therefore reduces to
@@ -52,7 +59,7 @@ clients across architectures. Neither $\rho$ nor $\rho_a$ measures the
 influence of their contributions on the models subsequently delivered
 to clients.
 
-The coordinating server is trusted and follows the prescribed protocol.
+The central server is trusted and follows the prescribed protocol.
 Communication is synchronous and reliable.
 The adversary cannot create Sybil identities, alter client participation
 or architecture assignments, or manipulate server-controlled mappings
@@ -82,18 +89,22 @@ the target behaviour on triggered inputs while preserving clean-task
 performance. A targeted objective may be pursued through either data
 or model poisoning.
 
+The contribution submitted by client $C_i$ in round $r$ is denoted by
+$\tilde{\Delta}_i^r$ when model updates are transmitted and by
+$\tilde{w}_i^{r+1}$ when model parameters are transmitted.
 Each compromised client submits a contribution compatible with its
-assigned architecture $\mathcal{A}_k$ and the prescribed communication
-interface. For HeteroFL and FedRolex, client $k$ can contribute only to
-the reference coordinates $\mathcal{I}_k^t$ assigned to its submodel in
-round $t$. The server applies the same reintegration mapping
-$\mathcal{R}_k^t$ to honest and compromised contributions. For
-ClusterFedAvg, FedDF and DCFL-S4, the server processes each submitted
+assigned architecture $\mathcal{A}_i$ and the prescribed communication
+interface. For HeteroFL and FedRolex, client $C_i$ can contribute only to
+the reference coordinates $\mathcal{I}_i^r$ assigned to its submodel in
+round $r$. The server applies the same reintegration mapping
+$\mathcal{R}_i^r$ to honest and compromised contributions. For
+ClusterFedAvg, FedDF and the S4 configuration of Distilled Clustered
+Federated Learning (DC-FL), the server processes each submitted
 model according to the corresponding collaboration mechanism, without
 assuming a common parameter mapping across architectures.
 
 The server retains the aggregation, distillation and validation procedures
-prescribed by each method, including the validation decisions of DCFL-S4.
+prescribed by each method, including the validation decisions of DC-FL (S4).
 No additional poisoning defence is enabled. For each representative attack,
 the canonical rule, information assumptions and nominal budget policy
 are held fixed across the compared heterogeneity conditions and compatible
