@@ -1,0 +1,99 @@
+{
+  "archive": "b0edfca135264c396c5e0ff45481ccb53036bb3e7891519a858d0b8418441ede",
+  "checks": {
+    "211": {
+      "allocation": "5a0e7a5427fba9e0e153d44e970f8a634fb2cb7bf15f9617ed035eb228176520",
+      "calibration": "bef9ccbcb67a8aef6fe974ce4e7705735cc25331ce37eb7b426c22e8f760c300",
+      "rounds": [
+        {
+          "clients": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "confusions": "c65abe0a5db800979c9cf83d36f91609ecb73ccd8367086fc7299220fc5cddbc",
+          "parameters": "b3e0e03140b1dc80d6707557da6db1f25462056623795c0de7dd487d61f8986f",
+          "prediction": "595826647633549f748c594973202480116d2888ed0777a3bfdf0f288f1d7025",
+          "round": 0
+        },
+        {
+          "clients": "35b532066cebf148dbed76d51ab1361119b4ea5fa488a9e71e75d98d5c493390",
+          "confusions": "ca99230f7fdb04060fdb9b738e553b8a41e3a74365260e2d07affd6b280c9e23",
+          "parameters": "1ae028abc81f52f185ed112e3b4f245567ee5312f7fae82c76fac7a93d0e37d7",
+          "prediction": "b77af16018dc0fe6d78e3d449c9345ca217318e6e3dd07ee41ae2926a2f53543",
+          "round": 1
+        },
+        {
+          "clients": "f2cd91128c1ed133368f089ba996248fbb6dd01cf8abb5db84f50c82ba113255",
+          "confusions": "0892e3cb8df2352c2019c0599e64d627018752ce50e0d29a9d9b42b2a4e30428",
+          "parameters": "5c981a38b9b8fb04179859a524800e4971a455352e97807834a4115693459189",
+          "prediction": "e04ae726779af279d1e794c702168e93bdf1487d95c5b8d8ca6b1296b7715ab3",
+          "round": 2
+        },
+        {
+          "clients": "fca4c9aedd5b2e28672c0250dd2c5892bd5a39bfe5026fb7b16d0294a4117710",
+          "confusions": "8a04ed9de185433884574365a198c3a4dc57f165ad6c4be6913baad83844129b",
+          "parameters": "726e8fe6d3f528c62472f29228953e730b943d7e4c101f653b392509e7e75324",
+          "prediction": "857765a8cea35dca6964d2669e263fe151770ff682524974f0a94d82b4338b86",
+          "round": 3
+        }
+      ]
+    },
+    "42": {
+      "allocation": "0d2bcd86b35e1bbf2393203b6f551fd9de6941a28cbc9308f5f5408cf4205ff9",
+      "calibration": "f593ce34e5a2efd180caaca3c448fb8726c0c1bcc3e13787bc4b2ffc50958a21",
+      "rounds": [
+        {
+          "clients": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "confusions": "09e1d1fa94f8088fa65549c1250fb2ace20ced556cca2dc854e947c90a9753bd",
+          "parameters": "44e7d89a019b7d6471721f85773b29201e25dc8bde0c0abbf0c21d48e8177f55",
+          "prediction": "798f1ccc2ea92ebeb7bbb403edabc3469eac6c934745ece909600c5fdc05e304",
+          "round": 0
+        },
+        {
+          "clients": "47c1c04d5b32c88347b57ed772982f9edef873d6b68c0782eae2aa13d1dee682",
+          "confusions": "335464ea3f95d7f49f3cb34746778049f66bd30c6e674f577e78c253a9b7a497",
+          "parameters": "c61fa11e9a73a3a7472c26b952b6b3fbaf73203601bff79d845df0c958ab0ebd",
+          "prediction": "1b6d2f82c0bd9fb32a49200e2da65044d362bfa63b4535f04d5ca861b459d0e9",
+          "round": 1
+        },
+        {
+          "clients": "0b6fe424d590275c45b55338ca222f55342c751626156c75e78c60a818cc67b3",
+          "confusions": "99f8fa0a68e29fc9da549b9ecb40c94ee7133923d3f38d5ef1bedf36fd0b26ae",
+          "parameters": "0803c1f3751c5eac8094032db642991228c695886c1db42ef504e8bef22cb068",
+          "prediction": "b321937f0ec876a4bd6942e06ba8d16b6302f14da4148aad96d93455ad6f5cc0",
+          "round": 2
+        },
+        {
+          "clients": "8668f7a6104461f6bf2fdbccf5256ecd5dcc5578254f75677e7a23bd9bb60dd1",
+          "confusions": "e9cfa977a0830e643f96f00b9b9fe0f0006390b001c931e75446b965f3f5f05a",
+          "parameters": "4f47b10f99d80b194db5a2101c79ed7076d6f3adc23d808cd356db51a61530b9",
+          "prediction": "159a4de8dac2122dc6950f06008a86891a352138c327e7ebe67bbe0e7d01b497",
+          "round": 3
+        }
+      ]
+    }
+  },
+  "runtime": {
+    "architecture": "CIFAR ResNet-20 option A",
+    "batch": 64,
+    "commit": "87c1b49c3deca1d1eeb85189d26515f7b0900da5",
+    "cuda": "12.8",
+    "cudnn": 91900,
+    "datahub": "b21a0917906e8bc97ca92642addfe00afa2fab49",
+    "epochs": 2,
+    "fedagghub": "0.1.0.dev8",
+    "gpu": "NVIDIA GeForce RTX 5070",
+    "handoff": "663c8c426e1f234879da1bbcda87d9a0aa591cf317fed9bcfd5d9e69e3637b90",
+    "host": "STU-CZC6237384",
+    "numpy": "2.4.6",
+    "parameters": 269722,
+    "python": "3.14.6",
+    "reference_host": "STU-CZC623738D",
+    "replay_sha256": "f9cad4ac3ec4f92a872741c8be48ef558b34a03360be1c87fa3ce6cd40187580",
+    "reserved_test_accessed": false,
+    "rounds": 192,
+    "seeds": [
+      42,
+      211
+    ],
+    "source": "0c7cfe63120ea80a20d1f526456669f4f41a8b6ea18fcb6f33e252f551eeb568",
+    "torch": "2.11.0+cu128"
+  }
+}
