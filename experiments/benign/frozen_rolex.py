@@ -4,6 +4,8 @@ import io
 import json
 import platform
 import tempfile
+import subprocess
+import rolex_transfer as transfer
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -109,11 +111,17 @@ def main():
         ap.add_argument('--'+field,type=Path,required=True)
     args = ap.parse_args()
     pc = n.identity()
-    mode,pin = PINS[pc]
-    source = args.results/f'Images192-v1-{pc}.zip'
+    origin = transfer.PAIRS.get(pc,pc)
+    mode,pin = PINS[origin]
+    cross = origin!=pc
+    if cross:
+        check(transfer.identify()==pc and pin==transfer.HASH[origin],'Routing mismatch')
+    local = args.results/'FedRolex-imports-v1' if cross else args.results
+    suffix = f'{origin}-on-{pc}' if cross else pc
+    source = local/f'Images192-v1-{origin}.zip'
     check(n.digest(source)==pin==Path(str(source)+'.sha256').read_text().strip().lower(),
           'Source SHA mismatch')
-    out = args.results/f'RolexBN-v1-{pc}'
+    out = args.results/f'RolexBN-v1-{suffix}'
     target = out.with_suffix('.zip')
     if target.exists():
         check((out/'complete.json').exists(),'Incomplete output')
@@ -126,16 +134,20 @@ def main():
     folder,doc = f.handoff(args.root)
     runtime = dict(python=platform.python_version(),torch=str(torch.__version__),numpy=np.__version__,
         fedagghub=f.fedagghub.__version__,cuda=torch.version.cuda,cudnn=torch.backends.cudnn.version(),
-        gpu=torch.cuda.get_device_name(),host=platform.node(),commit=ORIGIN,workstation=pc,
+        gpu=torch.cuda.get_device_name(),host=transfer.HOST[origin],commit=ORIGIN,workstation=origin,
         rounds=192,method='FedRolex',mode=mode,partition_sha256=n.PINS,reserved_test_accessed=False)
     out.mkdir(exist_ok=True)
     rows,summary = [],[]
     with ZipFile(source) as z, tempfile.TemporaryDirectory(dir=args.results) as temp:
         n.verify(z)
         run = json.loads(z.read('run.json'))
+        driver = subprocess.check_output(['nvidia-smi','--query-gpu=driver_version','--format=csv,noheader'],text=True).strip()
+        if cross:
+            check(driver==run['driver'],'Driver changed since original study')
+        executor = dict(workstation=pc,host=platform.node(),driver=driver)
         for k,v in runtime.items():
             check(run[k]==v,'Runtime or protocol mismatch '+k)
-        n.immutable(out/'run.json',dict(source=source.name,sha256=pin,runtime=runtime,
+        n.immutable(out/'run.json',dict(source=source.name,sha256=pin,source_runtime=runtime,executor=executor,
             audit_revision=f.git(Path(__file__).resolve().parent,'rev-parse','HEAD'),
             training_performed=False,arms=list(ARMS),phases=64))
         args.out = Path(temp)
