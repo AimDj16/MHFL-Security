@@ -47,6 +47,8 @@ def main():
         configs = (dict(kind='A1',percent=10,fraction=.5),
                    dict(kind='A2',percent=10,fraction=1.,source=2,target=7),
                    dict(kind='A3',percent=10,mode='additive',sigma=.01))
+        if '--a1-only' in sys.argv:
+            configs = configs[:1]
         for config in configs:
             attack = ImageAttack(config,mark['owner'],mark['matching_strata'],y.numpy(),42)
             path = Path(folder)/config['kind']

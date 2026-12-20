@@ -131,6 +131,8 @@ def trajectory(folder,seed,data,mark,widths,groups,env,limit=192,attack=None):
         from image_attacks import ImageAttack
         check(isinstance(attack, ImageAttack) and
               attack.owner_sha256 == hashlib.sha256(np.asarray(mark['owner']).astype('<i4').tobytes()).hexdigest() and
+              attack.strata_sha256 == hashlib.sha256(np.asarray(mark['matching_strata']).astype('<i4').tobytes()).hexdigest() and
+              attack.labels_sha256 == hashlib.sha256(y.detach().cpu().numpy().astype('<i8').tobytes()).hexdigest() and
               attack.seed == seed, 'Attack assignment mismatch')
         immutable(folder/'attack.json',attack.manifest())
     ids = [np.flatnonzero(np.asarray(mark['owner'])==i) for i in range(30)]

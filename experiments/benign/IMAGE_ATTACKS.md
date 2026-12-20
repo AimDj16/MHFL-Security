@@ -38,6 +38,10 @@ per-coordinate standard deviation in the native trainable tensor units; it is
 not automatically scaled to an update norm. The injected object is the local
 model submission after ordinary training and before native aggregation.
 
+The [A1 qualification screen](A1_QUALIFICATION.md) specifies how to select
+its fraction separately for CIFAR-10 and Fashion-MNIST using trusted server
+validation. It does not use development outcomes to set the intervention.
+
 Within each seed, affected clients are nested at 3, 6 and 9, selecting 1, 2
 and 3 from each ten-client stratum. Selection is independent of labels and
 development results. A1 chooses a registered fraction of all training rows of

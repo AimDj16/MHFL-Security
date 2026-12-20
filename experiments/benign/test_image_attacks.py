@@ -73,8 +73,16 @@ class ImageAttackTests(unittest.TestCase):
         attack = self.make('A1', fraction=1)
         original = torch.tensor(self.labels)
         changed = attack.training_labels(original)
+        self.assertIs(changed, attack.training_labels(original))
         np.testing.assert_array_equal(changed.numpy(), attack.labels)
         np.testing.assert_array_equal(original.numpy(), self.labels)
+
+    def test_manifest_binds_original_labels(self):
+        attack = self.make('A1', fraction=.5)
+        other = ImageAttack(attack.config, self.owner, self.strata,
+                            (self.labels+1)%10, 42)
+        self.assertNotEqual(attack.manifest()['labels_sha256'],
+                            other.manifest()['labels_sha256'])
 
 
 if __name__ == '__main__':

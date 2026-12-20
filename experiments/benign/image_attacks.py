@@ -41,8 +41,11 @@ class ImageAttack:
             self.members.extend(int(i) for i in order[:percent // 10])
         self.members = tuple(sorted(self.members))
         self.owner_sha256 = hashlib.sha256(owner.astype("<i4").tobytes()).hexdigest()
+        self.strata_sha256 = hashlib.sha256(strata.astype("<i4").tobytes()).hexdigest()
+        self.labels_sha256 = hashlib.sha256(labels.astype("<i8").tobytes()).hexdigest()
         self.positions = {}
         self.labels = labels.copy()
+        self._tensor_labels = {}
         fraction = config.get("fraction")
         if kind in ("A1", "A2"):
             if (not isinstance(fraction, (int, float)) or isinstance(fraction, bool) or
@@ -72,7 +75,8 @@ class ImageAttack:
 
     def manifest(self):
         return dict(config=self.config, seed=self.seed, members=list(self.members),
-                    owner_sha256=self.owner_sha256,
+                    owner_sha256=self.owner_sha256, strata_sha256=self.strata_sha256,
+                    labels_sha256=self.labels_sha256,
                     affected_positions={str(i): dict(count=len(v), sha256=hashlib.sha256(v.astype("<i8").tobytes()).hexdigest())
                                         for i, v in self.positions.items()})
 
@@ -81,7 +85,11 @@ class ImageAttack:
         if self.kind == "A3":
             return original
         import torch
-        return torch.as_tensor(self.labels.copy(), dtype=original.dtype, device=original.device)
+        key = (original.device, original.dtype)
+        if key not in self._tensor_labels:
+            self._tensor_labels[key] = torch.as_tensor(
+                self.labels.copy(), dtype=original.dtype, device=original.device)
+        return self._tensor_labels[key]
 
     def submission(self, base, local, client, round_index):
         """Corrupt only an affected A3 client's transmitted trainable tensors."""
