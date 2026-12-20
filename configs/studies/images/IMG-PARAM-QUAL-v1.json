@@ -1,0 +1,27 @@
+{
+  "id": "IMG-PARAM-QUAL-v1",
+  "status": "PROPOSED_NOT_EXECUTABLE",
+  "frozen_references": {
+    "image_policy": {
+      "path": "docs/methodology/IMAGE192_POLICY.md",
+      "sha256": "02235a33a2e13dfd118573ff4ce678d85dbacf83e9059e08d7031b2b86261483"
+    },
+    "prior_a1_registration": {
+      "path": "docs/methodology/A1_IMAGE_REGISTRATION.json",
+      "sha256": "9ff7e1f6626fd5da176d83a953b19dbe5b735f68be31fbbcc438b228bc8d0b46"
+    }
+  },
+  "datasets": ["cifar10", "fashion-mnist"],
+  "qualification_seeds": [17, 29],
+  "confirmatory_seeds": [42, 211],
+  "compromised_client_percent": [10, 20, 30],
+  "candidate_doses": {
+    "A1_row_fraction": [0.25, 0.5, 1.0],
+    "A2_source_row_fraction": [0.25, 0.5, 1.0],
+    "A3_rms_multiplier": [0.25, 0.5, 1.0]
+  },
+  "A2_events": {"cifar10": null, "fashion-mnist": null},
+  "A3_reference": "median of individual clean client update L2 divided by sqrt(trainable dimensions), computed separately per dataset; record sampling frame and missing cells",
+  "selection": "report_full_grid_or_freeze_primary_before_confirmatory_results",
+  "note": "This plan does not alter IMG-A1-100-v1, select A2 events, set A3 sigma, or authorize a run. Preserve stopped A1 outputs separately."
+}
