@@ -1,0 +1,1086 @@
+{
+  "schema": "RC02-source-v1",
+  "repository": "AimDj16/MHFL-Security",
+  "baseline_branch": "development/modular-research-framework",
+  "baseline_commit": "650f89c0bb72de740937df0a07ae52862b57a6eb",
+  "baseline_files": 281,
+  "snapshot_date": "2026-12-20",
+  "refs": [
+    {
+      "branch": "audit/e60j-homogeneous-ids",
+      "tip": "8c5fb87e6f66e57fe3c703f54bee1d8922f92a96",
+      "common": "8c5fb87e6f66e57fe3c703f54bee1d8922f92a96",
+      "unique": 0,
+      "base_only": 63
+    },
+    {
+      "branch": "audit/e60m-clean-ids",
+      "tip": "ba77991f11360a90d55b593389da5e7ca21e8aaf",
+      "common": "ba77991f11360a90d55b593389da5e7ca21e8aaf",
+      "unique": 0,
+      "base_only": 60
+    },
+    {
+      "branch": "audit/e60n-clean-ids",
+      "tip": "dc82ba7aeb68399238c89894ed4b4af930b3ffcf",
+      "common": "dc82ba7aeb68399238c89894ed4b4af930b3ffcf",
+      "unique": 0,
+      "base_only": 59
+    },
+    {
+      "branch": "audit/e60o-clean-ids",
+      "tip": "e01366b323af17a986237afd8fadce1c34d6f55d",
+      "common": "e01366b323af17a986237afd8fadce1c34d6f55d",
+      "unique": 0,
+      "base_only": 58
+    },
+    {
+      "branch": "audit/e60p-clean-ids",
+      "tip": "026559edafec6979bf167f0afb5ef5c84d956c4f",
+      "common": "026559edafec6979bf167f0afb5ef5c84d956c4f",
+      "unique": 0,
+      "base_only": 57
+    },
+    {
+      "branch": "audit/e60q-clean-ids",
+      "tip": "1813375207743bcffe9969bf1bed895ca46c0d6e",
+      "common": "1813375207743bcffe9969bf1bed895ca46c0d6e",
+      "unique": 0,
+      "base_only": 56
+    },
+    {
+      "branch": "audit/e60r-clean-ids",
+      "tip": "316e1bf127280733d68a77e9bbf1efef546d2798",
+      "common": "316e1bf127280733d68a77e9bbf1efef546d2798",
+      "unique": 0,
+      "base_only": 55
+    },
+    {
+      "branch": "audit/e60s-clean-ids",
+      "tip": "1aeb77dbf09960f498989c3d5e1ac1fae5d64bd3",
+      "common": "1aeb77dbf09960f498989c3d5e1ac1fae5d64bd3",
+      "unique": 0,
+      "base_only": 54
+    },
+    {
+      "branch": "audit/e60t-clean-ids",
+      "tip": "3722b27210c8dfd117009358e146083f111ea880",
+      "common": "3722b27210c8dfd117009358e146083f111ea880",
+      "unique": 0,
+      "base_only": 53
+    },
+    {
+      "branch": "audit/e60u-clean-ids",
+      "tip": "e8b93757710ae4fe961534f3d8bd08026b983d52",
+      "common": "e8b93757710ae4fe961534f3d8bd08026b983d52",
+      "unique": 0,
+      "base_only": 52
+    },
+    {
+      "branch": "audit/e60v-clean-ids",
+      "tip": "c52e987604956e58c9ac20809d46a39bfbebf55d",
+      "common": "c52e987604956e58c9ac20809d46a39bfbebf55d",
+      "unique": 0,
+      "base_only": 51
+    },
+    {
+      "branch": "development/allocation-policies",
+      "tip": "685cb60d2ac76aa26c8a207ba2bbf29656b9d7ef",
+      "common": "685cb60d2ac76aa26c8a207ba2bbf29656b9d7ef",
+      "unique": 0,
+      "base_only": 144
+    },
+    {
+      "branch": "development/attack-simulations",
+      "tip": "9ee717a01b1fcb00f6b8f6af3ed20fa617ede2b4",
+      "common": "9ee717a01b1fcb00f6b8f6af3ed20fa617ede2b4",
+      "unique": 0,
+      "base_only": 137
+    },
+    {
+      "branch": "development/cifar-homo-optimisation",
+      "tip": "9f8df28af1c09ef610c17f69da6b713b86d0fb52",
+      "common": "9f8df28af1c09ef610c17f69da6b713b86d0fb52",
+      "unique": 0,
+      "base_only": 84
+    },
+    {
+      "branch": "development/clean-capacity",
+      "tip": "4e93df893b76c1b61bd8c65bc0ce4d60a8991795",
+      "common": "4e93df893b76c1b61bd8c65bc0ce4d60a8991795",
+      "unique": 0,
+      "base_only": 101
+    },
+    {
+      "branch": "development/clean-ids-e44",
+      "tip": "a0061e12886f32c4d1205600c0cbb891ffe13782",
+      "common": "a0061e12886f32c4d1205600c0cbb891ffe13782",
+      "unique": 0,
+      "base_only": 92
+    },
+    {
+      "branch": "development/clean-matrix-192",
+      "tip": "371541da6876708ece501811a54339f2efd50613",
+      "common": "371541da6876708ece501811a54339f2efd50613",
+      "unique": 0,
+      "base_only": 109
+    },
+    {
+      "branch": "development/clean-optimisation-reference",
+      "tip": "fd77814259586bbea1605e93e8f3b4439bac897d",
+      "common": "fd77814259586bbea1605e93e8f3b4439bac897d",
+      "unique": 0,
+      "base_only": 97
+    },
+    {
+      "branch": "development/e2-evidence",
+      "tip": "a62b0c93e23bc68b425cdd64102875c26d4d6c5a",
+      "common": "a62b0c93e23bc68b425cdd64102875c26d4d6c5a",
+      "unique": 0,
+      "base_only": 139
+    },
+    {
+      "branch": "development/e12-diagnostics",
+      "tip": "9ffd90fdecae5cf59902c137feb3fa52602f95bf",
+      "common": "9ffd90fdecae5cf59902c137feb3fa52602f95bf",
+      "unique": 0,
+      "base_only": 143
+    },
+    {
+      "branch": "development/e13-controls",
+      "tip": "51ecbd1d203492b90db4d04fef608a865ba617ef",
+      "common": "51ecbd1d203492b90db4d04fef608a865ba617ef",
+      "unique": 0,
+      "base_only": 142
+    },
+    {
+      "branch": "development/e14-normalisation",
+      "tip": "3c28d594c579815200824b154504467edfba25d6",
+      "common": "3c28d594c579815200824b154504467edfba25d6",
+      "unique": 0,
+      "base_only": 141
+    },
+    {
+      "branch": "development/e15-detectors",
+      "tip": "dad0377bd7aa6902d71d79b02515a3bf66d803b8",
+      "common": "dad0377bd7aa6902d71d79b02515a3bf66d803b8",
+      "unique": 0,
+      "base_only": 140
+    },
+    {
+      "branch": "development/e22-r2-ead",
+      "tip": "e81dd0dd170c5ad3552fb66f7672ce15070fa8fb",
+      "common": "e81dd0dd170c5ad3552fb66f7672ce15070fa8fb",
+      "unique": 0,
+      "base_only": 138
+    },
+    {
+      "branch": "development/e57-ids",
+      "tip": "fb8fdab8a677cbb2f625631cb65b91b38102c827",
+      "common": "fb8fdab8a677cbb2f625631cb65b91b38102c827",
+      "unique": 0,
+      "base_only": 78
+    },
+    {
+      "branch": "development/e57-images",
+      "tip": "88f78ca09649a432448b93606a6c8930d34569bc",
+      "common": "4071af7d20c933b2e21ad1599ea23970a677b5ab",
+      "unique": 3,
+      "base_only": 76,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/image_two.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_e57_images.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/test_image_two.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/e57-images-pc01",
+      "tip": "ed00368819c41fabdd8ef146695e23d69edc626d",
+      "common": "4071af7d20c933b2e21ad1599ea23970a677b5ab",
+      "unique": 6,
+      "base_only": 76,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/image_two.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_e57_images.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/run_e57_pc01.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/test_image_two.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_pc01_replay.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/e58-cifar-resnet20",
+      "tip": "bd21759e759ab118b83dff3e08a313fcc7e02280",
+      "common": "bd21759e759ab118b83dff3e08a313fcc7e02280",
+      "unique": 0,
+      "base_only": 75
+    },
+    {
+      "branch": "development/e58-resnet-pc01",
+      "tip": "87c1b49c3deca1d1eeb85189d26515f7b0900da5",
+      "common": "87c1b49c3deca1d1eeb85189d26515f7b0900da5",
+      "unique": 0,
+      "base_only": 74
+    },
+    {
+      "branch": "development/e60-methodology",
+      "tip": "8a500448134bc48512d3e2761b7e9b2ee37e9180",
+      "common": "685cb60d2ac76aa26c8a207ba2bbf29656b9d7ef",
+      "unique": 4,
+      "base_only": 144,
+      "changes": [
+        [
+          "added",
+          "docs/methodology/E6.0.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0C.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.md"
+        ]
+      ]
+    },
+    {
+      "branch": "development/e60a-ids",
+      "tip": "47cbe55ac4829c1519dff26a80e5d0729f3b0dd6",
+      "common": "47cbe55ac4829c1519dff26a80e5d0729f3b0dd6",
+      "unique": 0,
+      "base_only": 77
+    },
+    {
+      "branch": "development/e60a-images",
+      "tip": "c6c2ef17de9f62c67a3067e6ee71941a7c7a44b7",
+      "common": "c6c2ef17de9f62c67a3067e6ee71941a7c7a44b7",
+      "unique": 0,
+      "base_only": 70
+    },
+    {
+      "branch": "development/e60a-images-pc03",
+      "tip": "16f65f2b53e69b77ee37ecc9750d8c506f078257",
+      "common": "16f65f2b53e69b77ee37ecc9750d8c506f078257",
+      "unique": 0,
+      "base_only": 69
+    },
+    {
+      "branch": "development/e60b-images-pc03",
+      "tip": "7b217514de48131042b2eeb63c48b374ac83f137",
+      "common": "7b217514de48131042b2eeb63c48b374ac83f137",
+      "unique": 0,
+      "base_only": 68
+    },
+    {
+      "branch": "development/e60d1-partitions",
+      "tip": "054e63f0490881796c74dc1180bf872d25247b81",
+      "common": "685cb60d2ac76aa26c8a207ba2bbf29656b9d7ef",
+      "unique": 11,
+      "base_only": 144,
+      "changes": [
+        [
+          "added",
+          "docs/methodology/AG6-S4.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0C.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1-aggregation.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.md"
+        ],
+        [
+          "added",
+          "experiments/benign/audit_s4.py"
+        ],
+        [
+          "added",
+          "experiments/benign/e60d1.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_e60d1.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/e60d1-stage-b",
+      "tip": "dae61885414fc3bcc49890a060329fb8cb713066",
+      "common": "685cb60d2ac76aa26c8a207ba2bbf29656b9d7ef",
+      "unique": 12,
+      "base_only": 144,
+      "changes": [
+        [
+          "added",
+          "docs/methodology/AG6-S4.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0C.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1-B.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1-aggregation.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.md"
+        ],
+        [
+          "added",
+          "experiments/benign/audit_s4.py"
+        ],
+        [
+          "added",
+          "experiments/benign/e60b_split.py"
+        ],
+        [
+          "added",
+          "experiments/benign/e60d1.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_e60b_pc02.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/test_e60b_split.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_e60d1.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/e60d1-stage-b2",
+      "tip": "2995f30340f1d721cd42dfb7859f2675d5857c8e",
+      "common": "685cb60d2ac76aa26c8a207ba2bbf29656b9d7ef",
+      "unique": 15,
+      "base_only": 144,
+      "changes": [
+        [
+          "added",
+          "docs/methodology/AG6-S4.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0C.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1-B.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1-B2.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1-aggregation.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.1.md"
+        ],
+        [
+          "added",
+          "docs/methodology/E6.0D.md"
+        ],
+        [
+          "added",
+          "experiments/benign/audit_s4.py"
+        ],
+        [
+          "added",
+          "experiments/benign/e60b2.py"
+        ],
+        [
+          "added",
+          "experiments/benign/e60b_split.py"
+        ],
+        [
+          "added",
+          "experiments/benign/e60d1.py"
+        ],
+        [
+          "added",
+          "experiments/benign/review_b2.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_b2_pc02.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/run_e60b_pc02.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/test_e60b2.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_e60b_split.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_e60d1.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_review_b2.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/e60d2-client-homo",
+      "tip": "6ed1f67a2d6037ec0bd8f57a10ed8482e3faccf8",
+      "common": "6ed1f67a2d6037ec0bd8f57a10ed8482e3faccf8",
+      "unique": 0,
+      "base_only": 76
+    },
+    {
+      "branch": "development/e60d3a-ids",
+      "tip": "2515bfc8c3b105fb160ff1ac97e0335a08eefbe3",
+      "common": "2515bfc8c3b105fb160ff1ac97e0335a08eefbe3",
+      "unique": 0,
+      "base_only": 75
+    },
+    {
+      "branch": "development/e60d3b-audit",
+      "tip": "694f118b5d32b358a0228e503c6047be7b1528bb",
+      "common": "68c2e00c77dadef4e2d3b340f986bbae2fd14bee",
+      "unique": 1,
+      "base_only": 74,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/audit_pilot.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/e60d3b-ids",
+      "tip": "68c2e00c77dadef4e2d3b340f986bbae2fd14bee",
+      "common": "68c2e00c77dadef4e2d3b340f986bbae2fd14bee",
+      "unique": 0,
+      "base_only": 74
+    },
+    {
+      "branch": "development/e60e-evidence",
+      "tip": "cd9d0e8fdadf6ca81d3b5a4bc2a1dffe511e8052",
+      "common": "cd9d0e8fdadf6ca81d3b5a4bc2a1dffe511e8052",
+      "unique": 0,
+      "base_only": 73
+    },
+    {
+      "branch": "development/e60g-ids",
+      "tip": "5543932910b598378dc8cd986eee936141e7294c",
+      "common": "5543932910b598378dc8cd986eee936141e7294c",
+      "unique": 0,
+      "base_only": 68
+    },
+    {
+      "branch": "development/e60hi-ids",
+      "tip": "1d948f12b79624ed5c71a55da3b3dd17a6cdeef2",
+      "common": "1d948f12b79624ed5c71a55da3b3dd17a6cdeef2",
+      "unique": 0,
+      "base_only": 64
+    },
+    {
+      "branch": "development/e61-threat-model",
+      "tip": "f87a4b8039304d7c874344dfc236e06183087c7a",
+      "common": "1d948f12b79624ed5c71a55da3b3dd17a6cdeef2",
+      "unique": 2,
+      "base_only": 64,
+      "changes": [
+        [
+          "added",
+          "docs/manuscript/section_3_3_threat_and_attack_model.tex"
+        ]
+      ]
+    },
+    {
+      "branch": "development/e510-unified-resnet",
+      "tip": "b8f9afdfe667f8507856280687cd668c0045d86e",
+      "common": "b8f9afdfe667f8507856280687cd668c0045d86e",
+      "unique": 0,
+      "base_only": 72
+    },
+    {
+      "branch": "development/e511-resnet-capacity",
+      "tip": "8058d873f6563e366870d69d7358204512a1382e",
+      "common": "8058d873f6563e366870d69d7358204512a1382e",
+      "unique": 0,
+      "base_only": 71
+    },
+    {
+      "branch": "development/evidence-cuda",
+      "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+      "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+      "unique": 1,
+      "base_only": 136,
+      "changes": [
+        [
+          "modified",
+          "experiments/benign/EVIDENCE.md"
+        ],
+        [
+          "modified",
+          "experiments/benign/attack_utility.py"
+        ],
+        [
+          "modified",
+          "experiments/benign/ead_r2.py"
+        ],
+        [
+          "modified",
+          "experiments/benign/r2.py"
+        ],
+        [
+          "modified",
+          "experiments/benign/replay_r2.py"
+        ],
+        [
+          "modified",
+          "experiments/benign/run_e13.py"
+        ],
+        [
+          "modified",
+          "experiments/benign/run_study.py"
+        ],
+        [
+          "modified",
+          "experiments/benign/test_attacks.py"
+        ],
+        [
+          "modified",
+          "experiments/benign/test_study.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/fashion-benign-gpu",
+      "tip": "47880e37b72b09e432d0bb055d90c0e04b6a6b9e",
+      "common": "47880e37b72b09e432d0bb055d90c0e04b6a6b9e",
+      "unique": 0,
+      "base_only": 134
+    },
+    {
+      "branch": "development/fashion-p1",
+      "tip": "03176dd27681e4d53b78cb3c50b9d789ef623e53",
+      "common": "03176dd27681e4d53b78cb3c50b9d789ef623e53",
+      "unique": 0,
+      "base_only": 132
+    },
+    {
+      "branch": "development/homo-192",
+      "tip": "0a7ee61d794b125c2f32a4ab383ecb366a9a4b63",
+      "common": "0a7ee61d794b125c2f32a4ab383ecb366a9a4b63",
+      "unique": 0,
+      "base_only": 113
+    },
+    {
+      "branch": "development/homo-clean-96",
+      "tip": "203b54148bb02975adc547596291ff393885efe8",
+      "common": "203b54148bb02975adc547596291ff393885efe8",
+      "unique": 0,
+      "base_only": 123
+    },
+    {
+      "branch": "development/homo-gpu-profile",
+      "tip": "286291b9b83cf13f7c46f9735ecf1cc5fd189a1b",
+      "common": "286291b9b83cf13f7c46f9735ecf1cc5fd189a1b",
+      "unique": 0,
+      "base_only": 119
+    },
+    {
+      "branch": "development/homo-gpu-replay",
+      "tip": "9a6f9a39c8003a5bde9b983dbcada995a1666d4b",
+      "common": "9a6f9a39c8003a5bde9b983dbcada995a1666d4b",
+      "unique": 0,
+      "base_only": 116
+    },
+    {
+      "branch": "development/ids-clean-freeze",
+      "tip": "81080c75462681738ab19b89046e17f8215ef51a",
+      "common": "81080c75462681738ab19b89046e17f8215ef51a",
+      "unique": 0,
+      "base_only": 85
+    },
+    {
+      "branch": "development/ids-hsm-256",
+      "tip": "51cb2cfe6b1c015b8c74e66aace78f347610f6c5",
+      "common": "51cb2cfe6b1c015b8c74e66aace78f347610f6c5",
+      "unique": 0,
+      "base_only": 89
+    },
+    {
+      "branch": "development/image-a1-a2-a3",
+      "tip": "808e7a76a91b7f4f926fd9637c2ef9292273d55a",
+      "common": "650f89c0bb72de740937df0a07ae52862b57a6eb",
+      "unique": 1,
+      "base_only": 0,
+      "changes": []
+    },
+    {
+      "branch": "development/image-benign-pc01",
+      "tip": "7b02b82c251055d8fa43933076b79e04f107e12f",
+      "common": "7b02b82c251055d8fa43933076b79e04f107e12f",
+      "unique": 0,
+      "base_only": 92
+    },
+    {
+      "branch": "development/image-clean-matrix",
+      "tip": "dbffd6bfddb9897b99d587898d1abf521d0444b3",
+      "common": "dbffd6bfddb9897b99d587898d1abf521d0444b3",
+      "unique": 0,
+      "base_only": 80
+    },
+    {
+      "branch": "development/image-epochs-pc02",
+      "tip": "4071af7d20c933b2e21ad1599ea23970a677b5ab",
+      "common": "4071af7d20c933b2e21ad1599ea23970a677b5ab",
+      "unique": 0,
+      "base_only": 76
+    },
+    {
+      "branch": "development/image-homo-192",
+      "tip": "7468cd30db8a4a16a7c3af9b40a76dbf48ce6f70",
+      "common": "7468cd30db8a4a16a7c3af9b40a76dbf48ce6f70",
+      "unique": 0,
+      "base_only": 88
+    },
+    {
+      "branch": "development/image-pair-protocol",
+      "tip": "e8dbe698ec16f2036b536fc579eb9d6df31c1a44",
+      "common": "e8dbe698ec16f2036b536fc579eb9d6df31c1a44",
+      "unique": 0,
+      "base_only": 96
+    },
+    {
+      "branch": "development/images-e60-mnop-20261220",
+      "tip": "518d75a29c23b82b4bdc873736c8cbf8326b1281",
+      "common": "518d75a29c23b82b4bdc873736c8cbf8326b1281",
+      "unique": 0,
+      "base_only": 8
+    },
+    {
+      "branch": "development/images-kd192-20261220",
+      "tip": "0e8580fb362aea7f09158fa57f2c53adf65f90f6",
+      "common": "24d7a4d660ab3a3af5194ae3fbf4c49938f637ca",
+      "unique": 8,
+      "base_only": 11,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/IMAGES_KD192.md"
+        ],
+        [
+          "added",
+          "experiments/benign/kd192.py"
+        ],
+        [
+          "modified",
+          "experiments/benign/night192.py"
+        ],
+        [
+          "added",
+          "experiments/benign/rolex_phase.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_kd192.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/smoke_kd192.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_kd192.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_rolex_cycle.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/images-night-192-20261219",
+      "tip": "435596148b115f3740ce124b27e3ec6df4dbf869",
+      "common": "435596148b115f3740ce124b27e3ec6df4dbf869",
+      "unique": 0,
+      "base_only": 58
+    },
+    {
+      "branch": "development/images-rolex-audit-20261220",
+      "tip": "7e98845557563e6a8ff54057f48fb02c36869873",
+      "common": "435596148b115f3740ce124b27e3ec6df4dbf869",
+      "unique": 4,
+      "base_only": 58,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/FROZEN_ROLEX.md"
+        ],
+        [
+          "added",
+          "experiments/benign/frozen_rolex.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_frozen_rolex.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/test_frozen_rolex.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/local-updates",
+      "tip": "83064ff74418a0f06b95fe8b527f4c6913ddc305",
+      "common": "83064ff74418a0f06b95fe8b527f4c6913ddc305",
+      "unique": 0,
+      "base_only": 128
+    },
+    {
+      "branch": "development/model-severity",
+      "tip": "5be1549ff86a6550b301d35c48cade4be99a1631",
+      "common": "5be1549ff86a6550b301d35c48cade4be99a1631",
+      "unique": 0,
+      "base_only": 105
+    },
+    {
+      "branch": "development/modular-research-framework",
+      "tip": "650f89c0bb72de740937df0a07ae52862b57a6eb",
+      "common": "650f89c0bb72de740937df0a07ae52862b57a6eb",
+      "unique": 0,
+      "base_only": 0
+    },
+    {
+      "branch": "development/pc03-image-transfer",
+      "tip": "28ea058f63b38eeec4f23b6da2e375a66ea7e252",
+      "common": "16f65f2b53e69b77ee37ecc9750d8c506f078257",
+      "unique": 1,
+      "base_only": 69,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/pc03_transfer.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/rolex-b1-pc02-20261220",
+      "tip": "d1107b5cc1982400883fa5aa4c671be2ff4cdfb8",
+      "common": "435596148b115f3740ce124b27e3ec6df4dbf869",
+      "unique": 5,
+      "base_only": 58,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/ROLEX_B1.md"
+        ],
+        [
+          "added",
+          "experiments/benign/rolex_b1.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_rolex_b1.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/rolex-b23-pc02-20261220",
+      "tip": "44c6612e50d43ba19ab7589551c88f27ced61753",
+      "common": "435596148b115f3740ce124b27e3ec6df4dbf869",
+      "unique": 14,
+      "base_only": 58,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/ROLEX_B1.md"
+        ],
+        [
+          "added",
+          "experiments/benign/ROLEX_B23.md"
+        ],
+        [
+          "added",
+          "experiments/benign/b3_results/by_class.csv"
+        ],
+        [
+          "added",
+          "experiments/benign/b3_results/paired.csv"
+        ],
+        [
+          "added",
+          "experiments/benign/b3_results/summary.csv"
+        ],
+        [
+          "added",
+          "experiments/benign/pc02_b3.py"
+        ],
+        [
+          "added",
+          "experiments/benign/rolex_b1.py"
+        ],
+        [
+          "added",
+          "experiments/benign/rolex_b2.py"
+        ],
+        [
+          "added",
+          "experiments/benign/rolex_b3.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_rolex_b23.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/test_rolex_b1.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_rolex_b23.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/rolex-central-pc02-20261220",
+      "tip": "573306d0c0d40c24e5cc0764cf2b690f8824fd60",
+      "common": "435596148b115f3740ce124b27e3ec6df4dbf869",
+      "unique": 13,
+      "base_only": 58,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/FROZEN_ROLEX.md"
+        ],
+        [
+          "added",
+          "experiments/benign/ROLEX_TRANSFER.md"
+        ],
+        [
+          "added",
+          "experiments/benign/central_rolex.py"
+        ],
+        [
+          "added",
+          "experiments/benign/frozen_rolex.py"
+        ],
+        [
+          "added",
+          "experiments/benign/rolex_transfer.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_central_rolex.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/run_frozen_rolex.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/run_rolex_transfer.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/test_central_rolex.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_frozen_rolex.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_rolex_transfer.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/rolex-offload-20261220",
+      "tip": "ad3cfb42a1242bde42d5287e60ed4d75a8acb1e7",
+      "common": "435596148b115f3740ce124b27e3ec6df4dbf869",
+      "unique": 9,
+      "base_only": 58,
+      "changes": [
+        [
+          "added",
+          "experiments/benign/FROZEN_ROLEX.md"
+        ],
+        [
+          "added",
+          "experiments/benign/ROLEX_TRANSFER.md"
+        ],
+        [
+          "added",
+          "experiments/benign/frozen_rolex.py"
+        ],
+        [
+          "added",
+          "experiments/benign/rolex_transfer.py"
+        ],
+        [
+          "added",
+          "experiments/benign/run_frozen_rolex.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/run_rolex_transfer.ps1"
+        ],
+        [
+          "added",
+          "experiments/benign/test_frozen_rolex.py"
+        ],
+        [
+          "added",
+          "experiments/benign/test_rolex_transfer.py"
+        ]
+      ]
+    },
+    {
+      "branch": "development/statistical-severity",
+      "tip": "85ea3a427429b73a528686877576d67a12426c3f",
+      "common": "85ea3a427429b73a528686877576d67a12426c3f",
+      "unique": 0,
+      "base_only": 107
+    },
+    {
+      "branch": "development/ton-epoch-one",
+      "tip": "2111a34d3e7b22fd754a7d1b1358ccd9c1e7c9a5",
+      "common": "2111a34d3e7b22fd754a7d1b1358ccd9c1e7c9a5",
+      "unique": 0,
+      "base_only": 81
+    },
+    {
+      "branch": "development/undefended-evaluation",
+      "tip": "b4cd3af390a72f3bb5c9e83679331426551f55eb",
+      "common": "b4cd3af390a72f3bb5c9e83679331426551f55eb",
+      "unique": 0,
+      "base_only": 125
+    },
+    {
+      "branch": "development/vision-a1",
+      "tip": "1d5667adb091faa8b0024ec4edac0975c08749b9",
+      "common": "1d5667adb091faa8b0024ec4edac0975c08749b9",
+      "unique": 0,
+      "base_only": 129
+    },
+    {
+      "branch": "docs/images-192-policy-v1",
+      "tip": "9f2ea47a7ff299c5fd0c2e416134411701965a3f",
+      "common": "e070e070c1a28c3c6841886412c1dc64cbf6354e",
+      "unique": 1,
+      "base_only": 1,
+      "changes": []
+    },
+    {
+      "branch": "experiments/e60k-ids-homogeneous",
+      "tip": "c25cec953febed7ab3c791f0adf85aa786ea571e",
+      "common": "c25cec953febed7ab3c791f0adf85aa786ea571e",
+      "unique": 0,
+      "base_only": 61
+    },
+    {
+      "branch": "integration/e60-ids-images",
+      "tip": "24d7a4d660ab3a3af5194ae3fbf4c49938f637ca",
+      "common": "24d7a4d660ab3a3af5194ae3fbf4c49938f637ca",
+      "unique": 0,
+      "base_only": 11
+    },
+    {
+      "branch": "main",
+      "tip": "02b0bf471510b895064b1c003b24a7c225c18b6b",
+      "common": "685cb60d2ac76aa26c8a207ba2bbf29656b9d7ef",
+      "unique": 1,
+      "base_only": 144,
+      "changes": []
+    }
+  ],
+  "file_manifest_sha256_lf": "30ece8917da55111e2460a091e228f95b6e611f7d6b1ac273fd570ec9f498e09",
+  "decision_records_sha256_lf": {
+    "configs/studies/images/IMG-PARAM-QUAL-v1.json": "329ab0904e2b414c008fb1986b56ca16795dbbf4b4d741b0a1d3193e4f28c768",
+    "docs/methodology/A1_IMAGE_REGISTRATION.json": "9ff7e1f6626fd5da176d83a953b19dbe5b735f68be31fbbcc438b228bc8d0b46",
+    "docs/methodology/A1_IMAGE_REGISTRATION.md": "7e12da3e31f2e706ed29a6283e0aa79b1ed83cf4be714024889da7c02f5322fa",
+    "docs/methodology/E60D3A.md": "5cb0b784a733e97c4690df044ad39415ec7ceac4d5772ed74decf9d365cf2512",
+    "docs/methodology/E60D3B.md": "799152284b849420c8fa705a3d59e8b6cdd8395b3ad01f5fd74d2c616211679c",
+    "docs/methodology/E60E.md": "6cf42fa9d49cf6a84b92548779575c3374705237d16305252aae956717e8caef",
+    "docs/methodology/E60G.md": "aa1d452754c3d699da76ee5d58cd662b37cf93cb70870c7cab0782c85782939a",
+    "docs/methodology/E60HI.md": "c98c6e97fe4d544bf107adcd345f7d2bbbce65a29bee6d156887d05eb6078c97",
+    "docs/methodology/E60J.md": "ee86aca4073d884b9b3680d228be291c9767ce6e8c0c6271c1b2e50ee6c232a9",
+    "docs/methodology/E60K.md": "810f968a3f6df0b5c8100e983c039b68ab0095859bac47ee44511fda04b2cd54",
+    "docs/methodology/E60M.md": "1803e7a2fcad3cb9dc8647b266c74d994a4864d15178f18f8e7eae4f81cec491",
+    "docs/methodology/E60N.md": "ec422b4429bf827187e9abf33fcdea30123a2ec3f6e1996fe130bce2dbe6b98a",
+    "docs/methodology/E60O.md": "156f66d9c7c57b6912d999bf1ba563bdd512490e79197b8f210e0fbbdff83102",
+    "docs/methodology/E60P.md": "4d75de9acef1288691cb4d25658eb35c3d0fa69e617fb492acd8356a762e5d72",
+    "docs/methodology/E60Q.md": "3483f15e5df338f1b55a7b13d2b52e1f42e3d55dce06852b6343eca1bd603cba",
+    "docs/methodology/E60R.md": "3ace44dc733cdea0edbd47670bad081304fd21fbdcd33e5ac3d3d7f50d0800bf",
+    "docs/methodology/E60S.md": "f046fc92ef31d5d6228c4984776b21e4c13dae876e5d8b7df0ca6b14945b4a5c",
+    "docs/methodology/E60T.md": "91a2ce0c352d594c1bdb8c8c340b9fb8c99132201607522a2290298d1c3d325b",
+    "docs/methodology/E60U.md": "5b1197e1d96da1ac4db0686be8b1e7a56a1ecf047bc47ed1119b59203c51548c",
+    "docs/methodology/E60V.md": "f4c16cf52e5052fcdc341f6acf5e4e506007bacbf6498577ef7d079e87194708",
+    "docs/methodology/IMAGE192_POLICY.json": "97eaf21d73844ff8f92e28d6d857fbd356039b04d67ba67f9254c98a66fca2f0",
+    "docs/methodology/IMAGE192_POLICY.md": "02235a33a2e13dfd118573ff4ce678d85dbacf83e9059e08d7031b2b86261483",
+    "experiments/benign/e60v_records/MHFL_IDS_A2_Class_Registry_v1.json": "9c8dd23097d28dcb83f452a6539eb2644d7ef0d5e01cc073ed557f3b957d4956",
+    "experiments/benign/e60v_records/frozen_decisions.json": "9e697bd61390f63133cc91f314cbb6be3c60b961e718da629c6a2f344ada2c40"
+  }
+}

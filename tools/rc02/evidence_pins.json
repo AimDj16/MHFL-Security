@@ -1,0 +1,191 @@
+{
+  "schema": "RC02-pins-v1",
+  "records": [
+    {
+      "path": "E4-Optimisation-20261216-171602.zip",
+      "sha256": "7b75bc93c10def188dc93668b06cea09bf0657ba66fdf1e0333f717898c705f0",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60D1-Partitions-20261217-175847-376.zip",
+      "sha256": "011b5f48bbd376c2c2dd88d4fbe57eca03c1c9dffad3018e2bd8c48655e8862c",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60D1B-20261217-181113-031.zip",
+      "sha256": "22ae922bc3b986caf6a3704ab79e5bfc1cbc0d5df6b5483e34b7f457fc2a2acb",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60D1B2-20261217-182114-984.zip",
+      "sha256": "29faea9958c95312d5435b1b74730e3bfc2027273f6ef7bd4c0be5fa0dd75548",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60D3B-Full-20261218-092137-779.zip",
+      "sha256": "5a7821b0352929f0b45dbfb3193882d875487d2ddbf4d61dda37e44f022ffa1c",
+      "domain": "IDS",
+      "source": "PC02 E6.0-D3B completion transcript, 2026-12-18"
+    },
+    {
+      "path": "E60G-20261218-142631-667.zip",
+      "sha256": "fd9eaa54474cfb2457f60d8d45d87ba442e76c16587a9e7fce6eec641486a1aa",
+      "domain": "IDS",
+      "source": "PC02 E6.0-G transcript and experiments/benign/e60hi.py G_SHA at 650f89c0bb72de740937df0a07ae52862b57a6eb"
+    },
+    {
+      "path": "E60HI-20261218-160613-747.zip",
+      "sha256": "c369178e9f8770c0b74a037b38a30c6e415b838ca46042be190844e4cb51536e",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60J-20261219-142130-172.zip",
+      "sha256": "ee3f9c144695c58ff9e80dac228cb639b07cfc614c768a396836a41052abe24d",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60K-20261219-144049-279.zip",
+      "sha256": "5249e56fded2b3da7d6749ef30346dfa5b04fb5914af0cdc72b6e49c62c81bb6",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60L-20261219-155311-015206.zip",
+      "sha256": "17a8b6a7cfc498211e66f9d9bec3bc571bbad9a8236928bed548554f5e1899af",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60M-20261219-160805-911025.zip",
+      "sha256": "2367582d7e39960f93518a2837dd7dc40ea7c8d32462340aab38a83ef20d3f58",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60N-20261219-161707-984061.zip",
+      "sha256": "3df96b29025271971394bf29b7c2e643bbcde9a879997da2ba7f180a5cf2088f",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60O-20261219-164649-904141.zip",
+      "sha256": "af702500f1b6fcd1c2481a38b7dbd79b4fccf6ecf9ad2d7784ce7b4918e4a314",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60P-20261219-165555-726399.zip",
+      "sha256": "f7621173c85c9f4f6c320cc29a775037d2636acf2dbd8c6d9660fff7727919fc",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60Q-PC02-STU-CZC623738D-20261219-171737-902/SHA256SUMS.txt",
+      "sha256": "b25a1965e8643dec9344a41b5870ff26f0b519f4a8923ef2d28c4f83eda7b40b",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60R-20261219-180228-718694.zip",
+      "sha256": "19be65937c79337e31757981afd185f504992f9e6022e927d3c8648cdd3920d3",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60S-20261219-182055-194946.zip",
+      "sha256": "aa937cbc80893b536dd01d2fbaa08b402efccfc4ee76cb9e60b3beffa0dd0a65",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60T-20261219-192105-925091.zip",
+      "sha256": "f84b5bdd4e4180673ca5a65757c62932a4235e1d4494edef928814a03e47ec6c",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U verification.json inputs, 2026-12-19, revision e8b93757710ae4fe961534f3d8bd08026b983d52"
+    },
+    {
+      "path": "E60U-PC02-STU-CZC623738D-20261219-193341-501.zip",
+      "sha256": "8faac47f32bdc63b6ff917a44fd9b656cc07d62a74ab69c0f4664323ccc25702",
+      "domain": "IDS",
+      "source": "PC02 E6.0-U transcript and experiments/benign/e60v.py U_HASH at 650f89c0bb72de740937df0a07ae52862b57a6eb"
+    },
+    {
+      "path": "E60V-20261220-121258-374.zip",
+      "sha256": "19377848e8b29173de2fd3986cfc07e6587b93b2ee80815cc24845d470c67993",
+      "domain": "IDS",
+      "source": "PC02 E6.0-V completion transcript, 2026-12-20, revision c52e987604956e58c9ac20809d46a39bfbebf55d"
+    },
+    {
+      "path": "E60A-Images-20261218-162642-870.zip",
+      "sha256": "2a672eca777f131623147c58827c2502a3b74343030c4a030f5f58d29541f13a",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[8]"
+    },
+    {
+      "path": "E60B-Images-HS-PC03-6001.zip",
+      "sha256": "780a6d09a2cca4e57fb9af870b9adff72cd3b9c685d24641da66f28029e1f2f8",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[9]"
+    },
+    {
+      "path": "E60MNOP-20261220-120727-0obmb75g.zip",
+      "sha256": "32671f6b11c9b2718debc24bdaeaec78839e97dd0b7dc6a7f27716aff92f2908",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence"
+    },
+    {
+      "path": "Images192-v1-PC01.zip",
+      "sha256": "8d2adc28f4ac7bc17ed9f5ff311c340945ebe586d1b121a04b4bc11f396a62cd",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[0]"
+    },
+    {
+      "path": "Images192-v1-PC02.zip",
+      "sha256": "be1ebb0f2200ec94fdf2c77af1139042e4f063a1413ad9deac85de6996011e1b",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[1]"
+    },
+    {
+      "path": "Images192-v1-PC03.zip",
+      "sha256": "e9908e6a3bfbe43d05ed44d0eb41bf6a8a43b94b17629b0c82373ab446105884",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[2]"
+    },
+    {
+      "path": "Images192-v1-PC04.zip",
+      "sha256": "260bebc12acf9cf1c97f5ae1801ccfa033a14eee5ca6ebbfcd16eab2b1c5d409",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[3]"
+    },
+    {
+      "path": "Images192-v1-PC05.zip",
+      "sha256": "211f3f76b364bed80cf857f63184d63b74b375bb7dd6dcb579a571e1c7d28aa8",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[4]"
+    },
+    {
+      "path": "Images192-v1-PC06.zip",
+      "sha256": "1d1ad40a3f0b251cd329052b70b37404bc8bccb19f1c9588bd0d3823de23c657",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[5]"
+    },
+    {
+      "path": "Images192-v1-PC07.zip",
+      "sha256": "5635a0ff828135777be22853740b915e89900323530e77dc5fdf63546c55c501",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[6]"
+    },
+    {
+      "path": "Images192-v1-PC08.zip",
+      "sha256": "774d57a3fa4050dcdebcf72becdbf8d1ba3f9c14ea162d29fa3cf4c4d3bf9bfd",
+      "domain": "images",
+      "source": "docs/methodology/IMAGE192_POLICY.json at 650f89c0bb72de740937df0a07ae52862b57a6eb, evidence.sources[7]"
+    }
+  ]
+}
