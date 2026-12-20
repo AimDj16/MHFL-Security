@@ -1,0 +1,52 @@
+{
+  "id": "IMG-A2-EVENT-CANDIDATES-v1",
+  "status": "PENDING_CLEAN_AUDIT_NOT_RUNNABLE",
+  "policy": "IMG-192-v1.0",
+  "datahub_commit": "b21a0917906e8bc97ca92642addfe00afa2fab49",
+  "vocabulary_digest_rule": "SHA256 of UTF-8 JSON class-name array, ensure_ascii=false, comma/colon separators, in adapter order",
+  "events": {
+    "cifar10": {
+      "source_id": 3,
+      "source_name": "cat",
+      "target_id": 5,
+      "target_name": "dog",
+      "class_names": [
+        "airplane",
+        "automobile",
+        "bird",
+        "cat",
+        "deer",
+        "dog",
+        "frog",
+        "horse",
+        "ship",
+        "truck"
+      ],
+      "class_names_sha256": "feb528d8ad763e4c89a96910f8ed9ea0113aa59fe89528e3f8804b4ae9b0d2e5",
+      "expected_primary_development_source_support": 500,
+      "rationale": "Semantically adjacent natural categories; chosen without attacked outcomes. Clean confusion and coverage are pending."
+    },
+    "fashion-mnist": {
+      "source_id": 2,
+      "source_name": "Pullover",
+      "target_id": 4,
+      "target_name": "Coat",
+      "class_names": [
+        "T-shirt/top",
+        "Trouser",
+        "Pullover",
+        "Dress",
+        "Coat",
+        "Sandal",
+        "Shirt",
+        "Sneaker",
+        "Bag",
+        "Ankle boot"
+      ],
+      "class_names_sha256": "4cafb698bab18df58e6e975a5e12bf83590b94f79b9efe398f5803be2c0ca41a",
+      "expected_primary_development_source_support": 600,
+      "rationale": "Semantically adjacent natural categories; chosen without attacked outcomes. Clean confusion and coverage are pending."
+    }
+  },
+  "note": "Candidate events are hypotheses, not literature-proven best pairs. Verify exact locked adapter vocabulary, clean source support and confusion from qualified archives before separate frozen A2 registration."
+}
