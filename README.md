@@ -19,6 +19,7 @@ experiments.
 | IMG-192 image studies | [Frozen image policy](docs/methodology/IMAGE192_POLICY.md); 192 rounds and separate A1, A2, A3 representatives |
 | A1 100% HOMO first wave | [Frozen registration](docs/methodology/A1_IMAGE_REGISTRATION.json); stopped/partial workstation outputs require inventory before reuse |
 | A1/A2/A3 dose qualification | [Proposed, non-executable plan](configs/studies/images/IMG-PARAM-QUAL-v1.json); no new primary dose, A2 event or A3 sigma registered yet |
+| A2 ordered class event | [Semantic candidates](configs/studies/images/IMG-A2-EVENT-CANDIDATES-v1.json) awaiting verified clean confusion and locked adapter vocabulary |
 
 ## MH-00 · Windows setup
 
