@@ -51,8 +51,12 @@ def validate(mark,d,seed,mode):
     require(counts.shape==(30,10) and counts.dtype.kind in 'iu' and (counts>=0).all()
         and (counts.sum(1)==size).all() and (counts.sum(0)==size*3).all(),'Class totals')
     if mode=='HSM':
-        require(hashlib.sha256(owner.astype('<i8').tobytes()).hexdigest()==HS[d,seed]==mark['allocation']
-            and mark['alpha']==.1,'HS fingerprint')
+        # Match the original image_hs.skew serialisation on every platform.
+        actual=hashlib.sha256(owner.astype('<i4').tobytes()).hexdigest()
+        require(mark['alpha']==.1,f'{d} {seed}: wrong alpha')
+        require(actual==HS[d,seed]==mark['allocation'],
+                f"{d} {seed}: HS fingerprint expected={HS[d,seed]} stored={mark['allocation']} computed={actual}")
+        print('PASS HSM fingerprint',d,seed,actual)
         pooled=np.stack([counts[widths==w].sum(0) for w in WIDTH])
         require(np.array_equal(pooled,mark['stratum_counts']),'Tier totals')
     else:
