@@ -18,7 +18,7 @@ experiments.
 | IDS pilot and later IDS studies | [IDS study index](STUDIES.md) and [methodology records](docs/methodology/); retain each study's own readiness decision |
 | IMG-192 image studies | [Frozen image policy](docs/methodology/IMAGE192_POLICY.md); 192 rounds and separate A1, A2, A3 representatives |
 | A1 100% HOMO first wave | [Frozen registration](docs/methodology/A1_IMAGE_REGISTRATION.json); stopped/partial workstation outputs require inventory before reuse |
-| A1/A2/A3 dose qualification | [Proposed, non-executable plan](configs/studies/images/IMG-PARAM-QUAL-v1.json); no new primary dose, A2 fraction or A3 sigma registered yet |
+| A1/A2/A3 dose qualification | [Executable exploratory registration](configs/studies/images/IMG-DOSE-QUAL-v1.json) and [PC02/PC07 guide](docs/operations/qualify-image-doses.md); no new primary dose registered yet |
 | A2 ordered class event | [Event-only registration](configs/studies/images/IMG-A2-EVENT-v1.json): automobile→truck and Pullover→Coat, selected from verified clean evidence before A2 outcomes |
 
 ## MH-00 · Windows setup
