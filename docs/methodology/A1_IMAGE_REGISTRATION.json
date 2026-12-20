@@ -1,0 +1,29 @@
+{
+  "id": "IMG-A1-100-v1",
+  "status": "FROZEN_BY_USER",
+  "policy": "IMG-192-v1.0",
+  "representative": "A1 random incorrect label",
+  "fraction_of_rows_on_compromised_clients": 1.0,
+  "fraction_selection": "User-directed; no image efficacy screen was run",
+  "datasets": ["cifar10", "fashion-mnist"],
+  "first_wave_condition": "HOMO",
+  "first_wave_execution": "ATTACK_ONLY; existing clean archives retained separately",
+  "mechanism": "FedAvg",
+  "capacities": [4, 8, 16],
+  "seeds": [42, 211],
+  "clients": 30,
+  "participation": "all 30 clients each round",
+  "compromised_client_percent": [10, 20, 30],
+  "rounds": 192,
+  "exposure_rounds_inclusive": [1, 96],
+  "benign_followup_rounds_inclusive": [97, 192],
+  "reserved_test_accessed": false,
+  "slots": {
+    "PC01": {"hostname": "STU-CZC6237384", "dataset": "cifar10", "width": 4},
+    "PC02": {"hostname": "STU-CZC623738D", "dataset": "cifar10", "width": 8},
+    "PC05": {"hostname": "STU-CZC623737Z", "dataset": "cifar10", "width": 16},
+    "PC06": {"hostname": "STU-CZC6237388", "dataset": "fashion-mnist", "width": 4},
+    "PC07": {"hostname": "STU-CZC623738R", "dataset": "fashion-mnist", "width": 8},
+    "PC08": {"hostname": "STU-CZC623738L", "dataset": "fashion-mnist", "width": 16}
+  }
+}

@@ -123,25 +123,45 @@ def diagnostic(i,w,local,base,loss,n):
                 base_l2=math.sqrt(norm),update_l2=math.sqrt(ss),rms=math.sqrt(ss/COUNTS[w]))
 
 
-def trajectory(folder,seed,data,mark,widths,groups,env,limit=192):
+def trajectory(folder,seed,data,mark,widths,groups,env,limit=192,attack=None):
     folder.mkdir(exist_ok=True)
     immutable(folder/'allocation.json',mark)
     x,y,dev,truth,flags = data
+    if attack is not None:
+        from image_attacks import ImageAttack
+        check(isinstance(attack, ImageAttack) and
+              attack.owner_sha256 == hashlib.sha256(np.asarray(mark['owner']).astype('<i4').tobytes()).hexdigest() and
+              attack.strata_sha256 == hashlib.sha256(np.asarray(mark['matching_strata']).astype('<i4').tobytes()).hexdigest() and
+              attack.labels_sha256 == hashlib.sha256(y.detach().cpu().numpy().astype('<i8').tobytes()).hexdigest() and
+              attack.seed == seed, 'Attack assignment mismatch')
+        immutable(folder/'attack.json',attack.manifest())
     ids = [np.flatnonzero(np.asarray(mark['owner'])==i) for i in range(30)]
     sizes = list(map(len,ids))
     check(len(set(sizes))==1 and sum(sizes)==len(y),'Wrong client sizes')
     cal = torch.as_tensor(mark['calibration_positions'],device=x.device)
     method = env['method']
-    context = hashlib.sha256(encode([env,folder.name,seed,mark]).encode()).hexdigest()
+    context_input = [env,folder.name,seed,mark]
+    if attack is not None:
+        context_input.append(attack.manifest())
+    context = hashlib.sha256(encode(context_input).encode()).hexdigest()
     nets = {w:p.network(seed,x.device,w) for w in groups}
     parent = {w:p.parameters(nets[w]) for w in ((16,) if method in SHARED else groups)}
     engines = {w:p.Clients(x,y,ids,seed,p.parameters(nets[w]),1,idx) for w,idx in groups.items()}
     def update(state,r):
         bases,merge = dispatch(state,widths,method,r)
         rows = {}
+        if attack is not None:
+            training_y = attack.training_labels(y) if r < 96 else y
+            for engine in engines.values():
+                engine.y = training_y
         for w,engine in engines.items():
             rows.update(engine.train(bases[w],r,p.SETTING))
         local = [diagnostic(i,w,rows[i][0],bases[w],rows[i][1],sizes[i]) for i,w in enumerate(widths)]
+        if attack is not None and attack.kind == 'A3':
+            rows = {i:(attack.submission(bases[widths[i]],value,i,r),loss)
+                    for i,(value,loss) in rows.items()}
+            for i,w in enumerate(widths):
+                local[i]['submitted_l2'] = diagnostic(i,w,rows[i][0],bases[w],rows[i][1],sizes[i])['update_l2']
         return combine(state,groups,rows,sizes,merge,r),local
 
     history = []
