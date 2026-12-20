@@ -105,13 +105,16 @@ def report(case,tag,truth,flags,frozen,phases=64):
     return rows,summary
 
 
-def main():
+def main(*,pc04_on_pc02=False):
     ap = argparse.ArgumentParser()
     for field in ('root','repo','results'):
         ap.add_argument('--'+field,type=Path,required=True)
     args = ap.parse_args()
     pc = n.identity()
     origin = transfer.PAIRS.get(pc,pc)
+    if pc04_on_pc02:
+        check(pc=='PC02','Central HM requires PC02')
+        origin = 'PC04'
     mode,pin = PINS[origin]
     cross = origin!=pc
     if cross:
