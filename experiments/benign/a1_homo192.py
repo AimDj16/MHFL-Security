@@ -1,4 +1,4 @@
-"""Six-host A1 100% HOMO image wave using the frozen 192-round worker."""
+"""Six-host attack-only A1 100% HOMO wave using the frozen 192-round worker."""
 import argparse
 import hashlib
 import json
@@ -14,6 +14,11 @@ LEVELS = (10, 20, 30)
 SEEDS = (42, 211)
 ROUNDS = 192
 FED_PIN = '6e49f2cc529520fed37ecca4af634550af3148ca'
+
+
+def case_names(dataset, width):
+    return tuple(f'{dataset}-{seed}-HOMO-FedAvg-w{width}-A1-{percent}'
+                 for seed in SEEDS for percent in LEVELS)
 
 
 def slots(registration):
@@ -76,8 +81,8 @@ def main():
         parser.error('This hostname is not assigned an A1 HOMO slot: '+host)
     pc, slot = found[0]
     dataset, width = slot['dataset'], slot['width']
-    if args.out.name != 'A1-100-HOMO-v1-'+pc:
-        parser.error('Output directory must be A1-100-HOMO-v1-'+pc)
+    if args.out.name != 'A1-100-HOMO-Attack-v2-'+pc:
+        parser.error('Output directory must be A1-100-HOMO-Attack-v2-'+pc)
     if f.git(args.repo,'rev-parse','HEAD') != f.DH:
         parser.error('Wrong DataHub revision')
     if os.environ.get('A1_FED_PIN') != FED_PIN:
@@ -101,6 +106,7 @@ def main():
                torch=str(torch.__version__),fedagghub=fedagghub.__version__,
                fedagghub_commit=FED_PIN,
                gpu=torch.cuda.get_device_name(0),commit=f.git(here,'rev-parse','HEAD'),
+               attack_only=True,
                reserved_test_accessed=False)
     target = args.out.with_suffix('.zip')
     args.out.mkdir(exist_ok=True)
@@ -113,18 +119,10 @@ def main():
     cpu, marks = prepare(args, folder, doc, dataset, None)
     immutable(args.out/'development.json',dict(labels=cpu[3],flags=cpu[4]))
     data = tuple(torch.tensor(a,device='cuda') for a in cpu[:3])+cpu[3:]
-    summaries, metrics, classes, comparisons = [], [], [], []
+    summaries, metrics, classes = [], [], []
     cases = []
     for seed in SEEDS:
         mark, widths, groups = night.ownership(dataset,seed,'HOMO',cpu[1],marks[seed],width)
-        clean_name = f'{dataset}-{seed}-HOMO-FedAvg-w{width}-clean'
-        clean_path = args.out/clean_name
-        clean = night.trajectory(clean_path,seed,data,mark,widths,groups,env)
-        night.summarise(clean_path,clean,cpu[3],cpu[4],groups,
-                        dict(dataset=dataset,seed=seed,mode='HOMO',method='FedAvg',
-                             representative='clean',percent=0),
-                        summaries,metrics,classes)
-        cases.append(clean_name)
         for percent in LEVELS:
             attack = ImageAttack(dict(kind='A1',percent=percent,fraction=1.0),
                                  mark['owner'],mark['matching_strata'],cpu[1],seed)
@@ -135,15 +133,11 @@ def main():
                             dict(dataset=dataset,seed=seed,mode='HOMO',method='FedAvg',
                                  representative='A1',percent=percent),
                             summaries,metrics,classes)
-            comparisons.extend(dict(dataset=dataset,seed=seed,**v,
-                                    affected_rows=sum(map(len,attack.positions.values())))
-                               for v in paired(clean,history,width,percent))
             cases.append(name)
-            print('VERIFIED A1',pc,name,len(cases),'/8',flush=True)
-    if len(cases) != 8 or len(list(args.out.glob('*/round-*.npz'))) != 8*193:
+            print('VERIFIED A1',pc,name,len(cases),'/6',flush=True)
+    if tuple(cases) != case_names(dataset,width) or len(list(args.out.glob('*/round-*.npz'))) != 6*193:
         raise ValueError('Incomplete A1 HOMO wave')
-    for name,rows in (('summary',summaries),('metrics',metrics),
-                      ('per_class',classes),('paired',comparisons)):
+    for name,rows in (('summary',summaries),('metrics',metrics),('per_class',classes)):
         f.write(args.out/(name+'.csv'),rows)
     immutable(args.out/'complete.json',dict(cases=cases,rounds=ROUNDS,
               checkpoints=len(cases)*193,registration_sha256=registration_sha256))

@@ -49,9 +49,9 @@ if (!(Test-Path -LiteralPath $cloud -PathType Container) -or
     !(Get-Process OneDrive -ErrorAction SilentlyContinue)) {
     throw 'UWE OneDrive must be available and running before this wave starts'
 }
-$out = Join-Path $base "A1-100-HOMO-v1-$pc"
+$out = Join-Path $base "A1-100-HOMO-Attack-v2-$pc"
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-$log = Join-Path $base "A1-100-HOMO-v1-$pc-$stamp.log"
+$log = Join-Path $base "A1-100-HOMO-Attack-v2-$pc-$stamp.log"
 $lock = [IO.File]::Open((Join-Path $base 'E60A-Images.queue.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
 $started = $false
 Push-Location $PSScriptRoot
@@ -96,7 +96,7 @@ try {
     if ($hash -ne (Get-Content -LiteralPath $side -Raw).Trim()) { throw 'A1 archive checksum mismatch' }
     $backupRoot = 'D:/ResearchData/MHFL-Image-Backups'
     New-Item -Path $backupRoot -ItemType Directory -Force | Out-Null
-    $backup = Join-Path $backupRoot ("A1-100-HOMO-v1-$pc-$hash.zip")
+    $backup = Join-Path $backupRoot ("A1-100-HOMO-Attack-v2-$pc-$hash.zip")
     if (!(Test-Path -LiteralPath $backup)) {
         $partial = "$backup-$stamp.partial"
         [IO.File]::Copy($zip,$partial,$false)
@@ -104,11 +104,11 @@ try {
         [IO.File]::Move($partial,$backup)
     }
     if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $hash) { throw 'Existing backup mismatch' }
-    $cloudRoot = Join-Path $cloud "PhD/MHFL-Security/E6-Images/A1-100-HOMO-v1/$pc"
+    $cloudRoot = Join-Path $cloud "PhD/MHFL-Security/E6-Images/A1-100-HOMO-Attack-v2/$pc"
     New-Item -Path $cloudRoot -ItemType Directory -Force | Out-Null
-    $destination = Join-Path $cloudRoot ("A1-100-HOMO-v1-$pc.zip")
+    $destination = Join-Path $cloudRoot ("A1-100-HOMO-Attack-v2-$pc.zip")
     if (!(Test-Path -LiteralPath $destination)) {
-        $pending = Join-Path $cloudRoot ("A1-100-HOMO-v1-$pc-$stamp.partial")
+        $pending = Join-Path $cloudRoot ("A1-100-HOMO-Attack-v2-$pc-$stamp.partial")
         [IO.File]::Copy($zip,$pending,$false)
         if ((Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash -ne $hash) { throw 'OneDrive temporary copy mismatch' }
         [IO.File]::Move($pending,$destination)

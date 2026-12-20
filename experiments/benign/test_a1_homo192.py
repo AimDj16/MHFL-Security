@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from a1_homo192 import REGISTRY, ROUNDS, paired, slots
+from a1_homo192 import REGISTRY, ROUNDS, case_names, paired, slots
 
 
 class A1HomoTests(unittest.TestCase):
@@ -14,6 +14,11 @@ class A1HomoTests(unittest.TestCase):
         bad = dict(registration, fraction_of_rows_on_compromised_clients=.5)
         with self.assertRaises(ValueError):
             slots(bad)
+
+    def test_attack_only_plan(self):
+        names = case_names('cifar10',8)
+        self.assertEqual(len(names),6)
+        self.assertTrue(all('-A1-' in name and '-clean' not in name for name in names))
 
     def test_paired_windows_preserve_sign(self):
         def history(harmed):
