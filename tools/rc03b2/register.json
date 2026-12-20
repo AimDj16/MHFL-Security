@@ -1,0 +1,457 @@
+[
+  {
+    "path": "docs/manuscript/section_3_3_threat_and_attack_model.tex",
+    "stored": "docs/manuscript/section_3_3_threat_and_attack_model.tex",
+    "scope": "reference",
+    "blob": "d1c5f85f35789248074e0fda19ee7ff56ab9497c",
+    "sources": [
+      "f87a4b8039304d7c874344dfc236e06183087c7a"
+    ],
+    "reason": "Frozen Section 3.3 and thesis notation. Link its exact revision alongside later decisions without silently replacing the manuscript."
+  },
+  {
+    "path": "docs/methodology/AG6-S4.md",
+    "stored": "docs/methodology/AG6-S4.md",
+    "scope": "reference",
+    "blob": "611c809438e527175e4f296be52755fa66d784d3",
+    "sources": [
+      "054e63f0490881796c74dc1180bf872d25247b81",
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "S4 design rationale. Retain as a specification, without claiming numerical equivalence."
+  },
+  {
+    "path": "docs/methodology/E6.0C.md",
+    "stored": "docs/methodology/history/8a500448/E6.0C.md",
+    "scope": "reference",
+    "blob": "d2451a9e92526c27127cdcb6caa542458175f5a2",
+    "sources": [
+      "8a500448134bc48512d3e2761b7e9b2ee37e9180"
+    ],
+    "reason": "Frozen width design. Compare both versions against the later aggregation decision before selecting a reference."
+  },
+  {
+    "path": "docs/methodology/E6.0C.md",
+    "stored": "docs/methodology/E6.0C.md",
+    "scope": "reference",
+    "blob": "807d1431ef74924d77ef987d0274e71ed0119d3d",
+    "sources": [
+      "054e63f0490881796c74dc1180bf872d25247b81",
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Frozen width design. Compare both versions against the later aggregation decision before selecting a reference."
+  },
+  {
+    "path": "docs/methodology/E6.0D.1-B.md",
+    "stored": "docs/methodology/E6.0D.1-B.md",
+    "scope": "reference",
+    "blob": "79a7896393d931833b24148bf0c72a5427f1db72",
+    "sources": [
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Stage B establishes client ownership and fit provenance needed to interpret the B.2 inputs."
+  },
+  {
+    "path": "docs/methodology/E6.0D.1-B2.md",
+    "stored": "docs/methodology/E6.0D.1-B2.md",
+    "scope": "reference",
+    "blob": "9863da84db1555b98be0ddf8a8c10a950795a29f",
+    "sources": [
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Records the B.2 data transformation provenance behind the frozen IDS references."
+  },
+  {
+    "path": "docs/methodology/E6.0D.1-aggregation.md",
+    "stored": "docs/methodology/E6.0D.1-aggregation.md",
+    "scope": "reference",
+    "blob": "cb961a0f8c15264728015d11de5bbb3591421c1e",
+    "sources": [
+      "054e63f0490881796c74dc1180bf872d25247b81",
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Records the six primary methods and distinguishes the supplementary DC-FL contrast."
+  },
+  {
+    "path": "docs/methodology/E6.0D.1.md",
+    "stored": "docs/methodology/E6.0D.1.md",
+    "scope": "reference",
+    "blob": "1c35df89212a8ce222dc7f08b8ce3f7047971c67",
+    "sources": [
+      "054e63f0490881796c74dc1180bf872d25247b81",
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Defines the common training population and 90/5/5 split before client allocation."
+  },
+  {
+    "path": "experiments/benign/FROZEN_ROLEX.md",
+    "stored": "experiments/benign/FROZEN_ROLEX.md",
+    "scope": "reference",
+    "blob": "98677f0f5b49042522402e524806a6202b93aa51",
+    "sources": [
+      "7e98845557563e6a8ff54057f48fb02c36869873",
+      "573306d0c0d40c24e5cc0764cf2b690f8824fd60",
+      "ad3cfb42a1242bde42d5287e60ed4d75a8acb1e7"
+    ],
+    "reason": "Retain the frozen-parent and BN audit specification to interpret rotation sensitivity."
+  },
+  {
+    "path": "experiments/benign/IMAGES_KD192.md",
+    "stored": "experiments/benign/IMAGES_KD192.md",
+    "scope": "RC-03B.1",
+    "blob": "21283fc15b902e31e33cc5d462bd44100deb46e6",
+    "sources": [
+      "0e8580fb362aea7f09158fa57f2c53adf65f90f6"
+    ],
+    "reason": "Documents the separate image distillation runtime and the 16 remaining clean runs at the image freeze."
+  },
+  {
+    "path": "experiments/benign/ROLEX_B1.md",
+    "stored": "experiments/benign/ROLEX_B1.md",
+    "scope": "reference",
+    "blob": "64e7ec2260bd9dbbe6818593c0ec6ad849596a5a",
+    "sources": [
+      "d1107b5cc1982400883fa5aa4c671be2ff4cdfb8",
+      "44c6612e50d43ba19ab7589551c88f27ced61753"
+    ],
+    "reason": "Defines the FedRolex classifier support analysis and its evidence limits."
+  },
+  {
+    "path": "experiments/benign/ROLEX_B23.md",
+    "stored": "experiments/benign/ROLEX_B23.md",
+    "scope": "reference",
+    "blob": "89c48796f9dcc21f3d642ab0e4d16ee9b4dcd267",
+    "sources": [
+      "44c6612e50d43ba19ab7589551c88f27ced61753"
+    ],
+    "reason": "Defines B2 paired views and B3 class sensitivity. Keep both supplementary."
+  },
+  {
+    "path": "experiments/benign/central_rolex.py",
+    "stored": "tools/rc03b2/snapshots/central_rolex.py.txt",
+    "scope": "snapshot",
+    "blob": "962bfffe5e7e69fe6b3469a90b0b6d37259cb73e",
+    "sources": [
+      "573306d0c0d40c24e5cc0764cf2b690f8824fd60"
+    ],
+    "reason": "Central clean audit coordinator. Preserve its treatment of missing HM evidence and matching worker version."
+  },
+  {
+    "path": "experiments/benign/e60b2.py",
+    "stored": "tools/rc03b2/snapshots/e60b2.py.txt",
+    "scope": "snapshot",
+    "blob": "13a43cb883f9d395476703cdce0906cafb0d0faf",
+    "sources": [
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "B.2 client-fitted evidence producer for the archived IDS representation."
+  },
+  {
+    "path": "experiments/benign/e60b_split.py",
+    "stored": "tools/rc03b2/snapshots/e60b_split.py.txt",
+    "scope": "snapshot",
+    "blob": "6e8fb99d7b7e71cd41c5be402dddf6053470ea40",
+    "sources": [
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Reconstructs Stage B ownership and transformation checks from Stage A."
+  },
+  {
+    "path": "experiments/benign/e60d1.py",
+    "stored": "tools/rc03b2/snapshots/e60d1.py.txt",
+    "scope": "snapshot",
+    "blob": "8ff14c5501244f1aee843ac45636c9675c30690d",
+    "sources": [
+      "054e63f0490881796c74dc1180bf872d25247b81",
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Stage A partition producer for the common IDS population."
+  },
+  {
+    "path": "experiments/benign/frozen_rolex.py",
+    "stored": "tools/rc03b2/snapshots/b7c9817/frozen_rolex.py.txt",
+    "scope": "snapshot",
+    "blob": "b7c9817a702536aca83a2c038b9a2cea6bcce0b8",
+    "sources": [
+      "7e98845557563e6a8ff54057f48fb02c36869873"
+    ],
+    "reason": "Three distinct worker blobs. Keep all associated with their original run contexts pending comparison."
+  },
+  {
+    "path": "experiments/benign/frozen_rolex.py",
+    "stored": "tools/rc03b2/snapshots/98043e4/frozen_rolex.py.txt",
+    "scope": "snapshot",
+    "blob": "98043e445c7df59483db62e2844f7d171dea61c6",
+    "sources": [
+      "573306d0c0d40c24e5cc0764cf2b690f8824fd60"
+    ],
+    "reason": "Three distinct worker blobs. Keep all associated with their original run contexts pending comparison."
+  },
+  {
+    "path": "experiments/benign/frozen_rolex.py",
+    "stored": "tools/rc03b2/snapshots/3710185/frozen_rolex.py.txt",
+    "scope": "snapshot",
+    "blob": "371018575ac4c87c381bed43ba237ee19cbc8904",
+    "sources": [
+      "ad3cfb42a1242bde42d5287e60ed4d75a8acb1e7"
+    ],
+    "reason": "Three distinct worker blobs. Keep all associated with their original run contexts pending comparison."
+  },
+  {
+    "path": "experiments/benign/kd192.py",
+    "stored": "experiments/benign/kd192.py",
+    "scope": "RC-03B.1",
+    "blob": "2d749e867763696e24e980f80299b132ba9d6ca8",
+    "sources": [
+      "0e8580fb362aea7f09158fa57f2c53adf65f90f6"
+    ],
+    "reason": "Clean FedDF and DC-FL worker. Review with the independent night192.py changes."
+  },
+  {
+    "path": "experiments/benign/pc03_transfer.py",
+    "stored": "tools/rc03b2/snapshots/pc03_transfer.py.txt",
+    "scope": "snapshot",
+    "blob": "b0a55137e1cc4a45eb58b44a42babd131e132272",
+    "sources": [
+      "28ea058f63b38eeec4f23b6da2e375a66ea7e252"
+    ],
+    "reason": "The original overnight launcher explicitly references this separate pinned helper. Retain that dependency without relocating it."
+  },
+  {
+    "path": "experiments/benign/review_b2.py",
+    "stored": "tools/rc03b2/snapshots/review_b2.py.txt",
+    "scope": "snapshot",
+    "blob": "03303bebfa5b4d17c72186977a68cad392bb24ef",
+    "sources": [
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "B.2 categorical replay check supports IDS preprocessing reproducibility."
+  },
+  {
+    "path": "experiments/benign/rolex_b1.py",
+    "stored": "tools/rc03b2/snapshots/rolex_b1.py.txt",
+    "scope": "snapshot",
+    "blob": "41ee66aaa2e0b76b7554adc4c3e19df04de2d15a",
+    "sources": [
+      "d1107b5cc1982400883fa5aa4c671be2ff4cdfb8",
+      "44c6612e50d43ba19ab7589551c88f27ced61753"
+    ],
+    "reason": "Classifier support audit required to reconstruct B1 findings."
+  },
+  {
+    "path": "experiments/benign/rolex_b2.py",
+    "stored": "tools/rc03b2/snapshots/rolex_b2.py.txt",
+    "scope": "snapshot",
+    "blob": "b788db1c869923af4cebbc96faf8c9e4ddddfcee",
+    "sources": [
+      "44c6612e50d43ba19ab7589551c88f27ced61753"
+    ],
+    "reason": "Compares delivered views from the same parent. Keep supplementary to next-dispatch evaluation."
+  },
+  {
+    "path": "experiments/benign/rolex_b3.py",
+    "stored": "tools/rc03b2/snapshots/rolex_b3.py.txt",
+    "scope": "snapshot",
+    "blob": "6f5e4d1d4e220eb899c89a230d6b5c8d70251333",
+    "sources": [
+      "44c6612e50d43ba19ab7589551c88f27ced61753"
+    ],
+    "reason": "Reconstructs matched class outcomes behind the B3 tables."
+  },
+  {
+    "path": "experiments/benign/rolex_phase.py",
+    "stored": "experiments/benign/rolex_phase.py",
+    "scope": "RC-03B.1",
+    "blob": "94c14221e43e58b744fa9661737eac528d9bb913",
+    "sources": [
+      "0e8580fb362aea7f09158fa57f2c53adf65f90f6"
+    ],
+    "reason": "Phase diagnostic for the 64-round image rotation. Keep separate from the primary endpoint."
+  },
+  {
+    "path": "experiments/benign/run_b2_pc02.ps1",
+    "stored": "tools/rc03b2/snapshots/run_b2_pc02.ps1.txt",
+    "scope": "snapshot",
+    "blob": "d87a0701f4e5a0d35dec51ef0a2c0a451abb4e40",
+    "sources": [
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Reproduction entry point for B.2. Preserve the original workstation checks and input pins."
+  },
+  {
+    "path": "experiments/benign/run_central_rolex.ps1",
+    "stored": "tools/rc03b2/snapshots/run_central_rolex.ps1.txt",
+    "scope": "snapshot",
+    "blob": "6d9f220701d25de94c9d5979075d0e3dcd1e29fe",
+    "sources": [
+      "573306d0c0d40c24e5cc0764cf2b690f8824fd60"
+    ],
+    "reason": "Central audit entry point. Pair with the corresponding central worker revision."
+  },
+  {
+    "path": "experiments/benign/run_e60b_pc02.ps1",
+    "stored": "tools/rc03b2/snapshots/run_e60b_pc02.ps1.txt",
+    "scope": "snapshot",
+    "blob": "a9fbe929b2c9b820a6451b52225bba0d58257771",
+    "sources": [
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Original Stage B launcher links the immutable Stage A archive to allocation provenance."
+  },
+  {
+    "path": "experiments/benign/run_frozen_rolex.ps1",
+    "stored": "tools/rc03b2/snapshots/run_frozen_rolex.ps1.txt",
+    "scope": "snapshot",
+    "blob": "9b9392370e4e676ff5766f03c6c0eba3454a9b20",
+    "sources": [
+      "7e98845557563e6a8ff54057f48fb02c36869873",
+      "573306d0c0d40c24e5cc0764cf2b690f8824fd60",
+      "ad3cfb42a1242bde42d5287e60ed4d75a8acb1e7"
+    ],
+    "reason": "Same-host frozen-parent audit entry point. Verify its worker pairing before consolidation."
+  },
+  {
+    "path": "experiments/benign/run_kd192.ps1",
+    "stored": "experiments/benign/run_kd192.ps1",
+    "scope": "RC-03B.1",
+    "blob": "e4008276fc1560e3c2af7fae6ebdb64bbf1c296d",
+    "sources": [
+      "0e8580fb362aea7f09158fa57f2c53adf65f90f6"
+    ],
+    "reason": "Clean KD launcher records the distinct dependency environment for the image KD runs."
+  },
+  {
+    "path": "experiments/benign/run_rolex_b23.ps1",
+    "stored": "tools/rc03b2/snapshots/run_rolex_b23.ps1.txt",
+    "scope": "snapshot",
+    "blob": "249c5864ad065d4b05062bbecbeb07933efa005c",
+    "sources": [
+      "44c6612e50d43ba19ab7589551c88f27ced61753"
+    ],
+    "reason": "B2 and B3 evidence production entry point. Keep the supplemental analysis versioned."
+  },
+  {
+    "path": "experiments/benign/smoke_kd192.py",
+    "stored": "experiments/benign/smoke_kd192.py",
+    "scope": "RC-03B.1",
+    "blob": "cfbf823d2168a168a4e7003100b55ef6cb871e37",
+    "sources": [
+      "0e8580fb362aea7f09158fa57f2c53adf65f90f6"
+    ],
+    "reason": "Synthetic KD restart smoke check. Retain before worker reconciliation."
+  },
+  {
+    "path": "experiments/benign/test_central_rolex.py",
+    "stored": "tools/rc03b2/snapshots/test_central_rolex.py.txt",
+    "scope": "snapshot",
+    "blob": "fa243e956c2b1cdbc6a62168999b23d5342f764a",
+    "sources": [
+      "573306d0c0d40c24e5cc0764cf2b690f8824fd60"
+    ],
+    "reason": "Tests the central audit workflow, including evidence handling."
+  },
+  {
+    "path": "experiments/benign/test_e60b2.py",
+    "stored": "tools/rc03b2/snapshots/test_e60b2.py.txt",
+    "scope": "snapshot",
+    "blob": "845fb1aa2c99f82287eb5d08e9a7220ed0180b3f",
+    "sources": [
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Tests the B.2 representation and its data contract."
+  },
+  {
+    "path": "experiments/benign/test_e60b_split.py",
+    "stored": "tools/rc03b2/snapshots/test_e60b_split.py.txt",
+    "scope": "snapshot",
+    "blob": "7995569d0b98bb6a9557e3b5a53916493d7644cd",
+    "sources": [
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Tests Stage B allocation and provenance checks."
+  },
+  {
+    "path": "experiments/benign/test_e60d1.py",
+    "stored": "tools/rc03b2/snapshots/test_e60d1.py.txt",
+    "scope": "snapshot",
+    "blob": "4d0df3e974360cf3cff39dda36522f5bc624943e",
+    "sources": [
+      "054e63f0490881796c74dc1180bf872d25247b81",
+      "dae61885414fc3bcc49890a060329fb8cb713066",
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Tests Stage A partition reproducibility."
+  },
+  {
+    "path": "experiments/benign/test_frozen_rolex.py",
+    "stored": "tools/rc03b2/snapshots/test_frozen_rolex.py.txt",
+    "scope": "snapshot",
+    "blob": "b768af8472fe946cdff97bd2831b336f79b2cfff",
+    "sources": [
+      "7e98845557563e6a8ff54057f48fb02c36869873",
+      "573306d0c0d40c24e5cc0764cf2b690f8824fd60",
+      "ad3cfb42a1242bde42d5287e60ed4d75a8acb1e7"
+    ],
+    "reason": "Regression checks for frozen-parent analysis. Validate against each retained variant."
+  },
+  {
+    "path": "experiments/benign/test_kd192.py",
+    "stored": "experiments/benign/test_kd192.py",
+    "scope": "RC-03B.1",
+    "blob": "229fdee0340755d52c34836ea88bef09f81396cb",
+    "sources": [
+      "0e8580fb362aea7f09158fa57f2c53adf65f90f6"
+    ],
+    "reason": "Tests clean image KD behaviour and study coverage."
+  },
+  {
+    "path": "experiments/benign/test_review_b2.py",
+    "stored": "tools/rc03b2/snapshots/test_review_b2.py.txt",
+    "scope": "snapshot",
+    "blob": "cffb2010b81c25922132713e63230f9bc71c13cf",
+    "sources": [
+      "2995f30340f1d721cd42dfb7859f2675d5857c8e"
+    ],
+    "reason": "Tests the B.2 review logic used to validate categorical evidence."
+  },
+  {
+    "path": "experiments/benign/test_rolex_b1.py",
+    "stored": "tools/rc03b2/snapshots/test_rolex_b1.py.txt",
+    "scope": "snapshot",
+    "blob": "84b65fcc8d84dcb38907f41a3b5ade34bae12fd2",
+    "sources": [
+      "d1107b5cc1982400883fa5aa4c671be2ff4cdfb8",
+      "44c6612e50d43ba19ab7589551c88f27ced61753"
+    ],
+    "reason": "Regression checks for B1 classifier support."
+  },
+  {
+    "path": "experiments/benign/test_rolex_b23.py",
+    "stored": "tools/rc03b2/snapshots/test_rolex_b23.py.txt",
+    "scope": "snapshot",
+    "blob": "4db7d82c9073a7e8cbc5e40b638565a3b47bfa6e",
+    "sources": [
+      "44c6612e50d43ba19ab7589551c88f27ced61753"
+    ],
+    "reason": "Regression checks for B2 view comparisons and B3 class evidence."
+  },
+  {
+    "path": "experiments/benign/test_rolex_cycle.py",
+    "stored": "experiments/benign/test_rolex_cycle.py",
+    "scope": "RC-03B.1",
+    "blob": "4494e0479ca0acff4fe621d2f05d04bfc4cfbce5",
+    "sources": [
+      "0e8580fb362aea7f09158fa57f2c53adf65f90f6"
+    ],
+    "reason": "Checks all rotation phases against a fixed synthetic parent."
+  }
+]
