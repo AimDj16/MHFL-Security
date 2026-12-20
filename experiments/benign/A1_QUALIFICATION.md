@@ -1,5 +1,10 @@
 # A1 image qualification · v1
 
+**Superseded for the primary A1 study.** The user fixed the flip fraction at
+100% for both image datasets in [IMG-A1-100-v1](../../docs/methodology/A1_IMAGE_REGISTRATION.md).
+This document and its launcher remain as a historical proposed screen. Do not
+run it to select or change the primary A1 fraction.
+
 This screen chooses one random label flip fraction per image dataset before the
 frozen IMG-192 comparison. It uses the qualified CIFAR-10 and Fashion-MNIST
 training pools and their **server validation** records. The separate development

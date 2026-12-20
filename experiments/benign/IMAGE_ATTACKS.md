@@ -38,9 +38,10 @@ per-coordinate standard deviation in the native trainable tensor units; it is
 not automatically scaled to an update norm. The injected object is the local
 model submission after ordinary training and before native aggregation.
 
-The [A1 qualification screen](A1_QUALIFICATION.md) specifies how to select
-its fraction separately for CIFAR-10 and Fashion-MNIST using trusted server
-validation. It does not use development outcomes to set the intervention.
+The [A1 registration](../../docs/methodology/A1_IMAGE_REGISTRATION.md) fixes
+the fraction at 100% for CIFAR-10 and Fashion-MNIST. The earlier
+[qualification proposal](A1_QUALIFICATION.md) is superseded for the primary
+study. The first six-computer HOMO wave has its own launcher.
 
 Within each seed, affected clients are nested at 3, 6 and 9, selecting 1, 2
 and 3 from each ten-client stratum. Selection is independent of labels and

@@ -44,7 +44,7 @@ def main():
         mark = dict(matching_strata=np.arange(30)%3,owner=np.arange(60)%30,
                     calibration_positions=np.arange(20))
         mark,widths,groups = n.ownership('cifar10',42,'HOMO',None,mark,4)
-        configs = (dict(kind='A1',percent=10,fraction=.5),
+        configs = (dict(kind='A1',percent=10,fraction=1.0),
                    dict(kind='A2',percent=10,fraction=1.,source=2,target=7),
                    dict(kind='A3',percent=10,mode='additive',sigma=.01))
         if '--a1-only' in sys.argv:

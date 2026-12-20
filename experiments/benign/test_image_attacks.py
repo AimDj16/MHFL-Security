@@ -34,6 +34,14 @@ class ImageAttackTests(unittest.TestCase):
         np.testing.assert_array_equal(self.labels, np.tile(np.arange(10), 30))
         self.assertEqual(attack.manifest()['affected_positions'][str(attack.members[0])]['count'], 5)
 
+    def test_full_fraction_flips_every_assigned_row(self):
+        for percent, count in ((10,30),(20,60),(30,90)):
+            attack = self.make('A1',percent=percent,fraction=1.0)
+            changed = np.flatnonzero(attack.labels != self.labels)
+            expected = np.flatnonzero(np.isin(self.owner,attack.members))
+            self.assertEqual(len(changed),count)
+            np.testing.assert_array_equal(changed,expected)
+
     def test_targeted_flip_and_zero_support(self):
         attack = self.make('A2', fraction=1, source=2, target=7)
         chosen = np.concatenate(list(attack.positions.values()))
