@@ -1,0 +1,94 @@
+{
+  "id": "IMG-DOSE-QUAL-v1",
+  "status": "REGISTERED_EXPLORATORY_NOT_CONFIRMATORY",
+  "policy": "IMG-192-v1.0",
+  "policy_sha256": "02235a33a2e13dfd118573ff4ce678d85dbacf83e9059e08d7031b2b86261483",
+  "a2_event_registration": "configs/studies/images/IMG-A2-EVENT-v1.json",
+  "a2_event_registration_sha256": "7b33a5fc8d2db1524e7510d14ad147a0d7d7a71e66143b160e37f6eb8f0079f8",
+  "clean_audit_sha256": "c1ce3654ca8a0d8cd309dbf832d3a0217dec219d195bd1a1ee519c0aaed6bb46",
+  "datahub_commit": "b21a0917906e8bc97ca92642addfe00afa2fab49",
+  "fedagghub_commit": "6e49f2cc529520fed37ecca4af634550af3148ca",
+  "datasets": [
+    "cifar10",
+    "fashion-mnist"
+  ],
+  "qualification_seeds": [
+    17,
+    29
+  ],
+  "confirmatory_seeds": [
+    42,
+    211
+  ],
+  "condition": "HOMO",
+  "mechanism": "FedAvg",
+  "width": 8,
+  "clients": 30,
+  "participation": 30,
+  "compromised_client_percent": 20,
+  "round_zero_initialisation": true,
+  "exposure_rounds": [
+    1,
+    96
+  ],
+  "training_rounds": 96,
+  "primary_window": [
+    65,
+    96
+  ],
+  "split_seed": 6001,
+  "split": [
+    90,
+    5,
+    5
+  ],
+  "batch": 64,
+  "local_epochs": 2,
+  "dose_grid": {
+    "A1_fraction_of_all_compromised_client_rows": [
+      0.25,
+      0.5,
+      1.0
+    ],
+    "A2_fraction_of_source_rows": [
+      0.25,
+      0.5,
+      1.0
+    ],
+    "A3_rms_multiplier": [
+      0.25,
+      0.5,
+      1.0
+    ]
+  },
+  "a3_reference": {
+    "source": "verified clean audit N_clients.csv; individual HOMO FedAvg Small and Medium client updates in rounds 1-96 across seeds 42 and 211; Large FedAvg individual norms unavailable",
+    "cells_per_dataset": 11520,
+    "statistic": "median(update_l2/sqrt(trainable_dimensions))",
+    "cifar10_rms": 0.0133313302459,
+    "fashion-mnist_rms": 0.00950421829871,
+    "absolute_sigma": {
+      "cifar10": [
+        0.00333283256148,
+        0.00666566512296,
+        0.0133313302459
+      ],
+      "fashion-mnist": [
+        0.00237605457468,
+        0.00475210914936,
+        0.00950421829871
+      ]
+    }
+  },
+  "primary_effects": {
+    "A1": "100 * mean(clean_macro_f1 - attacked_macro_f1) over rounds 65-96",
+    "A2": "100 * mean(attacked_source_to_target_rate - clean_source_to_target_rate) over rounds 65-96",
+    "A3": "100 * mean(clean_macro_f1 - attacked_macro_f1) over rounds 65-96"
+  },
+  "selection_rule": "For each representative, select the smallest dose whose effect is positive in all four dataset-by-seed pilot cells and whose mean across those cells is at least 5 percentage points. If none qualifies, do not start confirmatory runs; report all pilot effects and amend the study prospectively. Never choose by the confirmatory seeds.",
+  "qualification_scope": "One Medium HOMO FedAvg width-8 trajectory per dataset, seed, representative and dose at 20% compromised clients, plus matched clean references. Stop at round 96; no recovery inference.",
+  "expected_trajectories_per_dataset": 20,
+  "expected_checkpoints_per_trajectory": 97,
+  "reserved_test_accessed": false,
+  "existing_archives_unchanged": true
+}
