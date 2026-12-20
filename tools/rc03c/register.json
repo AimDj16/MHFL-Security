@@ -1,0 +1,92 @@
+[
+  {
+    "path": "experiments/benign/EVIDENCE.md",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "0be2158a80f8ac52063b74cbc2843c49ecba1d05",
+    "tip_blob": "5b55be0e9a08d1ca9b112d485d99b2bc99a30cfd",
+    "parent_blob": "0be2158a80f8ac52063b74cbc2843c49ecba1d05",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/attack_utility.py",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "59e19ad5926ed4ab877f4a57f9f5d11fea726fc3",
+    "tip_blob": "f2d081ab806c73a7f55ebeab9bc1ab923a67cea1",
+    "parent_blob": "59e19ad5926ed4ab877f4a57f9f5d11fea726fc3",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/ead_r2.py",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "bc0696e9df006ef9279e4cc32ef63e3b6b1c9c4e",
+    "tip_blob": "f2ff86a95efeac2c25f0c7562080d09a16fbbd0d",
+    "parent_blob": "bc0696e9df006ef9279e4cc32ef63e3b6b1c9c4e",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/r2.py",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "91aa9a61d78673826608388f689899b286f22d33",
+    "tip_blob": "c997a571dc284642bad6b2993ecc6d82f6013abd",
+    "parent_blob": "91aa9a61d78673826608388f689899b286f22d33",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/replay_r2.py",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "2923d04ed73fc267fbebd8229f63acacd5bbbe9a",
+    "tip_blob": "0aac39bc2bdd64c6639ed695d08ee3385747808b",
+    "parent_blob": "2923d04ed73fc267fbebd8229f63acacd5bbbe9a",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/run_e13.py",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "768e377a2959d70af2e259f35f4ef0e6936b51dd",
+    "tip_blob": "e37e910068f56072ae73b773aacdfd69c7752271",
+    "parent_blob": "768e377a2959d70af2e259f35f4ef0e6936b51dd",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/run_study.py",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "a23892935915e676a63198d99d170eeb78961f75",
+    "tip_blob": "2bbd28ee26a84305de1304399ada8e1d1e02e7ad",
+    "parent_blob": "a23892935915e676a63198d99d170eeb78961f75",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/test_attacks.py",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "5f2c43f0ec6895f3d910c474a55fd7047f7e8832",
+    "tip_blob": "5f9243e2844a68e097c004355ae2a1b132905260",
+    "parent_blob": "5f2c43f0ec6895f3d910c474a55fd7047f7e8832",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/test_study.py",
+    "common": "25aca10e9b7fff48cfe67bc0ea2315059d0b29c6",
+    "tip": "b24b87b71c775e58a28119a3fff506565f651dfb",
+    "common_blob": "9cb40371b0d2f12c61c4aba11e389f661bc678d6",
+    "tip_blob": "1deefed4d057cf62eb87c16a01ded64da36c51b3",
+    "parent_blob": "9cb40371b0d2f12c61c4aba11e389f661bc678d6",
+    "action": "retain_historical_revision"
+  },
+  {
+    "path": "experiments/benign/night192.py",
+    "common": "24d7a4d660ab3a3af5194ae3fbf4c49938f637ca",
+    "tip": "0e8580fb362aea7f09158fa57f2c53adf65f90f6",
+    "common_blob": "b43eb188ff89790316b8165f3b631058600ff6f4",
+    "tip_blob": "6ea7720873245a8a7b5aed62be40301d8ff99f23",
+    "parent_blob": "a24732bf9ac2c5b937f9195861a338cda2a2554c",
+    "action": "retain_both_workers"
+  }
+]
