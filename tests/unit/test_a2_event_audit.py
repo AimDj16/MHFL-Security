@@ -51,19 +51,19 @@ class A2EventAuditTests(unittest.TestCase):
 
     def test_all_clean_homo_cells_required(self):
         with tempfile.TemporaryDirectory() as folder:
-            rows = inspect(self.make_archive(folder))
+            rows = inspect(self.make_archive(folder), candidates=CANDIDATES)
             self.assertEqual(len(rows), 24)
             self.assertTrue(all(row['clean_target_rate'] == 0.1 for row in rows))
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(ValueError, 'Missing full clean HOMO'):
-                inspect(self.make_archive(folder, complete=False))
+                inspect(self.make_archive(folder, complete=False), candidates=CANDIDATES)
 
     def test_sidecar_must_match(self):
         with tempfile.TemporaryDirectory() as folder:
             path = self.make_archive(folder)
             Path(str(path)+'.sha256').write_text('0'*64)
             with self.assertRaisesRegex(ValueError, 'sidecar'):
-                inspect(path)
+                inspect(path, candidates=CANDIDATES)
 
 
 if __name__ == '__main__':

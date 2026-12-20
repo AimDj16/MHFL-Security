@@ -11,23 +11,26 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[4]
 CANDIDATES = ROOT / "configs/studies/images/IMG-A2-EVENT-CANDIDATES-v1.json"
+REGISTRATION = ROOT / "configs/studies/images/IMG-A2-EVENT-v1.json"
 WIDTHS = (4, 8, 16)
 SEEDS = (42, 211)
 WINDOWS = ((65, 96), (161, 192))
 
 
-def inspect(archive: Path, candidates: Path = CANDIDATES) -> list[dict]:
+def inspect(archive: Path, candidates: Path = REGISTRATION) -> list[dict]:
     """Check the audit ZIP and return clean source/target measurements.
 
     This does not rank attack effects, choose a dose, or open test data.
     """
     plan = json.loads(candidates.read_text(encoding="utf-8"))
-    if plan["status"] != "PENDING_CLEAN_AUDIT_NOT_RUNNABLE":
-        raise ValueError("Expected pending A2 candidates")
+    if plan["status"] not in ("PENDING_CLEAN_AUDIT_NOT_RUNNABLE", "EVENT_FROZEN_DOSE_UNREGISTERED"):
+        raise ValueError("Expected A2 event candidates or event-only registration")
     digest = sha256(archive.read_bytes()).hexdigest()
     sidecar = Path(str(archive) + ".sha256")
     if not sidecar.is_file() or sidecar.read_text(encoding="utf-8-sig").strip().lower() != digest:
         raise ValueError("Missing or mismatched clean audit sidecar")
+    if plan["status"] == "EVENT_FROZEN_DOSE_UNREGISTERED" and plan["clean_audit"]["sha256"] != digest:
+        raise ValueError("Wrong clean audit for frozen A2 event")
     with ZipFile(archive) as z:
         names = z.namelist()
         if len(names) != len(set(names)):
@@ -83,6 +86,15 @@ def inspect(archive: Path, candidates: Path = CANDIDATES) -> list[dict]:
                                        start=start, end=end, support=int(n),
                                        clean_target_rate=rate, clean_source_recall=recall,
                                        audit_sha256=digest))
+    if plan["status"] == "EVENT_FROZEN_DOSE_UNREGISTERED":
+        for row in result:
+            expected = next(x for x in plan["events"][row["dataset"]]["clean_homo_primary"]
+                            if (x["seed"], x["width"], x["window"]) ==
+                            (row["seed"], row["width"], [row["start"], row["end"]]))
+            if (expected["source_support"] != row["support"] or
+                    expected["source_recall"] != row["clean_source_recall"] or
+                    expected["source_to_target_rate"] != row["clean_target_rate"]):
+                raise ValueError("Frozen A2 clean evidence differs")
     return result
 
 

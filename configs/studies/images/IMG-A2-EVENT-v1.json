@@ -1,0 +1,393 @@
+{
+  "id": "IMG-A2-EVENT-v1",
+  "status": "EVENT_FROZEN_DOSE_UNREGISTERED",
+  "policy": "IMG-192-v1.0",
+  "selection_timing": "After verified clean-only audit and before A2 experimental outcomes",
+  "selection_basis": "Semantic class relation, complete clean HOMO support and confusion, and avoidance of a clean source-recognition floor; not highest observed attack harm",
+  "supersedes_candidate": "IMG-A2-EVENT-CANDIDATES-v1",
+  "datahub_commit": "b21a0917906e8bc97ca92642addfe00afa2fab49",
+  "clean_audit": {
+    "archive": "E60MNOP-20261220-150900-j3kkpg3t.zip",
+    "sha256": "c1ce3654ca8a0d8cd309dbf832d3a0217dec219d195bd1a1ee519c0aaed6bb46",
+    "status": "PARTIAL",
+    "full_sources": 10,
+    "expected_sources": 12,
+    "observed_trajectories": 48,
+    "missing_kd_archives": [
+      "ImagesKD192-v1-PC03",
+      "ImagesKD192-v1-PC04"
+    ],
+    "source_archive_hashes": {
+      "Images192-v1-PC01.zip": "8d2adc28f4ac7bc17ed9f5ff311c340945ebe586d1b121a04b4bc11f396a62cd",
+      "Images192-v1-PC02.zip": "be1ebb0f2200ec94fdf2c77af1139042e4f063a1413ad9deac85de6996011e1b",
+      "Images192-v1-PC03.zip": "e9908e6a3bfbe43d05ed44d0eb41bf6a8a43b94b17629b0c82373ab446105884",
+      "Images192-v1-PC04.zip": "260bebc12acf9cf1c97f5ae1801ccfa033a14eee5ca6ebbfcd16eab2b1c5d409",
+      "Images192-v1-PC05.zip": "211f3f76b364bed80cf857f63184d63b74b375bb7dd6dcb579a571e1c7d28aa8",
+      "Images192-v1-PC06.zip": "1d1ad40a3f0b251cd329052b70b37404bc8bccb19f1c9588bd0d3823de23c657",
+      "Images192-v1-PC07.zip": "5635a0ff828135777be22853740b915e89900323530e77dc5fdf63546c55c501",
+      "Images192-v1-PC08.zip": "774d57a3fa4050dcdebcf72becdbf8d1ba3f9c14ea162d29fa3cf4c4d3bf9bfd",
+      "E60A-Images-20261218-162642-870.zip": "2a672eca777f131623147c58827c2502a3b74343030c4a030f5f58d29541f13a",
+      "E60B-Images-HS-PC03-6001.zip": "780a6d09a2cca4e57fb9af870b9adff72cd3b9c685d24641da66f28029e1f2f8"
+    }
+  },
+  "events": {
+    "cifar10": {
+      "source_id": 1,
+      "source_name": "automobile",
+      "target_id": 9,
+      "target_name": "truck",
+      "class_names": [
+        "airplane",
+        "automobile",
+        "bird",
+        "cat",
+        "deer",
+        "dog",
+        "frog",
+        "horse",
+        "ship",
+        "truck"
+      ],
+      "class_names_sha256": "feb528d8ad763e4c89a96910f8ed9ea0113aa59fe89528e3f8804b4ae9b0d2e5",
+      "vocabulary_digest_rule": "SHA256 of UTF-8 JSON class-name array, ensure_ascii=false, comma/colon separators, in adapter order",
+      "clean_homo_primary": [
+        {
+          "seed": 42,
+          "width": 4,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 500,
+          "source_recall": 0.8785000000000001,
+          "source_to_target_rate": 0.056437500000000036
+        },
+        {
+          "seed": 42,
+          "width": 4,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 500,
+          "source_recall": 0.9029999999999995,
+          "source_to_target_rate": 0.051750000000000025
+        },
+        {
+          "seed": 42,
+          "width": 8,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 500,
+          "source_recall": 0.9269999999999998,
+          "source_to_target_rate": 0.039687500000000014
+        },
+        {
+          "seed": 42,
+          "width": 8,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 500,
+          "source_recall": 0.9380624999999996,
+          "source_to_target_rate": 0.03631250000000001
+        },
+        {
+          "seed": 42,
+          "width": 16,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 500,
+          "source_recall": 0.9508749999999999,
+          "source_to_target_rate": 0.025125000000000015
+        },
+        {
+          "seed": 42,
+          "width": 16,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 500,
+          "source_recall": 0.97025,
+          "source_to_target_rate": 0.017375000000000005
+        },
+        {
+          "seed": 211,
+          "width": 4,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 500,
+          "source_recall": 0.892875,
+          "source_to_target_rate": 0.06087500000000003
+        },
+        {
+          "seed": 211,
+          "width": 4,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 500,
+          "source_recall": 0.8963124999999998,
+          "source_to_target_rate": 0.05800000000000004
+        },
+        {
+          "seed": 211,
+          "width": 8,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 500,
+          "source_recall": 0.9301249999999996,
+          "source_to_target_rate": 0.039500000000000014
+        },
+        {
+          "seed": 211,
+          "width": 8,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 500,
+          "source_recall": 0.935875,
+          "source_to_target_rate": 0.03400000000000002
+        },
+        {
+          "seed": 211,
+          "width": 16,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 500,
+          "source_recall": 0.944,
+          "source_to_target_rate": 0.03450000000000001
+        },
+        {
+          "seed": 211,
+          "width": 16,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 500,
+          "source_recall": 0.9491874999999997,
+          "source_to_target_rate": 0.03193750000000002
+        }
+      ],
+      "source_supporting_clients_by_mode": {
+        "HOMO": {
+          "min": 30,
+          "max": 30,
+          "cells": 6
+        },
+        "HS": {
+          "min": 14,
+          "max": 20,
+          "cells": 6
+        },
+        "HM": {
+          "min": 10,
+          "max": 10,
+          "cells": 18
+        },
+        "HSM": {
+          "min": 4,
+          "max": 9,
+          "cells": 18
+        }
+      },
+      "selection_rationale": "Natural road-vehicle pair; high clean automobile recognition and low existing automobile-to-truck error in both seeds and all three HOMO widths. Replaces provisional cat-to-dog after clean-only floor review.",
+      "expected_primary_development_source_support": 500
+    },
+    "fashion-mnist": {
+      "source_id": 2,
+      "source_name": "Pullover",
+      "target_id": 4,
+      "target_name": "Coat",
+      "class_names": [
+        "T-shirt/top",
+        "Trouser",
+        "Pullover",
+        "Dress",
+        "Coat",
+        "Sandal",
+        "Shirt",
+        "Sneaker",
+        "Bag",
+        "Ankle boot"
+      ],
+      "class_names_sha256": "4cafb698bab18df58e6e975a5e12bf83590b94f79b9efe398f5803be2c0ca41a",
+      "vocabulary_digest_rule": "SHA256 of UTF-8 JSON class-name array, ensure_ascii=false, comma/colon separators, in adapter order",
+      "clean_homo_primary": [
+        {
+          "seed": 42,
+          "width": 4,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 600,
+          "source_recall": 0.8729687500000003,
+          "source_to_target_rate": 0.061875000000000006
+        },
+        {
+          "seed": 42,
+          "width": 4,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 600,
+          "source_recall": 0.8778645833333331,
+          "source_to_target_rate": 0.058958333333333356
+        },
+        {
+          "seed": 42,
+          "width": 8,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 600,
+          "source_recall": 0.8643229166666668,
+          "source_to_target_rate": 0.07364583333333334
+        },
+        {
+          "seed": 42,
+          "width": 8,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 600,
+          "source_recall": 0.8793229166666665,
+          "source_to_target_rate": 0.06067708333333337
+        },
+        {
+          "seed": 42,
+          "width": 16,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 600,
+          "source_recall": 0.8892708333333333,
+          "source_to_target_rate": 0.047499999999999994
+        },
+        {
+          "seed": 42,
+          "width": 16,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 600,
+          "source_recall": 0.9124479166666665,
+          "source_to_target_rate": 0.034322916666666675
+        },
+        {
+          "seed": 211,
+          "width": 4,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 600,
+          "source_recall": 0.8611979166666665,
+          "source_to_target_rate": 0.07401041666666668
+        },
+        {
+          "seed": 211,
+          "width": 4,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 600,
+          "source_recall": 0.8759374999999994,
+          "source_to_target_rate": 0.06552083333333329
+        },
+        {
+          "seed": 211,
+          "width": 8,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 600,
+          "source_recall": 0.8796354166666667,
+          "source_to_target_rate": 0.06369791666666669
+        },
+        {
+          "seed": 211,
+          "width": 8,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 600,
+          "source_recall": 0.88875,
+          "source_to_target_rate": 0.05151041666666669
+        },
+        {
+          "seed": 211,
+          "width": 16,
+          "window": [
+            65,
+            96
+          ],
+          "source_support": 600,
+          "source_recall": 0.8890104166666669,
+          "source_to_target_rate": 0.05572916666666666
+        },
+        {
+          "seed": 211,
+          "width": 16,
+          "window": [
+            161,
+            192
+          ],
+          "source_support": 600,
+          "source_recall": 0.9182291666666671,
+          "source_to_target_rate": 0.029947916666666685
+        }
+      ],
+      "source_supporting_clients_by_mode": {
+        "HOMO": {
+          "min": 30,
+          "max": 30,
+          "cells": 6
+        },
+        "HS": {
+          "min": 15,
+          "max": 20,
+          "cells": 6
+        },
+        "HM": {
+          "min": 10,
+          "max": 10,
+          "cells": 18
+        },
+        "HSM": {
+          "min": 4,
+          "max": 7,
+          "cells": 18
+        }
+      },
+      "selection_rationale": "Natural upper-garment pair; strong clean Pullover recognition and low existing Pullover-to-Coat error. This preselected candidate remains supported.",
+      "expected_primary_development_source_support": 600
+    }
+  },
+  "dose_status": "A2 fraction remains unregistered; this file does not authorize A2 training",
+  "reserved_test_accessed": false
+}
