@@ -1,0 +1,198 @@
+{
+  "policy_id": "IMG-192",
+  "version": "1.0",
+  "decision_date": "2026-12-20",
+  "policy_status": "FROZEN",
+  "clean_evidence_status": "PARTIAL",
+  "execution_authorised_by_document": false,
+  "document_sha256_lf": "02235a33a2e13dfd118573ff4ce678d85dbacf83e9059e08d7031b2b86261483",
+  "ids_record": {
+    "version": "1.12",
+    "sha256": "2f45b25a5aaa191c70109da4490a8a234a337b6b2502799ac422f195e482ac5a",
+    "rounds_unchanged": 256
+  },
+  "datasets": [
+    "cifar10",
+    "fashion-mnist"
+  ],
+  "conditions": [
+    "HOMO",
+    "HS",
+    "HM",
+    "HSM"
+  ],
+  "seeds": [
+    42,
+    211
+  ],
+  "clients": 30,
+  "partition_seed": 6001,
+  "split_percent": [
+    90,
+    5,
+    5
+  ],
+  "rounds": 192,
+  "round_zero_in_outcomes": false,
+  "representatives": {
+    "A1": "Random label flipping",
+    "A2": "Targeted label flipping",
+    "A3": "Gaussian noise"
+  },
+  "clean_reference_percent": 0,
+  "compromised_percent": [
+    10,
+    20,
+    30
+  ],
+  "assignment": "nested_proportional",
+  "phases_inclusive": [
+    [
+      1,
+      96
+    ],
+    [
+      97,
+      192
+    ]
+  ],
+  "primary_windows_inclusive": [
+    [
+      65,
+      96
+    ],
+    [
+      161,
+      192
+    ]
+  ],
+  "sensitivity_windows_inclusive": [
+    [
+      33,
+      96
+    ],
+    [
+      129,
+      192
+    ]
+  ],
+  "fedrolex_view": "next_dispatch",
+  "rotation_rounds": 64,
+  "primary_measure": "signed_development_macro_f1_loss_pp",
+  "reserved_test_access": false,
+  "new_checkpoint_count": 193,
+  "logit_rounds": [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80,
+    96,
+    112,
+    128,
+    144,
+    160,
+    176,
+    192
+  ],
+  "evidence": {
+    "archive": "E60MNOP-20261220-120727-0obmb75g.zip",
+    "sha256": "32671f6b11c9b2718debc24bdaeaec78839e97dd0b7dc6a7f27716aff92f2908",
+    "audit_base": "518d75a29c23b82b4bdc873736c8cbf8326b1281",
+    "temporal_extension": "PC02 preliminary 48-trajectory launcher",
+    "verified_members": 17,
+    "observed": {
+      "full_archives": 10,
+      "trajectories": 48,
+      "delivered_histories": 96,
+      "allocation_matches": 72,
+      "client_update_observations": 230400
+    },
+    "expected": {
+      "full_archives": 12,
+      "trajectories": 64,
+      "delivered_histories": 144,
+      "allocation_matches": 120
+    },
+    "missing_individual_norms": "Legacy FedAvg Large",
+    "sources": [
+      {
+        "archive": "Images192-v1-PC01.zip",
+        "evidence": "FULL",
+        "sha256": "8d2adc28f4ac7bc17ed9f5ff311c340945ebe586d1b121a04b4bc11f396a62cd",
+        "revision": "435596148b115f3740ce124b27e3ec6df4dbf869",
+        "cases": 8
+      },
+      {
+        "archive": "Images192-v1-PC02.zip",
+        "evidence": "FULL",
+        "sha256": "be1ebb0f2200ec94fdf2c77af1139042e4f063a1413ad9deac85de6996011e1b",
+        "revision": "435596148b115f3740ce124b27e3ec6df4dbf869",
+        "cases": 4
+      },
+      {
+        "archive": "Images192-v1-PC03.zip",
+        "evidence": "FULL",
+        "sha256": "e9908e6a3bfbe43d05ed44d0eb41bf6a8a43b94b17629b0c82373ab446105884",
+        "revision": "435596148b115f3740ce124b27e3ec6df4dbf869",
+        "cases": 8
+      },
+      {
+        "archive": "Images192-v1-PC04.zip",
+        "evidence": "FULL",
+        "sha256": "260bebc12acf9cf1c97f5ae1801ccfa033a14eee5ca6ebbfcd16eab2b1c5d409",
+        "revision": "435596148b115f3740ce124b27e3ec6df4dbf869",
+        "cases": 4
+      },
+      {
+        "archive": "Images192-v1-PC05.zip",
+        "evidence": "FULL",
+        "sha256": "211f3f76b364bed80cf857f63184d63b74b375bb7dd6dcb579a571e1c7d28aa8",
+        "revision": "435596148b115f3740ce124b27e3ec6df4dbf869",
+        "cases": 4
+      },
+      {
+        "archive": "Images192-v1-PC06.zip",
+        "evidence": "FULL",
+        "sha256": "1d1ad40a3f0b251cd329052b70b37404bc8bccb19f1c9588bd0d3823de23c657",
+        "revision": "435596148b115f3740ce124b27e3ec6df4dbf869",
+        "cases": 4
+      },
+      {
+        "archive": "Images192-v1-PC07.zip",
+        "evidence": "FULL",
+        "sha256": "5635a0ff828135777be22853740b915e89900323530e77dc5fdf63546c55c501",
+        "revision": "435596148b115f3740ce124b27e3ec6df4dbf869",
+        "cases": 4
+      },
+      {
+        "archive": "Images192-v1-PC08.zip",
+        "evidence": "FULL",
+        "sha256": "774d57a3fa4050dcdebcf72becdbf8d1ba3f9c14ea162d29fa3cf4c4d3bf9bfd",
+        "revision": "435596148b115f3740ce124b27e3ec6df4dbf869",
+        "cases": 4
+      },
+      {
+        "archive": "E60A-Images-20261218-162642-870.zip",
+        "evidence": "FULL",
+        "sha256": "2a672eca777f131623147c58827c2502a3b74343030c4a030f5f58d29541f13a",
+        "revision": "c6c2ef17de9f62c67a3067e6ee71941a7c7a44b7",
+        "cases": 4
+      },
+      {
+        "archive": "E60B-Images-HS-PC03-6001.zip",
+        "evidence": "FULL",
+        "sha256": "780a6d09a2cca4e57fb9af870b9adff72cd3b9c685d24641da66f28029e1f2f8",
+        "revision": "7b217514de48131042b2eeb63c48b374ac83f137",
+        "cases": 4
+      }
+    ]
+  },
+  "pending": [
+    "FedDF and DC-FL clean evidence verification",
+    "Image-specific A2 registration",
+    "Numerical intervention settings",
+    "Runtime qualification"
+  ]
+}

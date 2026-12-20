@@ -1,0 +1,95 @@
+{
+  "version": "IDS-A2-v1",
+  "date": "2026-12-19",
+  "decision_authority": "Study owner approval in project conversation",
+  "scope": "IDS aggregate directional evaluation",
+  "status": "REGISTERED",
+  "execution_authorised": false,
+  "prior_clean_results_reviewed": true,
+  "rule": "One ordered direction per dataset, invariant across all matched conditions. Lower native ID first within each chosen pair.",
+  "denominator": "All true source development records, including existing errors",
+  "individual_transitions_verified": false,
+  "archive": "E60T-20261219-192105-925091.zip",
+  "reported_sha256": "f84b5bdd4e4180673ca5a65757c62932a4235e1d4494edef928814a03e47ec6c",
+  "archive_independently_rechecked_here": false,
+  "commit": "3722b27210c8dfd117009358e146083f111ea880",
+  "evidence_by_dataset": {
+    "eligibility.csv": [
+      "vocabulary_sha256",
+      "development_sha256"
+    ],
+    "vocabulary.csv": "native mapping",
+    "windows.csv": "per-history clean rates and counts",
+    "seed_pairs.csv": "seed summaries"
+  },
+  "directions": [
+    {
+      "dataset": "5g-nidd",
+      "source": {
+        "name": "UDPFlood",
+        "id": 2,
+        "support": 45733
+      },
+      "target": {
+        "name": "SYNFlood",
+        "id": 3,
+        "support": 972
+      },
+      "rationale": "Confusion between transport-layer flooding categories",
+      "status": "MEASURABLE",
+      "one_record_pp": 0.002186604858635996,
+      "clean_windows": [
+        {
+          "first": 97,
+          "last": 128,
+          "histories": 72,
+          "min_pct": 0,
+          "median_pct": 0,
+          "max_pct": 0
+        },
+        {
+          "first": 225,
+          "last": 256,
+          "histories": 72,
+          "min_pct": 0,
+          "median_pct": 0,
+          "max_pct": 0
+        }
+      ]
+    },
+    {
+      "dataset": "ton-iot",
+      "source": {
+        "name": "ddos",
+        "id": 2,
+        "support": 2111
+      },
+      "target": {
+        "name": "dos",
+        "id": 3,
+        "support": 2115
+      },
+      "rationale": "Confusion between denial-of-service categories",
+      "status": "MEASURABLE",
+      "one_record_pp": 0.04737091425864519,
+      "clean_windows": [
+        {
+          "first": 97,
+          "last": 128,
+          "histories": 72,
+          "min_pct": 0,
+          "median_pct": 0.324935,
+          "max_pct": 6.55199
+        },
+        {
+          "first": 225,
+          "last": 256,
+          "histories": 72,
+          "min_pct": 0,
+          "median_pct": 0.21687,
+          "max_pct": 3.495085
+        }
+      ]
+    }
+  ]
+}

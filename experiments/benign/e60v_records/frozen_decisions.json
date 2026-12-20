@@ -1,0 +1,129 @@
+{
+  "schema": "E60V-IDS-review-v1",
+  "decision_version": "1.36",
+  "source_record": {
+    "file": "MHFL_Stage_8B5_Frozen_8B6_Proposal.md",
+    "sha256": "c4f26a611d256dc37c5bec6c75c58e798e9e8c8e2a12af1e81700f53fcaa79fd"
+  },
+  "class_register": {
+    "file": "MHFL_IDS_A2_Class_Registry_v1.json",
+    "sha256": "9c8dd23097d28dcb83f452a6539eb2644d7ef0d5e01cc073ed557f3b957d4956",
+    "version": "IDS-A2-v1"
+  },
+  "scope": "Primary IDS evaluation only",
+  "images": "Separate qualification",
+  "release_authorised": false,
+  "design": {
+    "datasets": [
+      "5g-nidd",
+      "ton-iot"
+    ],
+    "seeds": [
+      42,
+      211
+    ],
+    "clients": 30,
+    "participation": "full",
+    "server": "trusted",
+    "information": "restricted",
+    "additional_defence": false,
+    "homogeneous": [
+      "HOMO",
+      "HS"
+    ],
+    "mixed": [
+      "HM",
+      "HSM"
+    ],
+    "capacities": [
+      "Small",
+      "Medium",
+      "Large"
+    ],
+    "mixed_clients": [
+      10,
+      10,
+      10
+    ],
+    "methods": [
+      "FedAvg",
+      "HeteroFL",
+      "FedRolex",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4"
+    ],
+    "primary": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "proportions_pct": [
+      10,
+      20,
+      30
+    ],
+    "assignment": "nested proportional random",
+    "exposure": "natural",
+    "rounds": 256
+  },
+  "evaluation": {
+    "reference": "matched clean trajectory",
+    "impact_window": [
+      97,
+      128
+    ],
+    "residual_window": [
+      225,
+      256
+    ],
+    "recovery": "impact minus residual loss",
+    "primary_unit": "signed percentage points",
+    "relative": "secondary",
+    "recovery_time": "supplementary",
+    "outcomes": [
+      "Macro-F1",
+      "class recall",
+      "class F1",
+      "A2 directional error"
+    ],
+    "capacity_weight": "registered client count",
+    "pairing": [
+      "HM vs HOMO",
+      "HSM vs HS"
+    ],
+    "statistics": "paired descriptive, retain both seeds",
+    "test_data": false
+  },
+  "retention": {
+    "checkpoints_including_initial": 257,
+    "fp32_logits_every": 16,
+    "logit_times": 17,
+    "client_rounds": 7680,
+    "diagnostics": "Stage 7C.4 Option B",
+    "backup": "independent readback"
+  },
+  "clean_rms_reference": {
+    "5g-nidd": "0.004520997320771613",
+    "ton-iot": "0.0014635288167280688"
+  },
+  "qualification_scope": "Stage 8B.5 PC02 clean subset only",
+  "unresolved": {
+    "common": [
+      "release revision and configuration sign-off",
+      "runtime-specific controls and restart receipts",
+      "end-to-end evidence and reporting checks",
+      "independent backup readback"
+    ],
+    "A1": [
+      "record-level specification and implementation verification"
+    ],
+    "A2": [
+      "record-level specification and implementation verification"
+    ],
+    "A3": [
+      "experimental setting approval",
+      "implementation-specific qualification"
+    ]
+  }
+}

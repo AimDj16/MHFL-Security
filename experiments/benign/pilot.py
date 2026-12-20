@@ -108,9 +108,8 @@ def allocate(y, groups, seed, skew, policy="observation"):
         allocation=hashlib.sha256(clients.astype("<i4").tobytes()).hexdigest())
 
 
-def run(x, y, dev, labels, clients, strata, seed, rolling, rounds, path):
-    import torch
-    from torch import nn
+def run(x, y, dev, labels, clients, strata, seed, rolling, rounds, path, diagnostics=False, *, device="cpu"):
+    from torch_device import LocalMLP, arrays
     from fedagghub.averaging import FedAvg
     from fedagghub.backends.numpy import NumPyBackend
     from fedagghub.core import (ArchitectureRelation, Assignment, Contribution,
@@ -118,68 +117,49 @@ def run(x, y, dev, labels, clients, strata, seed, rolling, rounds, path):
     from fedagghub.fedrolex import FedRolex
     from fedagghub.heterofl import Layer
 
-    torch.set_num_threads(1)
-    torch.manual_seed(seed)
-    torch.use_deterministic_algorithms(True)
+    mlp = LocalMLP(x, dev, labels, seed, device)
     backend = NumPyBackend()
-
-    def net(width):
-        return nn.Sequential(nn.Linear(x.shape[1], width), nn.ReLU(), nn.Linear(width, 10))
-
-    def arrays(model):
-        return {k: v.detach().numpy().copy() for k, v in model.state_dict().items()}
-
-    def restore(state):
-        model = net(len(state["0.bias"]))
-        model.load_state_dict({k: torch.from_numpy(v.copy()) for k, v in state.items()})
-        return model
-
-    def evaluate(state):
-        with torch.no_grad():
-            logits = restore(state)(torch.tensor(dev))
-            if not logits.isfinite().all():
-                raise ValueError("Nonfinite predictions")
-            cm = np.bincount(10*labels + logits.argmax(1).numpy(), minlength=100).reshape(10, 10)
-            return float((2*cm.diagonal() / np.maximum(cm.sum(0)+cm.sum(1), 1)).mean())
-
-    state = arrays(net(32))
+    state = arrays(mlp.net(32))
     parent = ModelState(ModelSpec("P", "mlp", 0, tuple(backend.describe(state))), state)
     layers = (Layer("0.weight", ("0.bias",)), Layer("2.weight", ("2.bias",)))
     rates = {str(i): (.25, .5, 1.)[g] for i, g in enumerate(strata)}
-    with path.open("x") as log:
-        print(json.dumps(dict(round=0, macro_f1=evaluate(state), allocation=hashlib.sha256(clients.astype("<i4").tobytes()).hexdigest(), initial=hashlib.sha256(b"".join(v.tobytes() for v in state.values())).hexdigest())), file=log)
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        log = stack.enter_context(path.open("x"))
+        if diagnostics:
+            from diagnostics import Probe
+            side = stack.enter_context((path.parent/"diagnostics"/path.name).open("x"))
+        print(json.dumps(dict(round=0, macro_f1=mlp.evaluate(state), allocation=hashlib.sha256(clients.astype("<i4").tobytes()).hexdigest(), initial=hashlib.sha256(b"".join(v.tobytes() for v in state.values())).hexdigest())), file=log)
         for r in range(rounds):
             assignments = tuple(Assignment(str(i), parent.spec) for i in range(30))
             plan = RoundPlan(str(r), r, ArchitectureRelation.STRUCTURALLY_RELATED, assignments)
             if rolling:
                 strategy = FedRolex.prepare(plan, layers, rates, convention="paper")
+            if diagnostics:
+                probe = Probe(parent.state, mlp.restore, mlp.evaluate, r if rolling else 0)
             updates, records = [], []
             for i, a in enumerate(assignments):
                 base = strategy.extract(parent, str(i), backend=backend) if rolling else parent.state
-                model = restore(base)
-                opt = torch.optim.SGD(model.parameters(), lr=.05)
                 ids = np.random.default_rng([seed, r, i]).permutation(np.flatnonzero(clients == i))
-                for start in range(0, len(ids), 128):
-                    batch = ids[start:start+128]
-                    opt.zero_grad()
-                    loss = nn.functional.cross_entropy(model(torch.tensor(x[batch])), torch.tensor(y[batch]))
-                    if not loss.isfinite():
-                        raise ValueError("Nonfinite loss")
-                    loss.backward()
-                    opt.step()
+                features, targets = mlp.client_batch(ids, y)
+                model = mlp.fit(base, features, targets)
                 local = arrays(model)
                 delta = np.concatenate([(v-base[k]).ravel() for k, v in local.items()])
                 if not np.isfinite(delta).all():
                     raise ValueError("Nonfinite update")
                 records.append(dict(client=i, width=len(local["0.bias"]), stratum=int(strata[i]),
                                     norm=float(np.linalg.norm(delta)), dimension=len(delta)))
+                if diagnostics:
+                    probe.record(i, base, local, model, features, targets)
                 updates.append(Contribution(str(r), r, a, len(ids), local))
             if rolling:
                 out = strategy.aggregate(parent, updates, backend=backend).result
             else:
                 out = run_round(plan, {"P": parent}, updates, backend=backend, strategy=FedAvg(backend))
+            if diagnostics:
+                probe.write(side, r + 1)
             parent = out.models[0]
-            print(json.dumps(dict(round=r+1, macro_f1=evaluate(parent.state), clients=records)),
+            print(json.dumps(dict(round=r+1, macro_f1=mlp.evaluate(parent.state), clients=records)),
                   file=log, flush=True)
 
 
@@ -190,12 +170,19 @@ def main():
     src.add_argument("--root", type=Path)
     src.add_argument("--synthetic", action="store_true")
     p.add_argument("--train", action="store_true")
+    p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     p.add_argument("--qualified", type=Path, help="Reviewed allocation.json for real training")
     p.add_argument("--allocation-policy", choices=("observation", "group"),
                    default="observation")
+    p.add_argument("--diagnostics", action="store_true")
     args = p.parse_args()
+    if args.diagnostics and not args.train:
+        p.error("--diagnostics requires --train")
     if args.train and not args.synthetic and not args.qualified:
         p.error("Real training requires --qualified PATH_TO_ALLOCATION_JSON")
+    if args.train:
+        from torch_device import configure_device
+        configure_device(args.device)
     if args.synthetic:
         rng = np.random.default_rng(211)
         x = rng.normal(size=(1350, 909)).astype("f4")
@@ -240,8 +227,11 @@ def main():
         if json.loads(args.qualified.read_text()) != summary:
             raise ValueError("Allocation differs from qualification")
     if args.train:
+        if args.diagnostics:
+            (args.output/"diagnostics").mkdir()
         for clients, strata, seed, rolling, path in jobs:
-            run(x, y, dev, labels, clients, strata, seed, rolling, 2 if args.synthetic else 32, path)
+            run(x, y, dev, labels, clients, strata, seed, rolling, 2 if args.synthetic else 32, path, args.diagnostics,
+                device=args.device)
 
 
 if __name__ == "__main__":
