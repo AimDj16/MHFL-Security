@@ -123,7 +123,7 @@ def diagnostic(i,w,local,base,loss,n):
                 base_l2=math.sqrt(norm),update_l2=math.sqrt(ss),rms=math.sqrt(ss/COUNTS[w]))
 
 
-def trajectory(folder,seed,data,mark,widths,groups,env,limit=192):
+def trajectory(folder,seed,data,mark,widths,groups,env,limit=192,server=None):
     folder.mkdir(exist_ok=True)
     immutable(folder/'allocation.json',mark)
     x,y,dev,truth,flags = data
@@ -132,6 +132,7 @@ def trajectory(folder,seed,data,mark,widths,groups,env,limit=192):
     check(len(set(sizes))==1 and sum(sizes)==len(y),'Wrong client sizes')
     cal = torch.as_tensor(mark['calibration_positions'],device=x.device)
     method = env['method']
+    check((method in ('FedDF','DCFL-S4')) == (server is not None),'Wrong server binding')
     context = hashlib.sha256(encode([env,folder.name,seed,mark]).encode()).hexdigest()
     nets = {w:p.network(seed,x.device,w) for w in groups}
     parent = {w:p.parameters(nets[w]) for w in ((16,) if method in SHARED else groups)}
@@ -142,7 +143,10 @@ def trajectory(folder,seed,data,mark,widths,groups,env,limit=192):
         for w,engine in engines.items():
             rows.update(engine.train(bases[w],r,p.SETTING))
         local = [diagnostic(i,w,rows[i][0],bases[w],rows[i][1],sizes[i]) for i,w in enumerate(widths)]
-        return combine(state,groups,rows,sizes,merge,r),local
+        if server is not None:
+            states,trace = server(state,groups,rows,ids,r+1)
+            return states,local,trace
+        return combine(state,groups,rows,sizes,merge,r),local,None
 
     history = []
     files = sorted(folder.glob('round-*.npz'))
@@ -159,16 +163,17 @@ def trajectory(folder,seed,data,mark,widths,groups,env,limit=192):
         print('Verified',folder.name,len(files),'checkpoints',flush=True)
     for r in range(len(files),limit+1):
         tick = time.perf_counter()
+        trace = None
         local = []
         if r:
             before = parent
-            parent,local = update(before,r-1)
+            parent,local,trace = update(before,r-1)
             if r==1:
                 # Restore persisted initialisation and repeat one real local round.
                 init = load(folder/'round-000.npz')
                 restored = {w:{k:init[f's{w}.{k}'] for k in s} for w,s in before.items()}
-                repeat,other = update(restored,0)
-                check(local==other and all(signature(v)==signature(repeat[w]) for w,v in parent.items()),
+                repeat,other,replayed = update(restored,0)
+                check(encode(trace)==encode(replayed) and local==other and all(signature(v)==signature(repeat[w]) for w,v in parent.items()),
                       'Round 1 restart mismatch')
                 print('PASS exact round 1 replay',folder.name,flush=True)
         arrays = {f's{w}.{k}':v for w,s in parent.items() for k,v in s.items()}
@@ -187,6 +192,8 @@ def trajectory(folder,seed,data,mark,widths,groups,env,limit=192):
                    lr=p.lr(r-1) if r else None,dispatch=r-1 if r else None,
                    evaluation_phase=r%64 if method=='FedRolex' else 0,
                    seconds=time.perf_counter()-tick)
+        if server is not None:
+            row['server'] = trace
         arrays['record'] = encode(row)
         store(folder/f'round-{r:03}.npz',arrays)
         history.append(row)
