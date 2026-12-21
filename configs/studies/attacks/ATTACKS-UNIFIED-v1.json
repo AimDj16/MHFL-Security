@@ -3,25 +3,65 @@
   "status": "PROPOSED_NOT_EXECUTABLE",
   "module": "experiments/benign/unified_attacks.py",
   "selector": "image_v1",
-  "client_percent": [10, 20, 30],
-  "window": [0, 96],
+  "client_percent": [
+    10,
+    20,
+    30
+  ],
+  "window": [
+    0,
+    96
+  ],
   "window_note": "Poisoned rounds 0 to 95, then clean. IDS runs 256 rounds, which is two 128-round FedRolex cycles; the window ends at phase 96 of the first cycle.",
   "flip_fraction": 1.0,
   "attacks": {
-    "label_random": {"role": "primary", "image_id": "A1"},
-    "label_targeted": {"role": "primary", "image_id": "A2", "events": {"cifar10": null, "fashion-mnist": null, "ids": null}},
-    "gaussian": {"role": "primary", "image_id": "A3"},
-    "sign_flip": {"role": "supplementary"}
+    "label_random": {
+      "role": "primary",
+      "image_id": "A1"
+    },
+    "label_targeted": {
+      "role": "primary",
+      "image_id": "A2",
+      "events": {
+        "cifar10": null,
+        "fashion-mnist": null,
+        "ids": null
+      }
+    },
+    "gaussian": {
+      "role": "primary",
+      "image_id": "A3"
+    },
+    "sign_flip": {
+      "role": "supplementary"
+    }
   },
   "gaussian": {
     "mode": "fixed",
-    "reference": "median of individual clean client-update RMS (L2 / sqrt(trainable dimensions)), computed once per dataset from clean runs",
-    "candidate_multipliers": [0.25, 0.5, 1.0],
+    "reference": "typical clean client-update RMS (L2 / sqrt(trainable dimensions)) per dataset, from clean runs; rule still to be registered",
+    "candidate_multipliers": [
+      0.25,
+      0.5,
+      1.0
+    ],
     "primary_multiplier": null,
     "sigma_by_dataset": null,
     "retune_by_capacity_or_mechanism": false,
-    "report": "realised sigma-to-update ratio per cell"
+    "report": "realised sigma-to-update ratio per cell",
+    "reference_rule": null,
+    "reference_rule_candidates": [
+      "e60r_median_of_round_means",
+      "pooled_individual_median"
+    ],
+    "calibration_window": null,
+    "calibration_tool": "experiments/benign/client_rms_reference.py"
   },
-  "seeds": {"screening": [42, 211], "confirmation": "register before attacked results are read"},
+  "seeds": {
+    "screening": [
+      42,
+      211
+    ],
+    "confirmation": "register before attacked results are read"
+  },
   "note": "Fill primary_multiplier and sigma_by_dataset, and register A2 events, before any attacked run. Does not alter IMG-A1-100-v1."
 }

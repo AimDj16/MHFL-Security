@@ -67,6 +67,37 @@ The settings are recorded in
 marked `PROPOSED_NOT_EXECUTABLE` until the multiplier, sigma values and A2 events
 are filled in.
 
+## Calibrating sigma from the clean runs
+
+`experiments/benign/client_rms_reference.py` is read-only and CPU-only. It reads
+the per-client update RMS that the image workers record in every clean
+`round-NNN.npz` record and writes a new report directory (`calibration.json`,
+`histories.csv`, `SHA256SUMS.txt`); it never overwrites one. Verify the archive
+checksums first, because only the `record` entry of each checkpoint is read.
+
+```powershell
+python experiments/benign/client_rms_reference.py outputs/sigma-cifar10 `
+  --dataset cifar10 --window 1 96 --expect-histories 12 `
+  --history cifar10-small-homo-42=<folder> `  # one --history per clean run
+  --multipliers 0.25 0.5 1.0
+```
+
+It reports two candidate references and the sigma for each multiplier, and chooses
+neither:
+
+- `e60r_median_of_round_means`: the frozen IDS E6.0-R rule (per history, the
+  temporal median of the round mean RMS; then the median across histories).
+- `pooled_individual_median`: the median of all individual client RMS values,
+  as `qualify-image-parameters.md` describes.
+
+They give different numbers when a few clients have much larger updates. Use one
+rule for both domains and register it. E6.0-R already holds the IDS statistic
+(`e60r.py`, `run_e60r.ps1`, Stage 7C.2b, run on PC02 with the pinned archives),
+so the IDS values do not need this script. The window is a required argument.
+The image worker logs a FedRolex phase of `r % 64`, which suggests a 64-round
+image cycle (the IDS cycle is 128); this is unconfirmed, and it means the 96-round
+window ends at a different phase in each domain.
+
 ## Not done yet
 
 Workers (`night192.py` and the IDS runners) still call the old modules. Switching
