@@ -154,5 +154,15 @@
     "E4-Optimisation-20261216-171602.zip": "7b75bc93c10def188dc93668b06cea09bf0657ba66fdf1e0333f717898c705f0",
     "B2-width-20261217-182346-118578.json": "29bf5d005afcaea18ff67316f000295d6068dd034438defccb3a74972ea927d9"
   },
-  "reserved_test_accessed": false
+  "reserved_test_accessed": false,
+  "tier_methods": {
+    "methods": [
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4"
+    ],
+    "status": "WRAPPER_BUILT_2026-12-21_UNVERIFIED_AGAINST_ARCHIVE",
+    "requirement": "A same-PC clean control must reproduce the archive checkpoints before any attacked tier run is trusted.",
+    "implementation": "experiments/benign/ids_tier_attacked.py"
+  }
 }

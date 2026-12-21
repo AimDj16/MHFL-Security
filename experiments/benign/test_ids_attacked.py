@@ -75,8 +75,8 @@ class Cells(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unregistered'):
             ia.check_allowed(dict(self.reg, confirmatory_execution_authorised=True), 42, 'gaussian-30-m0.25', 'HS', 'FedAvg')
 
-    def test_unbuilt_methods_and_wrong_pairings_are_refused(self):
-        for cond, method in (('HM', 'FedDF'), ('HSM', 'ClusterFedAvg'), ('HS', 'HeteroFL'), ('HM', 'FedAvg')):
+    def test_wrong_pairings_are_refused(self):
+        for cond, method in (('HM', 'FedAvg'), ('HS', 'HeteroFL'), ('HS', 'FedDF'), ('HOMO', 'ClusterFedAvg'), ('HM', 'Unknown')):
             with self.assertRaises(ValueError):
                 ia.check_allowed(self.reg, 17, 'clean', cond, method)
 
@@ -258,6 +258,16 @@ class Rows(unittest.TestCase):
                              dict(source_id=2, target_id=3))
         self.assertAlmostEqual(rows[0]['source_to_target'], 0.4)
         self.assertAlmostEqual(rows[0]['source_recall'], 0.6)
+
+    def test_tier_histories_report_the_mean_over_tiers(self):
+        def tier(moved):
+            cm = np.zeros((9, 9))
+            cm[2, 2], cm[2, 3] = 100 - moved, moved
+            return dict(confusion=cm.tolist())
+        history = [dict(round=1, macro_f1=.5, accuracy=.5, loss=1.0, tiers=dict(a=tier(0), b=tier(20), c=tier(40)))]
+        rows = ia.round_rows(history, dict(source_id=2, target_id=3))
+        self.assertAlmostEqual(rows[0]['source_to_target'], 0.2)
+        self.assertAlmostEqual(rows[0]['source_recall'], 0.8)
 
 
 if __name__ == '__main__':

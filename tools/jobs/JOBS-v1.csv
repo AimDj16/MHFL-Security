@@ -19,3 +19,6 @@ IDSP-ton-29-HOMO-reg,PC02,ids,ton-iot,29,HOMO,FedAvg,label_targeted-30
 IDSP-ton-29-HOMO-ben,PC02,ids,ton-iot,29,HOMO,FedAvg,label_toward_benign-30
 IDSP-ton-29-HS-reg,PC02,ids,ton-iot,29,HS,FedAvg,label_targeted-30
 IDSP-ton-29-HS-ben,PC02,ids,ton-iot,29,HS,FedAvg,label_toward_benign-30
+IDSC-5g-42-HM-cl-clean,PC02,ids,5g-nidd,42,HM,ClusterFedAvg,clean
+IDSC-5g-42-HM-df-clean,PC02,ids,5g-nidd,42,HM,FedDF,clean
+IDSC-5g-42-HM-dc-clean,PC02,ids,5g-nidd,42,HM,DCFL-S4,clean

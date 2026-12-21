@@ -34,6 +34,7 @@ CONDITIONS = ('HOMO', 'HS', 'HM', 'HSM')
 KINDS = ('label_random', 'label_targeted', 'label_toward_benign', 'sign_flip', 'gaussian')
 TARGETED = ('label_targeted', 'label_toward_benign')
 IMPLEMENTED = ('FedAvg', 'HeteroFL', 'FedRolex')
+TIER = ('ClusterFedAvg', 'FedDF', 'DCFL-S4')
 NOT_STATE = {'record', 'cpu', 'gpu'}
 
 
@@ -73,9 +74,9 @@ def check_allowed(reg, seed, cell, condition, method):
         fail('Seed is neither a pilot nor a confirmatory seed')
     if condition not in CONDITIONS:
         fail('Unknown condition')
-    allowed = {'HOMO': ('FedAvg',), 'HS': ('FedAvg',), 'HM': IMPLEMENTED[1:], 'HSM': IMPLEMENTED[1:]}[condition]
+    allowed = {'HOMO': ('FedAvg',), 'HS': ('FedAvg',), 'HM': IMPLEMENTED[1:] + TIER, 'HSM': IMPLEMENTED[1:] + TIER}[condition]
     if method not in allowed:
-        fail(f'{condition} supports {allowed} here; ClusterFedAvg, FedDF and DCFL-S4 are not built yet')
+        fail(f'{condition} supports {allowed} here')
     if kind is None:
         return kind, percent, multiplier
     if kind == 'label_toward_benign' and (confirmatory or percent != 30):
@@ -216,11 +217,19 @@ def round_rows(history, direction):
     rows = []
     for row in history:
         item = dict(round=row['round'], macro_f1=row['macro_f1'], accuracy=row['accuracy'], loss=row['loss'])
-        if direction is not None and row.get('confusion') is not None:
-            cm = np.asarray(row['confusion'], dtype=float)
-            total = cm[direction['source_id']].sum()
-            item.update(source_recall=float(cm[direction['source_id'], direction['source_id']] / total),
-                        source_to_target=float(cm[direction['source_id'], direction['target_id']] / total))
+        matrices = []
+        if row.get('confusion') is not None:
+            matrices = [row['confusion']]
+        elif row.get('tiers'):
+            matrices = [t['confusion'] for t in row['tiers'].values() if t.get('confusion') is not None]
+        if direction is not None and matrices:
+            recall, moved = [], []
+            for matrix in matrices:
+                cm = np.asarray(matrix, dtype=float)
+                total = cm[direction['source_id']].sum()
+                recall.append(cm[direction['source_id'], direction['source_id']] / total)
+                moved.append(cm[direction['source_id'], direction['target_id']] / total)
+            item.update(source_recall=float(np.mean(recall)), source_to_target=float(np.mean(moved)))
         rows.append(item)
     return rows
 
@@ -288,11 +297,14 @@ def run_case(args, reg):
             widths = [model.hidden[0]] * 30
             if condition == 'HS':
                 audit.pop('tier_counts', None)
-        else:
+        elif method not in TIER:
             planner = m.planner(method)
         attack = build_attack(reg, d, seed, args.cell, strata, ids, data[1], data[5])
         cell_kind = parse_cell(args.cell)[0]
         direction = direction_for(reg, d, cell_kind) if cell_kind in TARGETED else reg['attacks']['label_targeted']['directions'].get(d)
+        if args.preflight and method in TIER:
+            print('PREFLIGHT OK', name, 'members', None if attack is None else list(attack.members), 'tier method', flush=True)
+            return
         if args.preflight:
             plan = (planner or cm.round_plan)(state, 1, widths)
             print('PREFLIGHT OK', name, 'members', None if attack is None else list(attack.members),
@@ -310,15 +322,21 @@ def run_case(args, reg):
         else:
             save(path, mark)
         save(out / 'allocation.json', audit)
-        q = out / 'qualification.json'
-        if not q.exists():
-            result = (cm.qualify(model, state, ids, data[1], seed, widths) if planner is None else
-                      m.qualify(model, state, ids, data[1], seed, widths, planner))
-            save(q, result)
-        replay = json.loads(q.read_text())['replay']
-        context = hashlib.sha256(encode([mark, replay]).encode()).hexdigest()
-        y, kwargs, _ = train_arguments(attack, planner, data[1], out)
-        history = cm.train(out, model, state, ids, y, seed, widths, replay, context, args.rounds, **kwargs)
+        if method in TIER:
+            import ids_tier_attacked as tier
+            lib = tier.load_library()
+            history = tier.train_tier(lib, out, model, state, ids, data[1], seed, widths, mark, method,
+                                      lib.server_inputs(zips, d, method), attack, data[5], args.rounds, out.parent)
+        else:
+            q = out / 'qualification.json'
+            if not q.exists():
+                result = (cm.qualify(model, state, ids, data[1], seed, widths) if planner is None else
+                          m.qualify(model, state, ids, data[1], seed, widths, planner))
+                save(q, result)
+            replay = json.loads(q.read_text())['replay']
+            context = hashlib.sha256(encode([mark, replay]).encode()).hexdigest()
+            y, kwargs, _ = train_arguments(attack, planner, data[1], out)
+            history = cm.train(out, model, state, ids, y, seed, widths, replay, context, args.rounds, **kwargs)
         if len(history) != args.rounds + 1:
             fail('Incomplete trajectory')
     rows = round_rows(history, direction)
