@@ -75,11 +75,11 @@ the per-client update RMS that the image workers record in every clean
 `histories.csv`, `SHA256SUMS.txt`); it never overwrites one. Verify the archive
 checksums first, because only the `record` entry of each checkpoint is read.
 
+Use the launcher, which pins the commit, runs the tests and checks the report
+([tools/sigma](../../tools/sigma/README.md)):
+
 ```powershell
-python experiments/benign/client_rms_reference.py outputs/sigma-cifar10 `
-  --dataset cifar10 --window 1 96 --expect-histories 12 `
-  --history cifar10-small-homo-42=<folder> `  # one --history per clean run
-  --multipliers 0.25 0.5 1.0
+.\tools\sigma\run_sigma_calibration.ps1 -Dataset cifar10 -RunsCsv .\runs-cifar10.csv
 ```
 
 It reports two candidate references and the sigma for each multiplier, and chooses
