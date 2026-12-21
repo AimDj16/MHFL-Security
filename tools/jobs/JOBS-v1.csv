@@ -1,0 +1,5 @@
+id,pc,kind,dataset,seed,condition,method,cell
+IMGP-c10-17-clean,PC04,image-pilot,cifar10,17,,,clean
+IMGP-c10-29-clean,PC01,image-pilot,cifar10,29,,,clean
+IMGP-fm-17-clean,PC03,image-pilot,fashion-mnist,17,,,clean
+IMGP-fm-29-clean,PC07,image-pilot,fashion-mnist,29,,,clean
