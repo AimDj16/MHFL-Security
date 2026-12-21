@@ -45,6 +45,16 @@ class Compare(unittest.TestCase):
         self.assertFalse(metric['record_identical'])
         self.assertIn('macro_f1', metric['record_difference'])
 
+    def test_names_the_differing_array_and_ignores_the_context_hash(self):
+        def blob(rng, context):
+            buf = io.BytesIO()
+            np.savez(buf, w=np.ones(3, 'f4'), cpu=np.asarray(rng, 'u1'), record=json.dumps(dict(round=0, context=context)))
+            return buf.getvalue()
+        r = self.run_pair(blob([1, 2], 'a'), blob([1, 3], 'b'))
+        self.assertFalse(r['arrays_identical'])
+        self.assertEqual(list(r['array_differences']), ['cpu'])
+        self.assertTrue(r['record_identical'])
+
 
 if __name__ == '__main__':
     unittest.main()

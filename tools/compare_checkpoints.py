@@ -14,7 +14,7 @@ from zipfile import ZipFile
 
 import numpy as np
 
-NOISE_NAMES = {'peak_gpu_bytes', 'seconds', 'elapsed', 'host', 'time', 'timestamp'}
+NOISE_NAMES = {'peak_gpu_bytes', 'seconds', 'elapsed', 'host', 'time', 'timestamp', 'context'}
 
 
 def is_noise(key):
@@ -54,21 +54,25 @@ def compare_member(blob_a, blob_b):
         if set(a.files) != set(b.files):
             return dict(arrays_identical=False, record_identical=False, note='different array names')
         names = sorted(n for n in a.files if n != 'record')
-        worst, same = 0.0, True
+        worst, same, why = 0.0, True, {}
         for n in names:
             x, y = a[n], b[n]
             if x.dtype != y.dtype or x.shape != y.shape:
                 same = False
+                why[n] = f'dtype/shape {x.dtype}{x.shape} vs {y.dtype}{y.shape}'
             elif x.tobytes() != y.tobytes():
                 same = False
+                diff = 0.0
                 if x.size and np.issubdtype(x.dtype, np.number):
-                    worst = max(worst, float(np.max(np.abs(x.astype(float) - y.astype(float)))))
+                    diff = float(np.max(np.abs(x.astype(float) - y.astype(float))))
+                    worst = max(worst, diff)
+                why[n] = f'values differ, largest difference {diff}'
         record = None
         if 'record' in a.files:
             ra, rb = stable(json.loads(str(a['record']))), stable(json.loads(str(b['record'])))
             record = first_difference(ra, rb)
         return dict(arrays_identical=same, max_abs_difference=worst, record_identical=record is None,
-                    record_difference=record)
+                    record_difference=record, array_differences=why)
 
 
 def compare_archives(first, second):
@@ -91,8 +95,14 @@ def main(argv):
     print(f'{len(rows)} checkpoints compared: {len(rows) - len(bad)} identical in tensors and record, '
           f'{len(bad)} differ; largest weight difference {worst}')
     print(f'only in first: {len(only_first)}; only in second: {len(only_second)}')
-    for name in list(bad)[:10]:
-        print('  differs:', name, bad[name])
+    names = {}
+    for r in rows.values():
+        for n, text in r.get('array_differences', {}).items():
+            names.setdefault(n, []).append(text)
+    for n, texts in sorted(names.items()):
+        print(f'  array {n}: differs in {len(texts)} of {len(rows)} checkpoints, e.g. {texts[0]}')
+    for name in list(bad)[:3]:
+        print('  first differing record:', name, bad[name].get('record_difference'))
 
 
 if __name__ == '__main__':
