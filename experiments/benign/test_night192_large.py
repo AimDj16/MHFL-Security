@@ -28,11 +28,11 @@ class LargeJobTests(unittest.TestCase):
 
     def test_tables_are_swapped_and_original_jobs_are_not_edited_on_disk(self):
         self.large.configure()
-        self.assertEqual(set(self.worker.JOBS), {'PC01', 'PC03'})
-        self.assertEqual(self.worker.JOBS['PC01'][2:], ('HOMO', 'FedAvg', (16,)))
-        self.assertEqual(self.worker.JOBS['PC03'][2:], ('HS', 'FedAvg', (16,)))
+        self.assertEqual(set(self.worker.JOBS), {'PC05', 'PC06'})
+        self.assertEqual(self.worker.JOBS['PC05'][2:], ('HOMO', 'FedAvg', (16,)))
+        self.assertEqual(self.worker.JOBS['PC06'][2:], ('HS', 'FedAvg', (16,)))
         self.assertEqual(self.worker.PREVIOUS, {})
-        self.assertEqual(self.worker.HOSTS, {'STU-CZC6237384': 'PC01', 'STU-CZC623738S': 'PC03'})
+        self.assertEqual(self.worker.HOSTS, {'STU-CZC623737Z': 'PC05', 'STU-CZC6237388': 'PC06'})
         self.assertEqual(self.original['PC01'][4], (4, 8))  # the registered Small and Medium job
 
     def test_other_hosts_are_unregistered_for_this_job(self):
@@ -40,8 +40,13 @@ class LargeJobTests(unittest.TestCase):
         with mock.patch.object(self.worker.platform, 'node', return_value='STU-CZC623738D'):
             with self.assertRaises(Exception):
                 self.worker.identity()
-        with mock.patch.object(self.worker.platform, 'node', return_value='STU-CZC6237384'):
-            self.assertEqual(self.worker.identity(), 'PC01')
+        with mock.patch.object(self.worker.platform, 'node', return_value='STU-CZC6237384'):  # PC01
+            with self.assertRaises(Exception):
+                self.worker.identity()
+        with mock.patch.object(self.worker.platform, 'node', return_value='STU-CZC623737Z'):
+            self.assertEqual(self.worker.identity(), 'PC05')
+        with mock.patch.object(self.worker.platform, 'node', return_value='STU-CZC6237388'):
+            self.assertEqual(self.worker.identity(), 'PC06')
 
     def test_refuses_when_the_registered_reference_job_differs(self):
         self.worker.JOBS['PC01'] = ('84', 'A2', 'HOMO', 'FedAvg', (4, 8, 16))

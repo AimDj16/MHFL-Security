@@ -15,7 +15,7 @@ $map = @{
 }
 $pc = $map[$machine]
 if (!$pc) { throw "Unregistered workstation $machine" }
-if ($pc -notin @('PC01','PC03')) { throw 'The Large reference job is registered for PC01 (HOMO) and PC03 (HS) only.' }
+if ($pc -notin @('PC05','PC06')) { throw 'The Large reference job is registered for PC05 (HOMO) and PC06 (HS) only.' }
 $actual = git -C $code rev-parse HEAD
 if ($LASTEXITCODE -or $Revision -notmatch '^[a-f0-9]{40}$' -or $actual -ne $Revision) { throw 'Wrong image revision' }
 $dirty = git -C $code status --porcelain
@@ -146,6 +146,29 @@ public static class ImageAwake {
     } catch {
         throw "Primary verified. Backup pending. Preserve both locations and rerun after resolving: $($_.Exception.Message)"
     }
+    # Cloud copy for analysis. Never overwrites. OneDrive upload is separate: confirm the sync tick.
+    $cloudRoot = Join-Path $HOME 'OneDrive - UWE Bristol\PhD\MHFL-Security\E6-Images\Clean-Large-RMS-192'
+    $cloud = Join-Path $cloudRoot $pc
+    if (!(Test-Path -LiteralPath (Join-Path $HOME 'OneDrive - UWE Bristol'))) {
+        throw "Primary and local backup verified. OneDrive folder missing. Copy $out.zip and $out.zip.sha256 to the cloud by hand."
+    }
+    New-Item -Path $cloud -ItemType Directory -Force | Out-Null
+    foreach ($item in @("$out.zip","$out.zip.sha256")) {
+        $target = Join-Path $cloud (Split-Path $item -Leaf)
+        if (Test-Path -LiteralPath $target) {
+            if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $item -Algorithm SHA256).Hash) {
+                throw "A different file already exists in the cloud folder: $target"
+            }
+        } else {
+            $pending = "$target-$stamp.partial"
+            [IO.File]::Copy($item,$pending,$false)
+            if ((Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $item -Algorithm SHA256).Hash) {
+                throw "Cloud copy mismatch: $item"
+            }
+            [IO.File]::Move($pending,$target)
+        }
+    }
+    Write-Host "Verified cloud copy $cloud. Check that OneDrive shows the green tick before relying on it." -ForegroundColor Green
     Import-Csv "$out\summary.csv" | Where-Object scope -eq 'primary' | Format-Table -AutoSize
     Write-Host "PASS $pc $out.zip $hash" -ForegroundColor Green
 } finally {
