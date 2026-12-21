@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory=$true)][ValidateSet('5g-nidd','ton-iot')][string]$Dataset,
     [Parameter(Mandatory=$true)][int]$Seed,
     [Parameter(Mandatory=$true)][ValidateSet('HOMO','HS','HM','HSM')][string]$Condition,
-    [Parameter(Mandatory=$true)][ValidateSet('FedAvg','HeteroFL','FedRolex')][string]$Method,
+    [Parameter(Mandatory=$true)][ValidateSet('FedAvg','HeteroFL','FedRolex','ClusterFedAvg','FedDF','DCFL-S4')][string]$Method,
     [Parameter(Mandatory=$true)][string]$Cell,
     [switch]$Preflight,
     [string]$Python,
@@ -71,7 +71,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Wrong FedAggHub library path' }
     & $Python -B -c 'import torch,numpy,fedagghub,sys; assert torch.cuda.device_count()==1; print(sys.version.split()[0],numpy.__version__,torch.__version__,fedagghub.__version__,torch.cuda.get_device_name(0))'
     if ($LASTEXITCODE -ne 0) { throw 'CUDA or FedAggHub dependency check failed' }
-    & $Python -B -m unittest -v test_unified_attacks test_ids_attacked
+    & $Python -B -m unittest -v test_unified_attacks test_ids_attacked test_ids_tier_attacked
     if ($LASTEXITCODE -ne 0) { throw 'Worker tests failed' }
     $common = @('--root',$Root,'--out',$out,'--dataset',$Dataset,'--seed',$Seed,'--condition',$Condition,'--method',$Method,'--cell',$Cell)
     if (Test-Path -LiteralPath $archive -PathType Leaf) { $common += @('--archive',$archive) }

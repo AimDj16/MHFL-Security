@@ -2,6 +2,7 @@
 param(
     [string]$Pc,
     [string]$Only,
+    [string]$Python,
     [switch]$List,
     [switch]$Yes
 )
@@ -48,6 +49,8 @@ $base = Join-Path $HOME 'MHFL-results'
 New-Item -Path $base -ItemType Directory -Force | Out-Null
 $log = Join-Path $base ("JOBS-$me-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
 $started = $false
+$pythonArgs = @()
+if ($Python) { $pythonArgs = @('-Python', $Python) }
 try {
     Start-Transcript -Path $log -NoClobber
     $started = $true
@@ -70,7 +73,7 @@ try {
                 -Revision $rev -Dataset $j.dataset -Seed ([int]$j.seed) -Cell $j.cell
         } elseif ($j.kind -eq 'ids') {
             & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $code 'experiments/benign/run_ids_attacked.ps1') `
-                -Revision $rev -Dataset $j.dataset -Seed ([int]$j.seed) -Condition $j.condition -Method $j.method -Cell $j.cell
+                -Revision $rev -Dataset $j.dataset -Seed ([int]$j.seed) -Condition $j.condition -Method $j.method -Cell $j.cell @pythonArgs
         } else {
             throw "Unknown job kind: $($j.kind)"
         }
