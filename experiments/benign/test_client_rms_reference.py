@@ -219,12 +219,12 @@ class ExtractCombineTests(unittest.TestCase):
         bundle = self.root / "bundle-m"
         cal.load_extract(bundle)  # intact
         victim = bundle / "h0001.json"
-        original = victim.read_text()
-        victim.write_text(original.replace("1.0", "9.0", 1))
+        original = victim.read_bytes()
+        victim.write_bytes(original.replace(b"1.0", b"9.0", 1))
         with self.assertRaises(cal.CalibrationError):
             cal.load_extract(bundle)
         # An edit that also regenerates the checksum list is still caught by the payload hash.
-        victim.write_text(original.replace("1.0", "9.0", 1))
+        victim.write_bytes(original.replace(b"1.0", b"9.0", 1))
         sums = []
         for name in ["extract-manifest.json", "h0001.json"]:
             sums.append(f"{hashlib.sha256((bundle / name).read_bytes()).hexdigest()}  {name}\n")
@@ -232,9 +232,9 @@ class ExtractCombineTests(unittest.TestCase):
         with self.assertRaises(cal.CalibrationError) as caught:
             cal.load_extract(bundle)
         self.assertIn("Payload mismatch", str(caught.exception))
-        victim.write_text(original)
-        (bundle / "SHA256SUMS.txt").write_text("".join(sums[:1]) +
-                                               f"{hashlib.sha256(original.encode()).hexdigest()}  h0001.json\n")
+        victim.write_bytes(original)
+        (bundle / "SHA256SUMS.txt").write_bytes(("".join(sums[:1]) +
+                                                 f"{hashlib.sha256(original).hexdigest()}  h0001.json\n").encode())
         cal.load_extract(bundle)  # restored and consistent again
         (bundle / "stray.json").write_text("{}")
         (bundle / "SHA256SUMS.txt").write_text((bundle / "SHA256SUMS.txt").read_text() +
