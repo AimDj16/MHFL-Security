@@ -1,6 +1,6 @@
 # Unified attack interface · draft v0
 
-**Status: implemented and tested; not registered; not wired into any worker.**
+**Status: implemented and tested; selector and flip fraction decided; window and Gaussian rule open; not registered; not wired into any worker.**
 `experiments/benign/unified_attacks.py` adds one interface for the IDS
 (`attacks.py`) and image (`image_attacks.py`) interventions. No existing file,
 frozen record, result or archive was changed. The module never reads outcomes
@@ -37,20 +37,24 @@ flipped labels, affected-row hashes, Gaussian and sign-flip submissions (bit for
 bit), window behaviour, validation, determinism and non-mutation against the old
 code, and that wrong settings are detected.
 
-## Decisions needed before registering a new study
+## Decisions
 
-These are scientific choices, so the code has no defaults for them.
-
-1. **Selector.** Keeping each domain's current selector preserves comparability
-   with existing IDS and image results. A single selector makes new runs
-   comparable across domains but breaks that continuity.
-2. **Window.** `[0, 96)` for a 192-round run matches the image policy and enables
-   the recovery analysis for every attack. `null` means poisoning never stops.
-3. **Gaussian rule.** A fixed registered σ keeps the dose the same across model
-   widths. A relative σ scales with each client's own update, so the dose varies
-   with capacity, which is the factor under study.
-4. **Flip fraction.** The primary image A1 uses 1.0 and IDS label flipping is
-   always 1.0. Keep 1.0 unless a different value is registered first.
+1. **Selector: decided.** One selector for IDS and images: the registered image
+   one (`image_v1`). Selection depends only on seed, percent and the stratum
+   layout, so every domain, mechanism and partition attacks the same clients for
+   a given seed. This keeps the registered image A1 trajectories bit-identical.
+   `study_spec()` applies it. IDS attacked runs under the old rank stream (202)
+   are not comparable with new runs.
+2. **Flip fraction: decided.** 1.0 (`study_spec` default).
+3. **Window: open.** Recommended `[0, 96)`: it matches the registered image
+   schedule (poisoned rounds 1 to 96, recovery after) and the existing analysis
+   (impact over rounds 65 to 96, residual over the last 32). `study_spec` makes
+   it a required argument. For IDS runs of 256 rounds, report recovery at matched
+   rounds after cessation, not only at the end.
+4. **Gaussian rule: open.** Recommended: one fixed absolute sigma per dataset,
+   set as a registered multiplier of the median clean per-client update RMS and
+   never retuned by capacity or mechanism, as `qualify-image-parameters.md`
+   proposes. Record the realised sigma-to-update ratio per cell.
 
 ## Not done yet
 

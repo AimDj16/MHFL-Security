@@ -134,6 +134,21 @@ def legacy_spec(profile, kind, percent, **fields):
     return AttackSpec(kind=kind, percent=percent, **settings)
 
 
+# Settings agreed for the study: one selector for every domain (the registered image
+# one, so in-flight image A1 trajectories stay bit-identical), SHA-256 row priorities,
+# tensors in sorted order. The attack window and Gaussian rule are NOT defaulted.
+STUDY_V1 = dict(selector="image_v1", row_stream="sha256_v1", key_order="sorted", noise_stream=940)
+
+
+def study_spec(kind, percent, window, **fields):
+    """Spec under the unified study settings. ``window`` must be given explicitly;
+    the label-flip fraction defaults to the agreed 1.0."""
+    settings = {**STUDY_V1, **fields}
+    if kind in LABEL_KINDS:
+        settings.setdefault("fraction", 1.0)
+    return AttackSpec(kind=kind, percent=percent, window=window, **settings)
+
+
 def _select_ids_v1(strata, seed, percent):
     widths = np.asarray(IDS_WIDTHS)[strata]
     ranks = np.zeros(len(widths), int)

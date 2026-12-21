@@ -5,7 +5,7 @@ import numpy as np
 
 from attacks import Attack
 from image_attacks import ImageAttack
-from unified_attacks import LEGACY_PROFILES, AttackSpec, UnifiedAttack, legacy_spec
+from unified_attacks import LEGACY_PROFILES, AttackSpec, UnifiedAttack, legacy_spec, study_spec
 
 OWNER = np.repeat(np.arange(30), 10)
 STRATA = np.repeat(np.arange(3), 10)
@@ -87,6 +87,41 @@ class SelectionParity(unittest.TestCase):
         # Documents the cross-domain inconsistency this module makes explicit.
         picks = {p: UnifiedAttack(spec(p, "sign_flip", 20), STRATA, 42).members for p in LEGACY_PROFILES}
         self.assertNotEqual(picks["legacy-ids"], picks["legacy-image"])
+
+
+class StudySettings(unittest.TestCase):
+    def test_one_selector_for_every_kind_and_independent_of_partition(self):
+        rng = np.random.default_rng(0)
+        other_owner = rng.permutation(OWNER)  # a different data partition
+        for seed in (42, 211):
+            for percent in (10, 20, 30):
+                reference = UnifiedAttack(study_spec("sign_flip", percent, (0, 96)), STRATA, seed).members
+                for make in (
+                    lambda: UnifiedAttack(study_spec("gaussian", percent, (0, 96), sigma_mode="fixed", sigma=.1),
+                                          STRATA, seed),
+                    lambda: UnifiedAttack(study_spec("label_random", percent, (0, 96), n_classes=10),
+                                          STRATA, seed, OWNER, LABELS),
+                    lambda: UnifiedAttack(study_spec("label_random", percent, (0, 96), n_classes=10),
+                                          STRATA, seed, other_owner, LABELS),
+                ):
+                    self.assertEqual(make().members, reference)
+
+    def test_study_label_flip_reproduces_registered_image_a1(self):
+        legacy = ImageAttack(dict(kind="A1", percent=30, fraction=1), OWNER, STRATA, LABELS, 211)
+        new = UnifiedAttack(study_spec("label_random", 30, (0, 96), n_classes=10), STRATA, 211, OWNER, LABELS)
+        self.assertEqual(new.spec.fraction, 1.0)
+        self.assertEqual(new.members, legacy.members)
+        self.assertTrue(np.array_equal(new.labels, legacy.labels))
+        self.assertEqual(new.manifest()["affected_positions"], legacy.manifest()["affected_positions"])
+
+    def test_window_is_never_defaulted(self):
+        with self.assertRaises(TypeError):
+            study_spec("sign_flip", 20)
+
+    def test_study_settings_are_hashed_and_window_changes_the_registration(self):
+        a, b = study_spec("sign_flip", 20, (0, 96)), study_spec("sign_flip", 20, None)
+        self.assertNotEqual(a.registration_sha256(), b.registration_sha256())
+        self.assertEqual(a.selector, "image_v1")
 
 
 class LabelParity(unittest.TestCase):
