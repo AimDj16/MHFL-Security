@@ -56,5 +56,27 @@ class PilotRegistrationTests(unittest.TestCase):
         self.assertIn('cifar10-29-HOMO-FedAvg-w8-A3-30-m0.5', names)
 
 
+class WorkingOutputTests(unittest.TestCase):
+    def test_real_run_creates_its_folder_before_preparation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/'A3-PILOT-IMG-x'
+            path, scratch = pilot.working_output(out, False)
+            self.assertEqual(path, out)
+            self.assertTrue(out.is_dir())
+            self.assertFalse(scratch)
+
+    def test_preflight_uses_a_throwaway_folder_and_leaves_the_real_one_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/'A3-PILOT-IMG-x'
+            path, scratch = pilot.working_output(out, True)
+            try:
+                self.assertTrue(scratch)
+                self.assertTrue(path.is_dir())
+                self.assertNotEqual(path, out)
+                self.assertFalse(out.exists())
+            finally:
+                path.rmdir()
+
+
 if __name__ == '__main__':
     unittest.main()

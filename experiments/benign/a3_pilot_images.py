@@ -11,6 +11,7 @@ import json
 import os
 import platform
 import shutil
+import tempfile
 from pathlib import Path
 
 REGISTRY = Path(__file__).resolve().parents[2]/'configs/studies/images/IMG-A3-PILOT-v1.json'
@@ -50,6 +51,15 @@ def sigma_for(reg, dataset, cell):
         raise ValueError('Invalid sigma reference')
     from unified_attacks import calibrate_sigma
     return calibrate_sigma([float(reference)], float(cell[1:]))
+
+
+def working_output(out, preflight):
+    """Folder the data preparation may write into. The data preparation writes its partition
+    manifest into the output folder, so it must exist first. A preflight uses a throwaway folder."""
+    if preflight:
+        return Path(tempfile.mkdtemp(prefix='a3pilot-preflight-')), True
+    Path(out).mkdir(exist_ok=True)
+    return Path(out), False
 
 
 def main():
@@ -96,6 +106,8 @@ def main():
     if f.git(here, 'status', '--porcelain', '--untracked-files=no'):
         parser.error('Use a clean MHFL-Security checkout')
     image_e60a.SEEDS = SEEDS  # partition and initialisation for the qualification seeds
+    final_out = args.out
+    args.out, scratch = working_output(args.out, args.preflight)
     registration_sha256 = hashlib.sha256(REGISTRY.read_bytes()).hexdigest()
     host = platform.node().upper()
     env = dict(registration=reg['id'], registration_sha256=registration_sha256, hostname=host,
@@ -114,9 +126,9 @@ def main():
     if args.preflight:
         print('PREFLIGHT OK', name, 'clients', len(widths), 'sigma', sigma,
               'members', None if attack is None else list(attack.members), flush=True)
+        shutil.rmtree(args.out)
         return
     target = args.out.with_suffix('.zip')
-    args.out.mkdir(exist_ok=True)
     immutable(args.out/'run.json', env)
     if target.exists():
         if not (args.out/'complete.json').exists():
