@@ -1,11 +1,13 @@
 """Synthetic tests: the unified module must reproduce both legacy implementations exactly."""
+import json
 import unittest
+from pathlib import Path
 
 import numpy as np
 
 from attacks import Attack
 from image_attacks import ImageAttack
-from unified_attacks import LEGACY_PROFILES, AttackSpec, UnifiedAttack, legacy_spec, study_spec
+from unified_attacks import LEGACY_PROFILES, AttackSpec, STUDY_V1, STUDY_WINDOW, UnifiedAttack, calibrate_sigma, legacy_spec, realised_ratio, study_spec
 
 OWNER = np.repeat(np.arange(30), 10)
 STRATA = np.repeat(np.arange(3), 10)
@@ -114,9 +116,43 @@ class StudySettings(unittest.TestCase):
         self.assertTrue(np.array_equal(new.labels, legacy.labels))
         self.assertEqual(new.manifest()["affected_positions"], legacy.manifest()["affected_positions"])
 
-    def test_window_is_never_defaulted(self):
-        with self.assertRaises(TypeError):
-            study_spec("sign_flip", 20)
+    def test_agreed_window_is_the_default_and_none_is_still_distinct(self):
+        self.assertEqual(study_spec("sign_flip", 20).window, (0, 96))
+        self.assertNotEqual(study_spec("sign_flip", 20).registration_sha256(),
+                            study_spec("sign_flip", 20, None).registration_sha256())
+
+    def test_study_gaussian_is_fixed_sigma_and_never_relative(self):
+        self.assertEqual(study_spec("gaussian", 20, sigma=.3).sigma_mode, "fixed")
+        with self.assertRaises(ValueError):
+            study_spec("gaussian", 20, sigma_mode="relative", scale=1.0)
+        with self.assertRaises(ValueError):  # sigma is never defaulted
+            study_spec("gaussian", 20)
+
+    def test_study_gaussian_dose_does_not_depend_on_the_clients_own_update(self):
+        base, local = tensors(6)
+        new = UnifiedAttack(study_spec("gaussian", 20, sigma=.3), STRATA, 42)
+        client = new.members[0]
+        noise = lambda x: new.submission(base, x, client, 3)["0.weight"] - x["0.weight"]
+        big = {k: base[k] + 10 * (local[k] - base[k]) for k in base}
+        self.assertTrue(np.allclose(noise(local), noise(big), atol=1e-5))  # same noise, any update size
+
+    def test_sigma_calibration_and_ratio(self):
+        rms = [.1, .2, .4, .8, 1.6]
+        self.assertAlmostEqual(calibrate_sigma(rms, .5), .2)
+        self.assertAlmostEqual(realised_ratio(.2, [.1, .1, .1]), 2.0)
+        for bad in ([], [0, 1], [np.nan]):
+            with self.assertRaises(ValueError):
+                calibrate_sigma(bad, .5)
+        with self.assertRaises(ValueError):
+            calibrate_sigma(rms, 0)
+
+    def test_registration_template_matches_code_constants(self):
+        path = Path(__file__).resolve().parents[2] / "configs/studies/attacks/ATTACKS-UNIFIED-v1.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(record["selector"], STUDY_V1["selector"])
+        self.assertEqual(tuple(record["window"]), STUDY_WINDOW)
+        self.assertEqual(record["flip_fraction"], 1.0)
+        self.assertIsNone(record["gaussian"]["primary_multiplier"])
 
     def test_study_settings_are_hashed_and_window_changes_the_registration(self):
         a, b = study_spec("sign_flip", 20, (0, 96)), study_spec("sign_flip", 20, None)

@@ -136,16 +136,38 @@ def legacy_spec(profile, kind, percent, **fields):
 
 # Settings agreed for the study: one selector for every domain (the registered image
 # one, so in-flight image A1 trajectories stay bit-identical), SHA-256 row priorities,
-# tensors in sorted order. The attack window and Gaussian rule are NOT defaulted.
+# tensors in sorted order, poisoning in rounds 0 to 95 only, flip fraction 1.0 and a
+# fixed absolute Gaussian sigma per dataset. The sigma value and its multiplier are
+# registered separately and are never defaulted.
 STUDY_V1 = dict(selector="image_v1", row_stream="sha256_v1", key_order="sorted", noise_stream=940)
+STUDY_WINDOW = (0, 96)
 
 
-def study_spec(kind, percent, window, **fields):
-    """Spec under the unified study settings. ``window`` must be given explicitly;
-    the label-flip fraction defaults to the agreed 1.0."""
+def calibrate_sigma(client_update_rms, multiplier):
+    """Absolute Gaussian sigma for one dataset: multiplier x median of the individual
+    clean client-update RMS values (L2 / sqrt(trainable dimensions)). Compute it once
+    from clean runs; never retune it by capacity, mechanism or attacked outcomes."""
+    values = np.asarray(client_update_rms, dtype=float)
+    if (values.ndim != 1 or not len(values) or not np.isfinite(values).all() or np.any(values <= 0)
+            or not _number(multiplier) or multiplier <= 0):
+        raise ValueError("Expected positive finite client RMS values and a positive multiplier")
+    return float(multiplier * np.median(values))
+
+
+def realised_ratio(sigma, cell_client_update_rms):
+    """sigma divided by a cell's median clean client-update RMS, to report per cell."""
+    return float(sigma / np.median(np.asarray(cell_client_update_rms, dtype=float)))
+
+
+def study_spec(kind, percent, window=STUDY_WINDOW, **fields):
+    """Spec under the unified study settings. The label-flip fraction defaults to 1.0 and
+    Gaussian noise is always a fixed absolute sigma, which must be passed as ``sigma``."""
     settings = {**STUDY_V1, **fields}
     if kind in LABEL_KINDS:
         settings.setdefault("fraction", 1.0)
+    if kind == "gaussian":
+        if settings.setdefault("sigma_mode", "fixed") != "fixed":
+            raise ValueError("The study uses a fixed absolute sigma per dataset")
     return AttackSpec(kind=kind, percent=percent, window=window, **settings)
 
 

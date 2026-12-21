@@ -1,6 +1,6 @@
 # Unified attack interface · draft v0
 
-**Status: implemented and tested; selector and flip fraction decided; window and Gaussian rule open; not registered; not wired into any worker.**
+**Status: implemented and tested; all four settings decided; sigma multiplier, sigma values and A2 events still to register; not registered; not wired into any worker.**
 `experiments/benign/unified_attacks.py` adds one interface for the IDS
 (`attacks.py`) and image (`image_attacks.py`) interventions. No existing file,
 frozen record, result or archive was changed. The module never reads outcomes
@@ -46,15 +46,26 @@ code, and that wrong settings are detected.
    `study_spec()` applies it. IDS attacked runs under the old rank stream (202)
    are not comparable with new runs.
 2. **Flip fraction: decided.** 1.0 (`study_spec` default).
-3. **Window: open.** Recommended `[0, 96)`: it matches the registered image
-   schedule (poisoned rounds 1 to 96, recovery after) and the existing analysis
-   (impact over rounds 65 to 96, residual over the last 32). `study_spec` makes
-   it a required argument. For IDS runs of 256 rounds, report recovery at matched
-   rounds after cessation, not only at the end.
-4. **Gaussian rule: open.** Recommended: one fixed absolute sigma per dataset,
-   set as a registered multiplier of the median clean per-client update RMS and
-   never retuned by capacity or mechanism, as `qualify-image-parameters.md`
-   proposes. Record the realised sigma-to-update ratio per cell.
+3. **Window: decided.** Poisoned rounds 0 to 95, then clean (`STUDY_WINDOW`, the
+   `study_spec` default). It matches the registered image schedule and the
+   existing analysis (impact over rounds 65 to 96, residual over the last 32).
+   IDS runs 256 rounds because ToN-IoT was still training at 192 and FedRolex
+   needs a full rolling cycle. E6.0-O treats 128 rounds as one cycle, so 256 is
+   two cycles and the window ends at phase 96 of the first. Report FedRolex
+   results with that phase in mind, and recovery at matched rounds after
+   cessation (for example +32, +64, +96), because IDS has 160 recovery rounds
+   and images 96. A `[0, 128)` IDS run would be a secondary sensitivity check.
+4. **Gaussian rule: decided.** One fixed absolute sigma per dataset
+   (`study_spec` rejects the relative mode). Sigma is a registered multiplier of
+   the median individual clean client-update RMS (`calibrate_sigma`), computed
+   once and never retuned by capacity, mechanism or attacked outcomes. Report
+   the realised sigma-to-update ratio per cell (`realised_ratio`). The primary
+   multiplier (candidates 0.25, 0.5, 1.0) is still to be registered.
+
+The settings are recorded in
+[`ATTACKS-UNIFIED-v1.json`](../../configs/studies/attacks/ATTACKS-UNIFIED-v1.json),
+marked `PROPOSED_NOT_EXECUTABLE` until the multiplier, sigma values and A2 events
+are filled in.
 
 ## Not done yet
 
