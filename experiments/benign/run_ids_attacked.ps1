@@ -100,6 +100,9 @@ try {
     $cloudRoot = Join-Path $cloud "PhD/MHFL-Security/E6-IDS/Attacked-v1/$Dataset-$Seed"
     New-Item -Path $cloudRoot -ItemType Directory -Force | Out-Null
     $destination = Join-Path $cloudRoot "$name.zip"
+    if ((Test-Path -LiteralPath $destination) -and ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $hash)) {
+        $destination = Join-Path $cloudRoot "$name-$hash.zip"
+    }
     if (!(Test-Path -LiteralPath $destination)) {
         $pending = Join-Path $cloudRoot "$name-$stamp.partial"
         [IO.File]::Copy($zip,$pending,$false)
