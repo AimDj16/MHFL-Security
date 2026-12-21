@@ -1,0 +1,65 @@
+{
+  "id": "IDS-ATTACKS-v1",
+  "status": "DESIGN_FROZEN_BY_USER_EXECUTION_AND_SIGMA_PENDING",
+  "frozen_on": "2026-12-21",
+  "domain": "ids",
+  "datasets": ["5g-nidd", "ton-iot"],
+  "confirmatory_seeds": [42, 211],
+  "pilot_seeds": [17, 29],
+  "confirmatory_execution_authorised": false,
+  "rounds": 256,
+  "poison_round_index_window": [0, 96],
+  "poison_rounds_inclusive": [1, 96],
+  "selector": "image_v1",
+  "client_percent_levels": [10, 20, 30],
+  "label_flip_fraction": 1.0,
+  "conditions": ["HOMO", "HS", "HM", "HSM"],
+  "methods": {
+    "HOMO": ["FedAvg"],
+    "HS": ["FedAvg"],
+    "HM": ["HeteroFL", "FedRolex", "ClusterFedAvg", "FedDF", "DCFL-S4"],
+    "HSM": ["HeteroFL", "FedRolex", "ClusterFedAvg", "FedDF", "DCFL-S4"]
+  },
+  "implemented_methods": ["FedAvg", "HeteroFL", "FedRolex"],
+  "attacks": {
+    "label_random": {"role": "primary", "fraction": 1.0},
+    "label_targeted": {
+      "role": "primary",
+      "fraction": 1.0,
+      "dose_decided_by_user_on": "2026-12-21",
+      "direction_registry": "experiments/benign/e60v_records/MHFL_IDS_A2_Class_Registry_v1.json on branch development/image-a2-event-registration at commit 9dbbf385894d080682be1cb5d8390d8bc2760947",
+      "registry_execution_authorised_flag": false,
+      "directions": {
+        "5g-nidd": {"source_id": 2, "source_name": "UDPFlood", "target_id": 3, "target_name": "SYNFlood"},
+        "ton-iot": {"source_id": 2, "source_name": "ddos", "target_id": 3, "target_name": "dos"}
+      }
+    },
+    "gaussian": {
+      "role": "primary",
+      "sigma_mode": "fixed",
+      "sigma_multiplier": null,
+      "pilot_multipliers": [0.25, 0.5, 1.0],
+      "reference_status": "CANDIDATE_NOT_REGISTERED",
+      "reference_candidate": {
+        "rule": "e60r_median_of_round_means",
+        "window_inclusive": [1, 128],
+        "source": "E60R-20261219-180228-718694.zip (PC02, 19 December 2026), SHA-256 19be65937c79337e31757981afd185f504992f9e6022e927d3c8648cdd3920d3",
+        "by_dataset": {"5g-nidd": 0.004520997320771613, "ton-iot": 0.0014635288167280688}
+      }
+    },
+    "sign_flip": {"role": "supplementary"}
+  },
+  "environment_policy": {
+    "reason": "The clean archive was produced on PC02 with Python 3.14.6, NumPy 2.3.5, torch 2.14.1+cu130 and FedAggHub dev8 or dev9. The other workstations differ, so the worker does not require those versions and records its own environment.",
+    "paired_control": "Every (dataset, seed, condition, method) that has attacked cells also runs a no-attack control in the same environment on the same PC; attacked and control runs are compared within that pair.",
+    "archive_agreement": "Agreement with the PC02 archive is reported as a measured tolerance, never assumed to be exact."
+  },
+  "inputs": {
+    "E60D1-Partitions-20261217-175847-376.zip": "011b5f48bbd376c2c2dd88d4fbe57eca03c1c9dffad3018e2bd8c48655e8862c",
+    "E60D1B-20261217-181113-031.zip": "22ae922bc3b986caf6a3704ab79e5bfc1cbc0d5df6b5483e34b7f457fc2a2acb",
+    "E60D1B2-20261217-182114-984.zip": "29faea9958c95312d5435b1b74730e3bfc2027273f6ef7bd4c0be5fa0dd75548",
+    "E4-Optimisation-20261216-171602.zip": "7b75bc93c10def188dc93668b06cea09bf0657ba66fdf1e0333f717898c705f0",
+    "B2-width-20261217-182346-118578.json": "29bf5d005afcaea18ff67316f000295d6068dd034438defccb3a74972ea927d9"
+  },
+  "reserved_test_accessed": false
+}
