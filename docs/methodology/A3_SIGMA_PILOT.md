@@ -1,6 +1,8 @@
 # A3 sigma multiplier: pilot and selection rule
 
-Status: **PROPOSED, not frozen.** Nothing runs until the user freezes the numbers marked [FIX].
+Status: **DESIGN FROZEN BY THE USER on 2026-12-21** with the thresholds below as proposed.
+The image sigma reference is still pending (see the last section). Registration:
+`configs/studies/images/IMG-A3-PILOT-v1.json`.
 This chooses the one primary multiplier m in {0.25, 0.5, 1.0}. The absolute noise is
 sigma = m x reference, with the clean reference per dataset from `references.csv` (IDS, E6.0-R)
 and the image calibration (`tools/sigma`). Rule and reference are chosen before this pilot.
@@ -36,8 +38,8 @@ N = absolute difference between the two clean pilot seeds over the same rounds (
 
 A multiplier m is **eligible** for a domain if, on **both** datasets of that domain:
 
-* detectable: D(m) >= max(2.0 pp, 2 x N)        [FIX: 2.0 pp and 2 x N]
-* not collapsed: R(m) >= 0.50                    [FIX: 0.50]
+* detectable: D(m) >= max(2.0 pp, 2 x N)        [frozen: 2.0 pp and 2 x N]
+* not collapsed: R(m) >= 0.50                    [frozen: 0.50]
 
 The primary multiplier is the **smallest eligible** m. The reasoning: the study asks whether
 heterogeneity amplifies or attenuates damage, which needs an attack strong enough to measure and
@@ -50,8 +52,9 @@ a sensitivity analysis on a pre-registered subset of cells.
 
 ## What must exist before the pilot can run
 
-1. The image worker must run A3 with a **fixed absolute sigma**. Today it uses the older relative
-   rule, so the unified attack must be wired in and pass a parity gate.
+1. Images: nothing to wire. The existing image A3 already adds Gaussian noise with a fixed absolute
+   sigma in rounds 1 to 96 (this corrects an earlier version of this note). The pilot runner
+   `experiments/benign/a3_pilot_images.py` reuses the frozen worker unchanged.
 2. An IDS attacked-run worker does not exist yet (the old attack module is only used by pilot
    scripts). It must be built and pass the same gate: with the attack off, it reproduces an
    archived clean trajectory exactly.
@@ -61,3 +64,12 @@ a sensitivity analysis on a pre-registered subset of cells.
 ## Not decided here
 
 The window used for the image reference (rounds 1 to 96 or 1 to 128), and the A2 dose.
+
+## Running the image pilot (one trajectory per PC)
+
+16 runs: 2 datasets x 2 seeds x 4 cells (clean, m0.25, m0.5, m1.0), one per workstation. Run
+`run_a3_pilot_images.ps1 -Revision <sha> -Dataset <d> -Seed <17|29> -Cell <clean|m0.25|m0.5|m1.0>`.
+Add `-Preflight` first: it prepares the data and the attack assignment and stops before training.
+The clean cells need no sigma and can run now. Attacked cells refuse to start until
+`reference_by_dataset`, `reference_rule` and `reference_window` are registered in the JSON.
+Whether seeds 17 and 29 work through the frozen data preparation is untested; the preflight checks it.
