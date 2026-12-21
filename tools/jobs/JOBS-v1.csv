@@ -22,3 +22,11 @@ IDSP-ton-29-HS-ben,PC02,ids,ton-iot,29,HS,FedAvg,label_toward_benign-30
 IDSC-5g-42-HM-cl-clean,PC02,ids,5g-nidd,42,HM,ClusterFedAvg,clean
 IDSC-5g-42-HM-df-clean,PC02,ids,5g-nidd,42,HM,FedDF,clean
 IDSC-5g-42-HM-dc-clean,PC02,ids,5g-nidd,42,HM,DCFL-S4,clean
+IDSS-5g-17-HOMO-clean,PC01,ids,5g-nidd,17,HOMO,FedAvg,clean
+IDSS-5g-17-HOMO-lr,PC01,ids,5g-nidd,17,HOMO,FedAvg,label_random-30
+IDSS-5g-17-HOMO-sf,PC01,ids,5g-nidd,17,HOMO,FedAvg,sign_flip-30
+IDSS-5g-17-HOMO-ga,PC01,ids,5g-nidd,17,HOMO,FedAvg,gaussian-30-m1.0
+IDSS-ton-17-HOMO-clean,PC01,ids,ton-iot,17,HOMO,FedAvg,clean
+IDSS-ton-17-HOMO-lr,PC01,ids,ton-iot,17,HOMO,FedAvg,label_random-30
+IDSS-ton-17-HOMO-sf,PC01,ids,ton-iot,17,HOMO,FedAvg,sign_flip-30
+IDSS-ton-17-HOMO-ga,PC01,ids,ton-iot,17,HOMO,FedAvg,gaussian-30-m1.0

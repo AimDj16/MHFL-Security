@@ -1,0 +1,10 @@
+{
+  "id": "IDS-STRENGTH-CHECK-v1",
+  "status": "WRITTEN_BEFORE_ANY_RUN",
+  "question": "Does any implemented attack measurably harm the global model at 30 percent of clients, so that the attacks are strong enough to study?",
+  "runs": "PC01, seed 17 (pilot seed), HOMO, FedAvg, both IDS datasets: clean, label_random-30, sign_flip-30, gaussian-30-m1.0",
+  "measure": "mean dev macro-F1 over rounds 65-96, attacked minus clean, same dataset and seed",
+  "reading": "Descriptive only. Harm = attacked mean is lower than clean by more than the clean run's own round-to-round range over the same window. No threshold is registered here and no result changes the study design by itself.",
+  "not_allowed": ["confirmatory seeds", "reading the reserved test set", "changing the window or cells after reading results"],
+  "limits": "One seed, one regime. sign_flip is supplementary in the study. Gaussian m1.0 is a pilot multiplier, not the registered sigma."
+}
