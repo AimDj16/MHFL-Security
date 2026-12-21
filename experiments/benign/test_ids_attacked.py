@@ -54,6 +54,7 @@ class Cells(unittest.TestCase):
         self.assertEqual(ia.parse_cell('clean'), (None, None, None))
         self.assertEqual(ia.parse_cell('label_targeted-20'), ('label_targeted', 20, None))
         self.assertEqual(ia.parse_cell('gaussian-30-m0.5'), ('gaussian', 30, 0.5))
+        self.assertEqual(ia.parse_cell('label_toward_benign-30'), ('label_toward_benign', 30, None))
         for bad in ('label-30', 'gaussian-30', 'gaussian-30-m2', 'sign_flip-40', 'x'):
             with self.assertRaises(ValueError):
                 ia.parse_cell(bad)
@@ -116,6 +117,19 @@ class Building(unittest.TestCase):
         self.assertTrue(set(owner[changed]) <= set(a.members))
         expected = sum(int((self.labels[self.ids[i]] == 2).sum()) for i in a.members)
         self.assertEqual(len(changed), expected)
+
+    def test_toward_benign_sends_source_rows_to_class_zero(self):
+        a = ia.build_attack(self.reg, '5g-nidd', 17, 'label_toward_benign-30', WIDTHS, self.ids, self.labels, NAMES5G)
+        changed = np.flatnonzero(a.labels != self.labels)
+        self.assertTrue(len(changed) > 0)
+        self.assertTrue(np.all(self.labels[changed] == 2) and np.all(a.labels[changed] == 0))
+
+    def test_toward_benign_is_pilot_only_at_thirty_percent(self):
+        for seed, cell in ((42, 'label_toward_benign-30'), (211, 'label_toward_benign-30'),
+                           (17, 'label_toward_benign-10'), (29, 'label_toward_benign-20')):
+            with self.assertRaises(ValueError):
+                ia.check_allowed(self.reg, seed, cell, 'HS', 'FedAvg')
+        self.assertEqual(ia.check_allowed(self.reg, 17, 'label_toward_benign-30', 'HS', 'FedAvg')[0], 'label_toward_benign')
 
     def test_direction_must_match_the_vocabulary(self):
         wrong = list(NAMES5G)

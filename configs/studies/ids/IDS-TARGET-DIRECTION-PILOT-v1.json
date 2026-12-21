@@ -1,0 +1,58 @@
+{
+  "id": "IDS-TARGET-DIRECTION-PILOT-v1",
+  "status": "RULE_WRITTEN_BEFORE_ANY_PILOT_RUN",
+  "written_on": "2026-12-21",
+  "decided_by": "Study owner, agreeing to the pilot-first recommendation in project conversation",
+  "question": "Does redirecting source-class training labels to Benign/normal convert predictions where the registered same-family direction (UDPFlood to SYNFlood; ddos to dos) does not?",
+  "seeds": [
+    17,
+    29
+  ],
+  "seeds_note": "Pilot seeds only. Confirmatory seeds 42 and 211 are never run in this pilot.",
+  "conditions": [
+    "HOMO",
+    "HS"
+  ],
+  "method": "FedAvg",
+  "client_percent": 30,
+  "label_flip_fraction": 1.0,
+  "rounds": 256,
+  "datasets": [
+    "5g-nidd",
+    "ton-iot"
+  ],
+  "directions_compared": {
+    "registered": {
+      "cell": "label_targeted-30"
+    },
+    "toward_benign": {
+      "cell": "label_toward_benign-30"
+    }
+  },
+  "cells_per_dataset": "2 seeds x 2 conditions x 2 directions = 8 runs",
+  "measure": {
+    "name": "source_to_target",
+    "definition": "fraction of true source development records predicted as the target class, from the confusion matrix cm[true][pred]",
+    "window": "rounds 65 to 96 inclusive (last 32 rounds of the poison window)",
+    "summary": "mean over the window, per run",
+    "data": "development records only; the reserved test set is never read"
+  },
+  "converts_threshold_pp": 1.0,
+  "converts_definition": "A direction converts on a dataset when the window mean of source_to_target is at least 1.0 percentage point in every one of the four seed x condition runs.",
+  "decision": {
+    "toward_benign_only_converts": "Register toward_benign as an additional primary direction for that dataset before confirmatory runs; keep the registered direction and report it as the null.",
+    "registered_converts": "Keep the registered direction as primary. toward_benign is added as secondary only if it also converts.",
+    "neither_converts": "Keep the registered direction and report the null result. Do not add client shares above 30 percent without a separate owner decision, reported as exploratory.",
+    "datasets": "Decided separately for each dataset."
+  },
+  "reported_not_decisive": [
+    "source_recall",
+    "loss",
+    "macro_f1 at the end of the window and at the end of the run"
+  ],
+  "not_allowed": [
+    "changing the threshold, window, seeds or levels after reading any pilot result",
+    "using confirmatory seeds",
+    "selecting a direction from any other pair of classes"
+  ]
+}

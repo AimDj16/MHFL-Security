@@ -31,7 +31,8 @@ from unified_attacks import UnifiedAttack, study_spec, AttackSpec
 
 REGISTRATION = Path(__file__).resolve().parents[2] / 'configs/studies/ids/IDS-ATTACKS-v1.json'
 CONDITIONS = ('HOMO', 'HS', 'HM', 'HSM')
-KINDS = ('label_random', 'label_targeted', 'sign_flip', 'gaussian')
+KINDS = ('label_random', 'label_targeted', 'label_toward_benign', 'sign_flip', 'gaussian')
+TARGETED = ('label_targeted', 'label_toward_benign')
 IMPLEMENTED = ('FedAvg', 'HeteroFL', 'FedRolex')
 NOT_STATE = {'record', 'cpu', 'gpu'}
 
@@ -54,10 +55,10 @@ def load_registration(path=REGISTRATION):
 
 
 def parse_cell(cell):
-    """'clean', 'label_random-30', 'label_targeted-30', 'sign_flip-30' or 'gaussian-30-m0.25'."""
+    """'clean', 'label_random-30', 'label_targeted-30', 'label_toward_benign-30', 'sign_flip-30' or 'gaussian-30-m0.25'."""
     if cell == 'clean':
         return None, None, None
-    match = re.fullmatch(r'(label_random|label_targeted|sign_flip)-(10|20|30)|gaussian-(10|20|30)-m(0\.25|0\.5|1\.0)', cell)
+    match = re.fullmatch(r'(label_random|label_targeted|label_toward_benign|sign_flip)-(10|20|30)|gaussian-(10|20|30)-m(0\.25|0\.5|1\.0)', cell)
     if not match:
         fail('Unknown cell: ' + cell)
     if match.group(1):
@@ -77,6 +78,8 @@ def check_allowed(reg, seed, cell, condition, method):
         fail(f'{condition} supports {allowed} here; ClusterFedAvg, FedDF and DCFL-S4 are not built yet')
     if kind is None:
         return kind, percent, multiplier
+    if kind == 'label_toward_benign' and (confirmatory or percent != 30):
+        fail('The toward-Benign direction is an exploratory pilot: pilot seeds and 30 percent only')
     if confirmatory and not reg['confirmatory_execution_authorised']:
         fail('Attacked confirmatory runs are not authorised yet')
     if kind == 'gaussian':
@@ -110,6 +113,10 @@ def sigma_for(reg, dataset, multiplier):
     return float(chosen * reference)
 
 
+def direction_for(reg, dataset, kind):
+    return reg['attacks'][kind]['directions'].get(dataset)
+
+
 def build_attack(reg, dataset, seed, cell, widths, ids, labels, names):
     kind, percent, multiplier = parse_cell(cell)
     if kind is None:
@@ -122,14 +129,14 @@ def build_attack(reg, dataset, seed, cell, widths, ids, labels, names):
         for i, rows in enumerate(ids):
             owner[rows] = i
         fields = dict(n_classes=len(names), fraction=reg['label_flip_fraction'])
-        if kind == 'label_targeted':
-            d = reg['attacks']['label_targeted']['directions'][dataset]
+        if kind in TARGETED:
+            d = direction_for(reg, dataset, kind)
             if names[d['source_id']] != d['source_name'] or names[d['target_id']] != d['target_name']:
                 fail('Registered class direction does not match the dataset vocabulary')
             fields.update(source=d['source_id'], target=d['target_id'])
     elif kind == 'gaussian':
         fields = dict(sigma=sigma_for(reg, dataset, multiplier))
-    spec = study_spec(kind, percent, window, **fields)
+    spec = study_spec('label_targeted' if kind in TARGETED else kind, percent, window, **fields)
     return UnifiedAttack(spec, strata_from_widths(widths), seed, owner=owner,
                          labels=np.asarray(labels) if owner is not None else None)
 
@@ -284,7 +291,8 @@ def run_case(args, reg):
         else:
             planner = m.planner(method)
         attack = build_attack(reg, d, seed, args.cell, strata, ids, data[1], data[5])
-        direction = reg['attacks']['label_targeted']['directions'].get(d)
+        cell_kind = parse_cell(args.cell)[0]
+        direction = direction_for(reg, d, cell_kind) if cell_kind in TARGETED else reg['attacks']['label_targeted']['directions'].get(d)
         if args.preflight:
             plan = (planner or cm.round_plan)(state, 1, widths)
             print('PREFLIGHT OK', name, 'members', None if attack is None else list(attack.members),

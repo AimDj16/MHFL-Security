@@ -36,3 +36,11 @@ If a control reproduces the archive bit for bit, the archive can be used as the 
 * Registering the Gaussian multiplier (pilot) and the reference rule and window.
 * Wrapping the tier-method loop (ClusterFedAvg, FedDF, DCFL-S4).
 * Setting `confirmatory_execution_authorised` to true, which is the study owner's decision.
+
+## Targeted-flip direction pilot (written 2026-12-21, before any pilot run)
+
+The registered targeted direction sends UDPFlood to SYNFlood (5G-NIDD) and ddos to dos (ToN-IoT). In smoke tests on seed 17 the argmax conversion stayed at zero at 30 percent of clients. The study owner agreed to test, on pilot seeds only, whether sending the source class to Benign/normal converts where the same-family direction does not.
+
+The rule is in `configs/studies/ids/IDS-TARGET-DIRECTION-PILOT-v1.json`: seeds 17 and 29, HOMO and HS, FedAvg, 30 percent, both directions, both datasets (16 runs). A direction converts when the mean source-to-target rate over rounds 65-96 is at least 1.0 percentage point in all four seed-by-condition runs. The outcome decides whether Benign is registered as an additional direction. Threshold, window, seeds and levels may not change after any result is read. Cell name: `label_toward_benign-30`, refused on confirmatory seeds and at 10 or 20 percent.
+
+Evaluate with `tools/ids/pilot_direction.py` on the folder of archives. The Benign and normal class ids (0 in both datasets) are checked against each dataset vocabulary at run time, so a wrong name stops the run.

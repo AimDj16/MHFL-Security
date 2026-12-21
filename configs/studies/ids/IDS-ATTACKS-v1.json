@@ -3,26 +3,73 @@
   "status": "DESIGN_FROZEN_BY_USER_EXECUTION_AND_SIGMA_PENDING",
   "frozen_on": "2026-12-21",
   "domain": "ids",
-  "datasets": ["5g-nidd", "ton-iot"],
-  "confirmatory_seeds": [42, 211],
-  "pilot_seeds": [17, 29],
+  "datasets": [
+    "5g-nidd",
+    "ton-iot"
+  ],
+  "confirmatory_seeds": [
+    42,
+    211
+  ],
+  "pilot_seeds": [
+    17,
+    29
+  ],
   "confirmatory_execution_authorised": false,
   "rounds": 256,
-  "poison_round_index_window": [0, 96],
-  "poison_rounds_inclusive": [1, 96],
+  "poison_round_index_window": [
+    0,
+    96
+  ],
+  "poison_rounds_inclusive": [
+    1,
+    96
+  ],
   "selector": "image_v1",
-  "client_percent_levels": [10, 20, 30],
+  "client_percent_levels": [
+    10,
+    20,
+    30
+  ],
   "label_flip_fraction": 1.0,
-  "conditions": ["HOMO", "HS", "HM", "HSM"],
+  "conditions": [
+    "HOMO",
+    "HS",
+    "HM",
+    "HSM"
+  ],
   "methods": {
-    "HOMO": ["FedAvg"],
-    "HS": ["FedAvg"],
-    "HM": ["HeteroFL", "FedRolex", "ClusterFedAvg", "FedDF", "DCFL-S4"],
-    "HSM": ["HeteroFL", "FedRolex", "ClusterFedAvg", "FedDF", "DCFL-S4"]
+    "HOMO": [
+      "FedAvg"
+    ],
+    "HS": [
+      "FedAvg"
+    ],
+    "HM": [
+      "HeteroFL",
+      "FedRolex",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4"
+    ],
+    "HSM": [
+      "HeteroFL",
+      "FedRolex",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4"
+    ]
   },
-  "implemented_methods": ["FedAvg", "HeteroFL", "FedRolex"],
+  "implemented_methods": [
+    "FedAvg",
+    "HeteroFL",
+    "FedRolex"
+  ],
   "attacks": {
-    "label_random": {"role": "primary", "fraction": 1.0},
+    "label_random": {
+      "role": "primary",
+      "fraction": 1.0
+    },
     "label_targeted": {
       "role": "primary",
       "fraction": 1.0,
@@ -30,24 +77,70 @@
       "direction_registry": "experiments/benign/e60v_records/MHFL_IDS_A2_Class_Registry_v1.json on branch development/image-a2-event-registration at commit 9dbbf385894d080682be1cb5d8390d8bc2760947",
       "registry_execution_authorised_flag": false,
       "directions": {
-        "5g-nidd": {"source_id": 2, "source_name": "UDPFlood", "target_id": 3, "target_name": "SYNFlood"},
-        "ton-iot": {"source_id": 2, "source_name": "ddos", "target_id": 3, "target_name": "dos"}
+        "5g-nidd": {
+          "source_id": 2,
+          "source_name": "UDPFlood",
+          "target_id": 3,
+          "target_name": "SYNFlood"
+        },
+        "ton-iot": {
+          "source_id": 2,
+          "source_name": "ddos",
+          "target_id": 3,
+          "target_name": "dos"
+        }
       }
     },
     "gaussian": {
       "role": "primary",
       "sigma_mode": "fixed",
       "sigma_multiplier": null,
-      "pilot_multipliers": [0.25, 0.5, 1.0],
+      "pilot_multipliers": [
+        0.25,
+        0.5,
+        1.0
+      ],
       "reference_status": "CANDIDATE_NOT_REGISTERED",
       "reference_candidate": {
         "rule": "e60r_median_of_round_means",
-        "window_inclusive": [1, 128],
+        "window_inclusive": [
+          1,
+          128
+        ],
         "source": "E60R-20261219-180228-718694.zip (PC02, 19 December 2026), SHA-256 19be65937c79337e31757981afd185f504992f9e6022e927d3c8648cdd3920d3",
-        "by_dataset": {"5g-nidd": 0.004520997320771613, "ton-iot": 0.0014635288167280688}
+        "by_dataset": {
+          "5g-nidd": 0.004520997320771613,
+          "ton-iot": 0.0014635288167280688
+        }
       }
     },
-    "sign_flip": {"role": "supplementary"}
+    "sign_flip": {
+      "role": "supplementary"
+    },
+    "label_toward_benign": {
+      "role": "exploratory_pilot",
+      "status": "PILOT_ONLY_NOT_REGISTERED_AS_STUDY_DIRECTION",
+      "fraction": 1.0,
+      "levels": [
+        30
+      ],
+      "seeds": "pilot_seeds only",
+      "selection_rule": "configs/studies/ids/IDS-TARGET-DIRECTION-PILOT-v1.json",
+      "directions": {
+        "5g-nidd": {
+          "source_id": 2,
+          "source_name": "UDPFlood",
+          "target_id": 0,
+          "target_name": "Benign"
+        },
+        "ton-iot": {
+          "source_id": 2,
+          "source_name": "ddos",
+          "target_id": 0,
+          "target_name": "normal"
+        }
+      }
+    }
   },
   "environment_policy": {
     "reason": "The clean archive was produced on PC02 with Python 3.14.6, NumPy 2.3.5, torch 2.14.1+cu130 and FedAggHub dev8 or dev9. The other workstations differ, so the worker does not require those versions and records its own environment.",
