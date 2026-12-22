@@ -5,9 +5,17 @@ from pathlib import Path
 
 import numpy as np
 
-from attacks import Attack
 from image_attacks import ImageAttack
 from unified_attacks import LEGACY_PROFILES, AttackSpec, STUDY_V1, STUDY_WINDOW, UnifiedAttack, calibrate_sigma, legacy_spec, realised_ratio, study_spec
+
+try:
+    from attacks import Attack
+except ModuleNotFoundError as missing:
+    # The retired IDS attack module imports scikit-learn and joblib. The study worker needs neither,
+    # so only the comparison with that old module is skipped where they are not installed.
+    if missing.name not in ("sklearn", "joblib", "threadpoolctl"):
+        raise
+    Attack = None
 
 OWNER = np.repeat(np.arange(30), 10)
 STRATA = np.repeat(np.arange(3), 10)
@@ -63,6 +71,7 @@ class SpecTests(unittest.TestCase):
 
 
 class SelectionParity(unittest.TestCase):
+    @unittest.skipIf(Attack is None, "scikit-learn or joblib not installed; old IDS module comparison only")
     def test_ids_selector_matches_legacy_attack(self):
         for seed in (42, 211):
             for percent in (10, 20, 30):
@@ -178,6 +187,7 @@ class LabelParity(unittest.TestCase):
         changed = np.flatnonzero(new.labels != LABELS)
         self.assertTrue(np.all(LABELS[changed] == 3) and np.all(new.labels[changed] == 7))
 
+    @unittest.skipIf(Attack is None, "scikit-learn or joblib not installed; old IDS module comparison only")
     def test_random_flip_matches_ids_attack(self):
         legacy = Attack("label", 20, 42, STRATA)
         new = UnifiedAttack(spec("legacy-ids", "label_random", fraction=1), STRATA, 42, OWNER, LABELS)
@@ -210,6 +220,7 @@ class UpdateParity(unittest.TestCase):
         self.assertIs(new.submission(base, local, member, 96), local)
         self.assertIs(new.submission(base, local, other, 3), local)
 
+    @unittest.skipIf(Attack is None, "scikit-learn or joblib not installed; old IDS module comparison only")
     def test_relative_gaussian_matches_ids_attack_bit_for_bit(self):
         base, local = tensors(1)
         legacy = Attack("gaussian", 30, 211, STRATA)
@@ -219,6 +230,7 @@ class UpdateParity(unittest.TestCase):
                 self.assertTrue(same(new.submission(base, local, int(client), round_index),
                                      legacy.submission(base, local, int(client), round_index)))
 
+    @unittest.skipIf(Attack is None, "scikit-learn or joblib not installed; old IDS module comparison only")
     def test_sign_flip_matches_ids_attack_and_reverses_the_update(self):
         base, local = tensors(2)
         legacy = Attack("sign", 20, 42, STRATA)
