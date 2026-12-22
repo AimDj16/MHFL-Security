@@ -7,15 +7,23 @@
   "reference_rule": "E6.0-R: median over runs of each run's temporal median of per-round mean client RMS, rounds 1-96",
   "reference_runs": "HOMO FedAvg clean runs, seeds 42 and 211, at the width concerned (two runs per width and dataset); HOMO is used so the reference does not depend on allocation or mechanism",
   "reference_by_dataset_and_width": {
-    "cifar10": {"4": 0.016373748574545564, "8": 0.010948379570711488, "16": 0.006751837259528128},
-    "fashion-mnist": {"4": 0.012667029746624318, "8": 0.0076228783814677546, "16": 0.004395113714516837}
+    "cifar10": {
+      "4": 0.016373748574545564,
+      "8": 0.010948379570711488,
+      "16": 0.006751837259528128
+    },
+    "fashion-mnist": {
+      "4": 0.012667029746624318,
+      "8": 0.0076228783814677546,
+      "16": 0.004395113714516837
+    }
   },
   "source": "SIGMA combine reports of 2026-12-22 (per-run temporal medians); the previous pooled single value was cifar10 0.012643119837030637 and fashion-mnist 0.009129219541608946 over twelve HOMO and HS runs",
   "pilot": "IMG-A3-PILOT-v1 runs at width 8 only, so its reference is the width-8 value: cifar10 0.010948379570711488, fashion-mnist 0.0076228783814677546. Multipliers 0.25, 0.5, 1.0 and the selection rule are unchanged.",
   "known_limits": [
-    "HS clean update RMS is about 1.6 to 1.7 times the HOMO value at the same width, so HS and HSM attacks are relatively weaker than HOMO ones under a HOMO reference.",
+    "HS clean update RMS exceeds HOMO at the same width by a factor that falls with width (CIFAR-10 1.64, 1.31, 1.08; Fashion-MNIST 1.72, 1.41, 1.22 at widths 4, 8, 16), so HS and HSM attacks are relatively weaker under a HOMO reference.",
     "That a HOMO reference at width w stands in for a width-w client inside a heterogeneous run has not been tested; per-client RMS from the heterogeneous clean runs can check it.",
     "The attack code still takes one sigma; it must look sigma up by client width before any heterogeneous Gaussian image run."
   ],
-  "ids": "NOT DECIDED. IDS HM and HSM also have width tiers. Per-tier clean RMS has not yet been checked on the IDS archives; apply this rule to IDS only if it varies materially."
+  "ids": "Same rule decided on 2026-12-22; registered in configs/studies/ids/IDS-ATTACKS-v1.json."
 }

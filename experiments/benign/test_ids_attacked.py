@@ -81,8 +81,10 @@ class Cells(unittest.TestCase):
                 ia.check_allowed(self.reg, 17, 'clean', cond, method)
 
     def test_sigma_is_multiplier_times_reference(self):
-        sigma = ia.sigma_for(self.reg, '5g-nidd', 0.5)
-        self.assertAlmostEqual(sigma, 0.5 * 0.004520997320771613)
+        self.assertAlmostEqual(ia.sigma_for(self.reg, '5g-nidd', 0.5, 32), 0.5 * 0.00137122336274122)
+        self.assertAlmostEqual(ia.sigma_for(self.reg, '5g-nidd', 1.0, 8), 0.003204019050756505)
+        with self.assertRaisesRegex(ValueError, 'No registered'):
+            ia.sigma_for(self.reg, '5g-nidd', 1.0, 64)
 
     def test_case_names_unique(self):
         names = {ia.case_name('ton-iot', s, c, 'FedAvg', cell) for s in (17, 29) for c in ('HS', 'HOMO')
@@ -127,7 +129,7 @@ class Building(unittest.TestCase):
     def test_toward_benign_is_registered_at_every_level_but_confirmatory_stays_unauthorised(self):
         for seed, cell in ((17, 'label_toward_benign-10'), (29, 'label_toward_benign-20'), (17, 'label_toward_benign-30')):
             self.assertEqual(ia.check_allowed(self.reg, seed, cell, 'HS', 'FedAvg')[0], 'label_toward_benign')
-        for seed in (42, 211):
+        for seed in self.reg['confirmatory_seeds']:
             with self.assertRaises(ValueError):
                 ia.check_allowed(self.reg, seed, 'label_toward_benign-30', 'HS', 'FedAvg')
 
@@ -143,11 +145,25 @@ class Building(unittest.TestCase):
         self.assertTrue(np.all(a.labels[rows] != self.labels[rows]))
         self.assertEqual(int((a.labels != self.labels).sum()), len(rows))
 
-    def test_gaussian_uses_the_fixed_sigma(self):
-        a = ia.build_attack(self.reg, 'ton-iot', 17, 'gaussian-30-m1.0', WIDTHS, self.ids, self.labels, NAMES5G)
-        self.assertEqual(a.spec.sigma_mode, 'fixed')
-        self.assertAlmostEqual(a.spec.sigma, 0.0014635288167280688)
-        self.assertEqual(a.spec.window, (0, 96))
+    def test_gaussian_uses_the_sigma_of_each_clients_trained_width(self):
+        a = ia.build_attack(self.reg, '5g-nidd', 17, 'gaussian-30-m1.0', WIDTHS, self.ids, self.labels, NAMES5G)
+        table = self.reg['attacks']['gaussian']['reference']['by_dataset_and_width']['5g-nidd']
+        self.assertEqual(a.manifest()['sigma_by_width'], table)
+        self.assertEqual(sorted(WIDTHS[i] for i in a.members), [8] * 3 + [16] * 3 + [32] * 3)
+        zero = {'w': np.zeros((200, 200), 'f8')}
+        for i in a.members:
+            sent = a.submission(zero, zero, i, 0)['w']
+            self.assertAlmostEqual(sent.std() / table[str(WIDTHS[i])], 1.0, delta=0.02)
+            self.assertIs(a.submission(zero, zero, i, 96), zero)
+        outsider = next(i for i in range(30) if i not in a.members)
+        self.assertIs(a.submission(zero, zero, outsider, 0), zero)
+
+    def test_homo_gaussian_uses_one_sigma_but_the_same_members(self):
+        mixed = ia.build_attack(self.reg, 'ton-iot', 17, 'gaussian-30-m1.0', np.array(WIDTHS) * 4, self.ids, self.labels, NAMES5G)
+        homo = ia.build_attack(self.reg, 'ton-iot', 17, 'gaussian-30-m1.0', np.array(WIDTHS) * 4, self.ids, self.labels,
+                               NAMES5G, trained_widths=[128] * 30)
+        self.assertEqual(list(mixed.members), list(homo.members))
+        self.assertEqual(list(homo.manifest()['sigma_by_width']), ['128'])
 
 
 def fake_planner(log):
@@ -217,7 +233,7 @@ class Hook(unittest.TestCase):
         self.assertFalse(json.loads((Path(self.dir.name) / 'attack-r097.json').read_text())['active'])
 
     def test_gaussian_sent_update_differs_by_about_sigma(self):
-        attack = ia.build_attack(self.reg, 'ton-iot', 17, 'gaussian-30-m1.0', WIDTHS, self.ids, self.labels, NAMES5G)
+        attack = ia.build_attack(self.reg, '5g-nidd', 17, 'gaussian-30-m1.0', WIDTHS, self.ids, self.labels, NAMES5G)
         log = []
         hook = ia.AttackHook(attack, self.labels, self.labels.copy(), self.dir.name)
         _, _, submit = hook.wrap(fake_planner(log))({}, 1, [8] * 30)

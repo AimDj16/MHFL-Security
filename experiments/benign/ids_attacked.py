@@ -103,20 +103,53 @@ def strata_from_widths(widths):
     return np.searchsorted(levels, widths).astype(int)
 
 
-def sigma_for(reg, dataset, multiplier):
+def sigma_for(reg, dataset, multiplier, width):
+    """Absolute sigma for a client of this width: multiplier x the HOMO clean reference of that width."""
     gauss = reg['attacks']['gaussian']
-    reference = gauss['reference_candidate']['by_dataset'][dataset]
+    table = gauss['reference']['by_dataset_and_width'][dataset]
+    if str(int(width)) not in table:
+        fail(f'No registered Gaussian reference for {dataset} width {width}')
     chosen = gauss['sigma_multiplier'] if multiplier is None else multiplier
     if chosen is None:
         fail('No Gaussian multiplier')
-    return float(chosen * reference)
+    return float(chosen * table[str(int(width))])
+
+
+class WidthGaussian:
+    """One fixed-sigma UnifiedAttack per width; each client is attacked with the sigma of its own width.
+
+    Members and the underlying standard-normal draws depend only on seed, round and client, so they are the
+    same for every width; only sigma differs.
+    """
+
+    def __init__(self, attacks, widths):
+        self.attacks, self.widths = attacks, [int(w) for w in widths]
+        first = next(iter(attacks.values()))
+        self.members, self.first = first.members, first
+        if any(list(a.members) != list(self.members) for a in attacks.values()):
+            fail('Attacked clients differ between widths')
+
+    def active(self, index):
+        return self.first.active(index)
+
+    def training_labels(self, original, index):
+        return original
+
+    def submission(self, base, local, client, index):
+        return self.attacks[self.widths[client]].submission(base, local, client, index)
+
+    def manifest(self):
+        return dict(kind='gaussian_per_width', members=list(self.members), widths=self.widths,
+                    sigma_by_width={str(w): a.spec.sigma for w, a in self.attacks.items()},
+                    by_width={str(w): a.manifest() for w, a in self.attacks.items()})
 
 
 def direction_for(reg, dataset, kind):
     return reg['attacks'][kind]['directions'].get(dataset)
 
 
-def build_attack(reg, dataset, seed, cell, widths, ids, labels, names):
+def build_attack(reg, dataset, seed, cell, widths, ids, labels, names, trained_widths=None):
+    """``widths`` gives the matching strata; ``trained_widths`` the widths actually trained (default: the same)."""
     kind, percent, multiplier = parse_cell(cell)
     if kind is None:
         return None
@@ -134,7 +167,11 @@ def build_attack(reg, dataset, seed, cell, widths, ids, labels, names):
                 fail('Registered class direction does not match the dataset vocabulary')
             fields.update(source=d['source_id'], target=d['target_id'])
     elif kind == 'gaussian':
-        fields = dict(sigma=sigma_for(reg, dataset, multiplier))
+        trained = widths if trained_widths is None else trained_widths
+        strata = strata_from_widths(widths)
+        return WidthGaussian({w: UnifiedAttack(study_spec('gaussian', percent, window,
+                                                          sigma=sigma_for(reg, dataset, multiplier, w)), strata, seed)
+                              for w in sorted({int(w) for w in trained})}, trained)
     spec = study_spec('label_targeted' if kind in TARGETED else kind, percent, window, **fields)
     return UnifiedAttack(spec, strata_from_widths(widths), seed, owner=owner,
                          labels=np.asarray(labels) if owner is not None else None)
@@ -283,7 +320,7 @@ def run_case(args, reg):
         strata = widths
         key = {'HOMO': f'{d}-{seed}-IID-{m.POLICY[d]}', 'HS': f'{d}-{seed}-HS-{m.POLICY[d]}'}.get(
             condition, f'{d}-{seed}-{condition}-{method}')
-        if args.archive and seed in reg['confirmatory_seeds']:
+        if args.archive and seed in reg['archived_clean_seeds']:
             with ZipFile(args.archive) as z:
                 ref = json.loads(z.read(f'training/{key}/manifest.json'))
             for field in ('allocation', 'initial', 'settings', 'manifest', 'classes', 'architecture', 'policy', 'seed'):
@@ -297,7 +334,8 @@ def run_case(args, reg):
                 audit.pop('tier_counts', None)
         elif method not in TIER:
             planner = m.planner(method)
-        attack = build_attack(reg, d, seed, args.cell, strata, ids, data[1], data[5])
+        attack = build_attack(reg, d, seed, args.cell, strata, ids, data[1], data[5],
+                              trained_widths=widths)
         cell_kind = parse_cell(args.cell)[0]
         direction = direction_for(reg, d, cell_kind) if cell_kind in TARGETED else reg['attacks']['label_targeted']['directions'].get(d)
         if args.preflight and method in TIER:
@@ -342,7 +380,7 @@ def run_case(args, reg):
         writer = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
         writer.writeheader()
         writer.writerows(rows)
-    if args.archive and seed in reg['confirmatory_seeds'] and args.cell == 'clean':
+    if args.archive and seed in reg['archived_clean_seeds'] and args.cell == 'clean':
         probe = [r for r in (0, 1, 2, 3, 10, 32, 96, 128, 192, 256) if r <= args.rounds]
         comparison = compare_with_archive(args.archive, key, out, probe)
         save(out / 'archive-comparison.json', comparison)

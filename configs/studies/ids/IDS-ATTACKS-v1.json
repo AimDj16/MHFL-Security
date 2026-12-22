@@ -9,7 +9,10 @@
   ],
   "confirmatory_seeds": [
     42,
-    211
+    211,
+    307,
+    509,
+    701
   ],
   "pilot_seeds": [
     17,
@@ -93,15 +96,35 @@
     },
     "gaussian": {
       "role": "primary",
-      "sigma_mode": "fixed",
+      "sigma_mode": "fixed_per_width",
       "sigma_multiplier": null,
       "pilot_multipliers": [
         0.25,
         0.5,
         1.0
       ],
-      "reference_status": "CANDIDATE_NOT_REGISTERED",
-      "reference_candidate": {
+      "reference_status": "REGISTERED_BY_OWNER_2026-12-22",
+      "reference": {
+        "rule": "e60r_median_of_round_means of the HOMO FedAvg clean runs of the client's own width (seeds 42 and 211; the median of two runs is their mean)",
+        "window_inclusive": [
+          1,
+          128
+        ],
+        "source": "E60R-20261219-180228-718694.zip (PC02, 19 December 2026), SHA-256 19be65937c79337e31757981afd185f504992f9e6022e927d3c8648cdd3920d3, controls.csv",
+        "by_dataset_and_width": {
+          "5g-nidd": {
+            "8": 0.003204019050756505,
+            "16": 0.002064580884761502,
+            "32": 0.001371223362741256
+          },
+          "ton-iot": {
+            "32": 0.0016249610996732229,
+            "64": 0.00114493200272599,
+            "128": 0.0007596324009685422
+          }
+        }
+      },
+      "superseded_reference": {
         "rule": "e60r_median_of_round_means",
         "window_inclusive": [
           1,
@@ -111,7 +134,8 @@
         "by_dataset": {
           "5g-nidd": 0.004520997320771613,
           "ton-iot": 0.0014635288167280688
-        }
+        },
+        "reason": "One value per dataset pooled HOMO and HS over all three widths. Replaced before any Gaussian result was read."
       }
     },
     "sign_flip": {
@@ -202,5 +226,10 @@
     "status": "WRAPPER_BUILT_2026-12-21_UNVERIFIED_AGAINST_ARCHIVE",
     "requirement": "A same-PC clean control must reproduce the archive checkpoints before any attacked tier run is trusted.",
     "implementation": "experiments/benign/ids_tier_attacked.py"
-  }
+  },
+  "archived_clean_seeds": [
+    42,
+    211
+  ],
+  "confirmatory_seeds_note": "Raised from two to five by the owner on 2026-12-22, before any confirmatory attacked run. 307, 509 and 701 are new to this project and were fixed without running anything."
 }
