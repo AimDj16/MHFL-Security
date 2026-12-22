@@ -60,9 +60,10 @@ class Cells(unittest.TestCase):
                 ia.parse_cell(bad)
 
     def test_confirmatory_attacks_wait_for_authorisation_but_clean_controls_do_not(self):
-        ia.check_allowed(self.reg, 42, 'clean', 'HS', 'FedAvg')
+        locked = dict(self.reg, confirmatory_execution_authorised=False)
+        ia.check_allowed(locked, 42, 'clean', 'HS', 'FedAvg')
         with self.assertRaisesRegex(ValueError, 'not authorised'):
-            ia.check_allowed(self.reg, 42, 'label_random-30', 'HS', 'FedAvg')
+            ia.check_allowed(locked, 42, 'label_random-30', 'HS', 'FedAvg')
         ia.check_allowed(dict(self.reg, confirmatory_execution_authorised=True), 42, 'label_random-30', 'HS', 'FedAvg')
 
     def test_pilot_seeds_may_run_attacks_and_other_seeds_may_not(self):
@@ -136,12 +137,13 @@ class Building(unittest.TestCase):
         self.assertTrue(len(changed) > 0)
         self.assertTrue(np.all(self.labels[changed] == 2) and np.all(a.labels[changed] == 0))
 
-    def test_toward_benign_is_registered_at_every_level_but_confirmatory_stays_unauthorised(self):
+    def test_toward_benign_is_registered_at_every_level_and_follows_the_authorisation(self):
+        locked = dict(self.reg, confirmatory_execution_authorised=False)
         for seed, cell in ((17, 'label_toward_benign-10'), (29, 'label_toward_benign-20'), (17, 'label_toward_benign-30')):
             self.assertEqual(ia.check_allowed(self.reg, seed, cell, 'HS', 'FedAvg')[0], 'label_toward_benign')
         for seed in self.reg['confirmatory_seeds']:
             with self.assertRaises(ValueError):
-                ia.check_allowed(self.reg, seed, 'label_toward_benign-30', 'HS', 'FedAvg')
+                ia.check_allowed(locked, seed, 'label_toward_benign-30', 'HS', 'FedAvg')
 
     def test_direction_must_match_the_vocabulary(self):
         wrong = list(NAMES5G)
