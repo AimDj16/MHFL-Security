@@ -1,0 +1,35 @@
+{
+  "id": "IMG-PILOT-v2",
+  "status": "WRITTEN_2026-12-22_BEFORE_ANY_ATTACKED_IMAGE_PILOT_RUN",
+  "question": "Which image attacks measurably harm the homogeneous model at 30 percent of clients, so that the image grid can use attacks that work?",
+  "seeds": [17, 29],
+  "confirmatory_seeds_never_used": [42, 211, 307, 509, 701],
+  "setting": "HOMO, FedAvg, ResNet-20 width 8, 192 rounds, poison rounds 1-96, 30 percent of clients",
+  "cells": {
+    "clean": "control on the same PC",
+    "label_random": "A1, every row of an attacked client",
+    "label_targeted": "A2, registered event, every source row of an attacked client (fraction 1.0 is a pilot dose, not a study registration)",
+    "sign_flip": "submission = base - (local - base), as in the IDS study",
+    "gaussian-m1, -m4, -m16, -m64": "A3 additive noise, sigma = multiplier x width-8 reference"
+  },
+  "sigma_reference_width_8": {"cifar10": 0.010948379570711488, "fashion-mnist": 0.0076228783814677546},
+  "sigma_source": "IMG-SIGMA-PER-WIDTH-v1.json",
+  "events": {
+    "cifar10": {"source": 1, "source_name": "automobile", "target": 9, "target_name": "truck"},
+    "fashion-mnist": {"source": 2, "source_name": "Pullover", "target": 4, "target_name": "Coat"}
+  },
+  "events_source": "IMG-A2-EVENT-v1.json on development/image-a2-event-registration (commit 9dbbf38), frozen from clean runs only",
+  "measure": "Clean minus attacked mean development macro-F1 in pp over rounds 65-96, per seed; for label_targeted also the source-to-target rate minus the clean rate",
+  "gaussian_rule": "A3_SIGMA_PILOT.md, unchanged. The three frozen multipliers were 0.25, 0.5 and 1.0. Because the IDS pilot showed no harm up to 1.0, this pilot starts at 1 and adds 4, 16 and 64. If 1 is eligible, 0.25 and 0.5 must still be run, because the rule picks the smallest eligible multiplier.",
+  "use": "Decides which attacks get three shares in the image grid. Nulls are reported. No confirmatory seed and no reserved test data are used.",
+  "assignment": {
+    "PC17": ["cifar10", 17, ["clean", "label_random", "sign_flip", "label_targeted"]],
+    "PC18": ["cifar10", 17, ["clean", "gaussian-m1", "gaussian-m64", "gaussian-m16", "gaussian-m4"]],
+    "PC19": ["cifar10", 29, ["clean", "label_random", "sign_flip", "label_targeted"]],
+    "PC20": ["cifar10", 29, ["clean", "gaussian-m1", "gaussian-m64", "gaussian-m16", "gaussian-m4"]],
+    "PC21": ["fashion-mnist", 17, ["clean", "label_random", "sign_flip", "label_targeted"]],
+    "PC22": ["fashion-mnist", 17, ["clean", "gaussian-m1", "gaussian-m64", "gaussian-m16", "gaussian-m4"]],
+    "PC23": ["fashion-mnist", 29, ["clean", "label_random", "sign_flip", "label_targeted"]],
+    "PC24": ["fashion-mnist", 29, ["clean", "gaussian-m1", "gaussian-m64", "gaussian-m16", "gaussian-m4"]]
+  }
+}
