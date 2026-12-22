@@ -57,7 +57,7 @@ The rule in `IDS-TARGET-DIRECTION-PILOT-v1.json` was applied to the 16 pilot arc
 
 ## Confirmatory grid (IDS-GRID-v1, 2026-12-22)
 
-Design: `configs/studies/ids/IDS-GRID-v1.json`. Runner: `experiments/benign/run_ids_grid.ps1` and `ids_grid.py`. 2,240 runs: two datasets, five seeds, sixteen configurations and fourteen cells. The homogeneous references exist at Small, Medium and Large because Stage 6D.2 compares each delivered capacity with FedAvg at the same capacity. Small and Medium follow E6.0-K: the matched full initialisation is sliced once and that model is then trained by all clients.
+Design: `configs/studies/ids/IDS-GRID-v1.json`. Runner: `experiments/benign/run_ids_grid.ps1` and `ids_grid.py`. 1,920 runs: two datasets, five seeds, sixteen configurations and twelve cells (changed on 22 December from 2,240 before any attacked run; the reasons and the pilot numbers are in the JSON). The homogeneous references exist at Small, Medium and Large because Stage 6D.2 compares each delivered capacity with FedAvg at the same capacity. Small and Medium follow E6.0-K: the matched full initialisation is sliced once and that model is then trained by all clients.
 
 HeteroFL and FedRolex checkpoints hold only the parent. After training, the Small, Medium and Large submodels of the next dispatch are extracted from every checkpoint and scored on the development set, which is the convention of `evidence.replay`. `delivered.jsonl.gz` holds every delivered model of every round. In `rounds.csv`, `macro_f1` is the equal-weight mean over delivered capacities; earlier pilot files of HeteroFL and FedRolex held the parent there.
 

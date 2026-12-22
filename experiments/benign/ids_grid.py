@@ -33,8 +33,9 @@ PCS = [f'PC{n:02}' for n in range(1, 17)]
 HETEROGENEOUS = ('HeteroFL', 'FedRolex', 'ClusterFedAvg', 'FedDF', 'DCFL-S4')
 CONFIGS = ([(c, m) for c in ('HOMO', 'HS') for m in ('FedAvg-Small', 'FedAvg-Medium', 'FedAvg')]
            + [(c, m) for c in ('HM', 'HSM') for m in HETEROGENEOUS])
-CELLS = (['clean'] + [f'{k}-{p}' for p in (30, 20, 10)
-                      for k in ('label_random', 'label_targeted', 'label_toward_benign', 'gaussian')] + ['sign_flip-30'])
+DOSED = ('label_random', 'label_toward_benign', 'sign_flip')  # harmful on the pilot seeds: full dose response
+NULLS = ('label_targeted', 'gaussian')                        # harmless on the pilot seeds: one cell each
+CELLS = (['clean'] + [f'{k}-30' for k in DOSED + NULLS] + [f'{k}-{p}' for p in (20, 10) for k in DOSED])
 SIZE_GB = {'5g-nidd': 0.03, 'ton-iot': 0.30}  # one finished run: folder plus full archive
 
 

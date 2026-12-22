@@ -27,7 +27,7 @@ class Plan(unittest.TestCase):
 
     def test_every_run_appears_exactly_once(self):
         names = [g.name_of(r) for r in self.rows]
-        self.assertEqual(len(names), 2 * 16 * 5 * 14)
+        self.assertEqual(len(names), 2 * 16 * 5 * 12)
         self.assertEqual(len(set(names)), len(names))
 
     def test_each_block_stays_on_one_pc_and_starts_with_its_clean_control(self):
@@ -40,7 +40,7 @@ class Plan(unittest.TestCase):
             self.assertEqual([r['cell'] for r in rows], g.CELLS)
 
     def test_pcs_are_balanced_and_configurations_move_between_them(self):
-        self.assertEqual(set(collections.Counter(r['pc'] for r in self.rows).values()), {140})
+        self.assertEqual(set(collections.Counter(r['pc'] for r in self.rows).values()), {120})
         where = collections.defaultdict(set)
         for r in self.rows:
             where[r['dataset'], r['condition'], r['method']].add(r['pc'])

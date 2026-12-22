@@ -2,16 +2,45 @@
   "id": "IDS-GRID-v1",
   "status": "DESIGN_AGREED_2026-12-22_ATTACKED_CELLS_LOCKED_UNTIL_AUTHORISED",
   "registration": "configs/studies/ids/IDS-ATTACKS-v1.json",
-  "datasets": ["5g-nidd", "ton-iot"],
-  "seeds": [42, 211, 307, 509, 701],
+  "datasets": [
+    "5g-nidd",
+    "ton-iot"
+  ],
+  "seeds": [
+    42,
+    211,
+    307,
+    509,
+    701
+  ],
   "configurations": {
-    "HOMO": ["FedAvg-Small", "FedAvg-Medium", "FedAvg (Large)"],
-    "HS": ["FedAvg-Small", "FedAvg-Medium", "FedAvg (Large)"],
-    "HM": ["HeteroFL", "FedRolex", "ClusterFedAvg", "FedDF", "DCFL-S4"],
-    "HSM": ["HeteroFL", "FedRolex", "ClusterFedAvg", "FedDF", "DCFL-S4"]
+    "HOMO": [
+      "FedAvg-Small",
+      "FedAvg-Medium",
+      "FedAvg (Large)"
+    ],
+    "HS": [
+      "FedAvg-Small",
+      "FedAvg-Medium",
+      "FedAvg (Large)"
+    ],
+    "HM": [
+      "HeteroFL",
+      "FedRolex",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4"
+    ],
+    "HSM": [
+      "HeteroFL",
+      "FedRolex",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4"
+    ]
   },
-  "cells": "clean; label_random, label_targeted, label_toward_benign, gaussian at 10, 20 and 30 percent; sign_flip at 30 percent only (supplementary)",
-  "runs": 2240,
+  "cells": "clean; label_random, label_toward_benign and sign_flip at 10, 20 and 30 percent; label_targeted and gaussian at 30 percent only",
+  "runs": 1920,
   "allocation": "One block (dataset, seed, configuration) with its clean control stays on one PC. Seeds are completed in order. Configurations move between PCs from seed to seed.",
   "recorded_every_round": "For every delivered capacity: loss, accuracy, macro-F1, weighted F1, macro precision and recall, MCC and the full confusion matrix (delivered.jsonl.gz). Client loss, accuracy and update sizes, server decisions and attack records (history.json, attack-r*.json). Full checkpoints stay on the PC and its D: drive.",
   "analysis_plan": {
@@ -21,6 +50,58 @@
     "redistribution": "The three signed capacity contrasts, their range and the largest",
     "recovery": "Impact minus residual loss, residual window rounds 225-256; FedRolex rotations checked on whole cycles",
     "targeted": "Source-to-target rate minus the clean rate, with source recall and other destinations; evasion is the share of attack traffic classified as benign",
-    "statistics": "The seed is the repetition. Report every seed, the mean and the range. How to summarise five seeds beyond that is open, because the frozen text was written for two."
+    "statistics": "The seed is the repetition. Report every seed, the mean, the range and a descriptive 95 percent t interval over the five paired seed differences. No significance tests."
+  },
+  "cell_change_2026-12-22": {
+    "agreed_by": "owner",
+    "before": "any attacked confirmatory run",
+    "rule": "Attacks that caused harm on the pilot seeds get the three shares. Attacks that did not get one cell at the largest share and are reported as nulls.",
+    "pilot_macro_f1_drop_pp_rounds_65_96_at_30_percent_HOMO": {
+      "5g-nidd": {
+        "label_toward_benign": {
+          "17": 12.57,
+          "29": 1.981
+        },
+        "label_random": {
+          "17": 1.296
+        },
+        "sign_flip": {
+          "17": 2.807
+        },
+        "label_targeted": {
+          "17": 0.173,
+          "29": -0.961
+        },
+        "gaussian_x32": {
+          "17": 0.104,
+          "29": 0.176
+        },
+        "gaussian_x64": {
+          "29": -0.068
+        }
+      },
+      "ton-iot": {
+        "label_toward_benign": {
+          "17": 0.206,
+          "29": 0.184
+        },
+        "label_random": {
+          "17": 9.176
+        },
+        "sign_flip": {
+          "17": 2.508
+        },
+        "label_targeted": {
+          "17": -0.045,
+          "29": 0.03
+        },
+        "gaussian_x0.5": {
+          "17": -0.002,
+          "29": 0.003
+        }
+      }
+    },
+    "why_keep_gaussian": "With separate models or partial overlap fewer clients average each parameter, so noise that is harmless in HOMO may not be harmless in HM or HSM.",
+    "limits": "label_random and sign_flip rest on one pilot seed. Toward-Benign on ToN-IoT moves traffic to the benign class but hardly moves macro-F1, so evasion is its main measure there."
   }
 }

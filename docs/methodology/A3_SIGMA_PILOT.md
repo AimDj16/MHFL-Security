@@ -90,3 +90,12 @@ The clean 5G-NIDD seeds differ by 1.012 pp, so the rule asks for at least 2.02 p
 A likely reason is averaging. Nine of thirty equally weighted clients add independent noise, so the noise in the aggregate has a standard deviation of sqrt(9)/30 = 0.1 sigma, one tenth of a typical clean client update at multiplier 1.
 
 Multipliers 4, 8, 16, 32 and 64 are added on the same pilot seeds. Thresholds, window and the smallest-eligible choice are unchanged. The amendment was written before any of these runs and before any attacked confirmatory run. Such updates are many times larger than honest ones, so a norm check would probably notice them; the study has no defence, and the paper must say so.
+
+### Amendment 1, 5G-NIDD result
+
+| Seed | 4 | 8 | 16 | 32 | 64 |
+|---|---:|---:|---:|---:|---:|
+| 17 | 0.032 | 0.105 | 0.158 | 0.104 | pending |
+| 29 | 0.004 | -0.011 | 0.194 | 0.176 | -0.068 |
+
+Attack records confirm that the noise was sent in all 96 rounds. At multiplier 64 the submitted updates had a median norm 47 times the honest one (seed 29). Independent noise on 9 of 30 clients therefore does not harm the HOMO model here at any tested level. The noise is not raised further.
