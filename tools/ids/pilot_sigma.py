@@ -74,7 +74,7 @@ if __name__ == '__main__':
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     found = collect(sys.argv[1:])
-    table, verdict = decide(found, ('0.25', '0.5', '1.0'))
+    table, verdict = decide(found, ('0.25', '0.5', '1.0', '4', '8', '16', '32', '64'))
     for row in table:
         print(json.dumps(row))
     print('RULE:', verdict)

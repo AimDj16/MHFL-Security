@@ -110,7 +110,12 @@
       "pilot_multipliers": [
         0.25,
         0.5,
-        1.0
+        1.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0
       ],
       "reference_status": "REGISTERED_BY_OWNER_2026-12-22",
       "reference": {
@@ -145,6 +150,20 @@
           "ton-iot": 0.0014635288167280688
         },
         "reason": "One value per dataset pooled HOMO and HS over all three widths. Replaced before any Gaussian result was read."
+      },
+      "pilot_amendment_1": {
+        "date": "2026-12-22",
+        "status": "PROPOSED; IN FORCE ONLY ONCE THE OWNER STARTS THESE RUNS",
+        "added_multipliers": [
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "reason": "None of the first three can be chosen: the rule needs both datasets, and on 5G-NIDD the damage was at most 0.003 pp in either seed at multiplier 1.0 against a required 2.02 pp.",
+        "unchanged": "pilot seeds 17 and 29, HOMO FedAvg Large, 30 percent, rounds 65-96, the eligibility thresholds and the choice of the smallest eligible multiplier",
+        "known_when_written": "5G-NIDD at 0.25, 0.5 and 1.0 on both seeds; ToN-IoT at 0.25 on both seeds. No attacked confirmatory run exists."
       }
     },
     "sign_flip": {

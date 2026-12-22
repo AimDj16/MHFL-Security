@@ -90,6 +90,8 @@ class Cells(unittest.TestCase):
 
     def test_sigma_is_multiplier_times_reference(self):
         self.assertAlmostEqual(ia.sigma_for(self.reg, '5g-nidd', 0.5, 32), 0.5 * 0.00137122336274122)
+        self.assertEqual(ia.parse_cell('gaussian-30-m16'), ('gaussian', 30, 16.0))
+        ia.check_allowed(self.reg, 17, 'gaussian-30-m64', 'HOMO', 'FedAvg')
         self.assertAlmostEqual(ia.sigma_for(self.reg, '5g-nidd', 1.0, 8), 0.003204019050756505)
         with self.assertRaisesRegex(ValueError, 'No registered'):
             ia.sigma_for(self.reg, '5g-nidd', 1.0, 64)

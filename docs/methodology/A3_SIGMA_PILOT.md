@@ -73,3 +73,20 @@ Add `-Preflight` first: it prepares the data and the attack assignment and stops
 The clean cells need no sigma and can run now. Attacked cells refuse to start until
 `reference_by_dataset`, `reference_rule` and `reference_window` are registered in the JSON.
 Whether seeds 17 and 29 work through the frozen data preparation is untested; the preflight checks it.
+
+## IDS amendment 1 (22 December 2026): higher multipliers
+
+First results (HOMO, FedAvg Large, 30 percent, rounds 65-96), clean minus attacked macro-F1 in pp:
+
+| Dataset | Seed | 0.25 | 0.5 | 1.0 |
+|---|---:|---:|---:|---:|
+| 5G-NIDD | 17 | 0.000 | 0.001 | 0.001 |
+| 5G-NIDD | 29 | -0.001 | -0.002 | -0.003 |
+| ToN-IoT | 17 | -0.010 | pending | pending |
+| ToN-IoT | 29 | 0.000 | pending | pending |
+
+The clean 5G-NIDD seeds differ by 1.012 pp, so the rule asks for at least 2.02 pp there. The rule must hold on both datasets, so none of the three can be chosen whatever ToN-IoT shows. This null is reported in the paper.
+
+A likely reason is averaging. Nine of thirty equally weighted clients add independent noise, so the noise in the aggregate has a standard deviation of sqrt(9)/30 = 0.1 sigma, one tenth of a typical clean client update at multiplier 1.
+
+Multipliers 4, 8, 16, 32 and 64 are added on the same pilot seeds. Thresholds, window and the smallest-eligible choice are unchanged. The amendment was written before any of these runs and before any attacked confirmatory run. Such updates are many times larger than honest ones, so a norm check would probably notice them; the study has no defence, and the paper must say so.

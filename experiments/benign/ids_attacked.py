@@ -64,7 +64,7 @@ def parse_cell(cell):
     """'clean', 'label_random-30', 'label_targeted-30', 'label_toward_benign-30', 'sign_flip-30' or 'gaussian-30-m0.25'."""
     if cell == 'clean':
         return None, None, None
-    match = re.fullmatch(r'(label_random|label_targeted|label_toward_benign|sign_flip)-(10|20|30)|gaussian-(10|20|30)(?:-m(0\.25|0\.5|1\.0))?', cell)
+    match = re.fullmatch(r'(label_random|label_targeted|label_toward_benign|sign_flip)-(10|20|30)|gaussian-(10|20|30)(?:-m(0\.25|0\.5|1\.0|4|8|16|32|64))?', cell)
     if not match:
         fail('Unknown cell: ' + cell)
     if match.group(1):
