@@ -1,0 +1,68 @@
+{
+  "id": "IMG-GRID-v1",
+  "policy": "IMG-POLICY-v1.1",
+  "status": "WRITTEN_2026-12-22_GAUSSIAN_LOCKED",
+  "datasets": [
+    "cifar10",
+    "fashion-mnist"
+  ],
+  "seeds": [
+    42,
+    211,
+    307,
+    509,
+    701
+  ],
+  "configurations": {
+    "HOMO": [
+      "FedAvg-Small",
+      "FedAvg-Medium",
+      "FedAvg-Large"
+    ],
+    "HS": [
+      "FedAvg-Small",
+      "FedAvg-Medium",
+      "FedAvg-Large"
+    ],
+    "HM": [
+      "HeteroFL",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4",
+      "FedRolex"
+    ],
+    "HSM": [
+      "HeteroFL",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4",
+      "FedRolex"
+    ]
+  },
+  "gaussian_multiplier": null,
+  "gaussian_multiplier_note": "null keeps every Gaussian run locked. Set once from IMG-PILOT-v2 by the rule in A3_SIGMA_PILOT.md; 64 if no level is eligible.",
+  "events": {
+    "cifar10": {
+      "source": 1,
+      "source_name": "automobile",
+      "target": 9,
+      "target_name": "truck"
+    },
+    "fashion-mnist": {
+      "source": 2,
+      "source_name": "Pullover",
+      "target": 4,
+      "target_name": "Coat"
+    }
+  },
+  "sigma_reference": "configs/studies/images/IMG-SIGMA-PER-WIDTH-v1.json",
+  "runs": {
+    "main": 1440,
+    "placement": 120,
+    "total": 1560
+  },
+  "clean_runs": "Every seed gets fresh clean runs, 42 and 211 too, so attacked and clean runs share code and PCs. This replaces reuse of the frozen clean runs (allowed by policy v1.1, which requires a repeat before any reuse). The frozen runs remain as a check.",
+  "order": "Seed by seed. In each seed FedRolex comes last. The placement test follows the five seeds.",
+  "allocation": "Each phase is dealt in equal shares over PC01 to PC24. A PC that has finished its share takes unstarted runs of the same phase from others, using claim files in OneDrive. Two PCs may sometimes run the same cell; both results are kept and must agree.",
+  "kept": "All 193 checkpoints in the full archive on the PC and its D: drive. OneDrive gets results only: confusion matrices, class scores, client diagnostics, server decisions, attack record."
+}
