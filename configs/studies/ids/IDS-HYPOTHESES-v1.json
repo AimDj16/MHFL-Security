@@ -1,0 +1,34 @@
+{
+  "id": "IDS-HYPOTHESES-v1",
+  "written": "2026-12-22",
+  "decided_by": "Owner: both hypotheses are declared at the start, both are reported whatever the results, and the discussion may give more space to one of them.",
+  "state_when_written": "Attacked grid runs had started on PC04. No attacked grid result had been opened or summarised. Only status counts, run times and clean-run checks had been read. Pilot results on seeds 17 and 29 were known.",
+  "grid": "IDS-GRID-v1 at commit c2d08b462c1f53d955374ded55e15c9d450026e5",
+  "hypotheses": {
+    "H1_model_heterogeneity": {
+      "statement": "Structural model heterogeneity changes the damage caused by poisoning. Two-sided: it may amplify or attenuate it.",
+      "contrast": "Damage of HeteroFL, FedRolex and ClusterFedAvg minus damage of FedAvg at the same capacity, averaged over the three capacities with equal weight. HM against HOMO and HSM against HS.",
+      "reason_for_methods": "With equal models these three reduce to FedAvg, so the contrast is closest to the effect of heterogeneity. The aggregation rule still differs between them, so each method is reported separately."
+    },
+    "H2_server_training": {
+      "statement": "Server training on trusted data changes the damage caused by poisoning. Two-sided.",
+      "contrast": "Damage of FedDF and DCFL-S4 minus damage of ClusterFedAvg, in HM and in HSM. Same clients, model sizes, local training and poisoned rows.",
+      "wording": "An effect of these server procedures with clean, trusted server data, not of server involvement in general."
+    }
+  },
+  "main_setting": "30 percent of clients, rounds 65-96, clean minus attacked with the same seed and PC, each dataset and method separately",
+  "main_measure": {
+    "label_random": "macro-F1 drop",
+    "sign_flip": "macro-F1 drop",
+    "label_toward_benign": "increase in evasion: share of all attack traffic classified as benign, attacked minus clean, from the confusion matrices"
+  },
+  "secondary": ["10 and 20 percent shares", "each capacity and their spread (redistribution)", "recovery (rounds 225-256)", "macro-F1 for toward-Benign", "registered targeted flip and Gaussian (nulls)", "interaction with non-IID data"],
+  "reporting": ["Every seed, the mean, the range and a 95 percent t interval over five paired seeds; no significance tests", "Both hypotheses in full, including null or opposite results", "Anything chosen after results are seen is labelled exploratory"],
+  "limits_to_state": [
+    "In HS and HSM the share of poisoned rows varies strongly with seed and capacity; report realised counts",
+    "FedRolex on ToN-IoT needs 128 rounds per cycle, longer than the 96 attacked rounds",
+    "Attackers are always spread equally over the three capacities",
+    "10 to 30 percent attackers, no defence, development data only",
+    "source_to_target in rounds.csv has a different target in clean and toward-Benign runs; use the confusion matrices"
+  ]
+}
