@@ -37,6 +37,14 @@ class Sigma(unittest.TestCase):
         del f['ton-iot', 17, 'clean']
         self.assertEqual(p.decide(f, M)[1], 'INCOMPLETE')
 
+    def test_sent_over_honest_ratio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'a.zip'
+            with ZipFile(path, 'w') as z:
+                z.writestr('attack-r001.json', json.dumps(dict(submissions=[dict(honest_l2=1, sent_l2=4)] * 3)))
+                z.writestr('attack-r097.json', json.dumps(dict(submissions=[])))
+            self.assertEqual(p.sent_over_honest(path), (4, 1))
+
     def test_old_sigma_archives_are_refused(self):
         rows = 'round,macro_f1\n' + ''.join(f'{r},0.9\n' for r in range(257))
         with tempfile.TemporaryDirectory() as tmp:

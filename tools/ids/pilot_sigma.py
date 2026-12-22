@@ -31,12 +31,25 @@ def read(path):
     return 100 * sum(values) / len(values), manifest
 
 
+def sent_over_honest(path):
+    """Median over attacked rounds and clients of (submitted update norm / honest update norm); also the count."""
+    ratios, rounds = [], 0
+    with ZipFile(path) as z:
+        for n in z.namelist():
+            if re.fullmatch(r'attack-r\d+\.json', n):
+                a = json.loads(z.read(n))
+                rounds += bool(a['submissions'])
+                ratios += [c['sent_l2'] / c['honest_l2'] for c in a['submissions'] if c['honest_l2']]
+    ratios.sort()
+    return (ratios[len(ratios) // 2] if ratios else None), rounds
+
+
 def collect(paths):
     found = {}
     for p in map(Path, paths):
         for f in sorted(p.glob('IDS-ATK-*.zip')) if p.is_dir() else [p]:
             m = NAME.fullmatch(f.name)
-            if not m:
+            if not m or m[3].endswith('-results'):
                 continue
             value, manifest = read(f)
             if m[3].startswith('gaussian') and (manifest.get('attack') or {}).get('kind') != 'gaussian_per_width':
@@ -83,3 +96,9 @@ if __name__ == '__main__':
         clean = found.get((d, s, 'clean'))
         if cell != 'clean':
             print(f'  {d} {s} {cell}: ' + ('no clean run' if clean is None else f'{clean - value:.3f}'))
+    print('Was the noise really sent? Submitted / honest update norm (median), attacked rounds:')
+    for p in map(Path, sys.argv[1:]):
+        for f in sorted(p.glob('IDS-ATK-*gaussian*.zip')) if p.is_dir() else []:
+            if NAME.fullmatch(f.name) and '-results' not in f.name:
+                ratio, rounds = sent_over_honest(f)
+                print(f'  {f.stem[8:]}: {ratio:.1f} x in {rounds} rounds')
