@@ -1,0 +1,199 @@
+{
+  "id": "IMG-POLICY-v1.1",
+  "amends": "IMG-192 v1.0 (docs/methodology/IMAGE192_POLICY.md, unchanged)",
+  "decision_date": "2026-12-22",
+  "status": "AGREED_BY_OWNER",
+  "execution_authorised_by_document": false,
+  "document": "docs/methodology/IMAGE192_POLICY_v1.1.md",
+  "document_sha256_lf": "7bd923da54e3637e00296d9152c3997282152c53e8d9b76bb619135b2507670b",
+  "known_when_written": {
+    "clean_seeds_42_211": "read",
+    "image_pilot_IMG-PILOT-v2": "not read, still running",
+    "A1-100-HOMO-Attack-v2": "exists for seeds 42 and 211; damage not read for this amendment",
+    "ids_grid": "run status and the two collapses only"
+  },
+  "datasets": [
+    "cifar10",
+    "fashion-mnist"
+  ],
+  "seeds_in_order": [
+    42,
+    211,
+    307,
+    509,
+    701
+  ],
+  "configurations": {
+    "HOMO": [
+      "FedAvg-Small",
+      "FedAvg-Medium",
+      "FedAvg-Large"
+    ],
+    "HS": [
+      "FedAvg-Small",
+      "FedAvg-Medium",
+      "FedAvg-Large"
+    ],
+    "HM": [
+      "HeteroFL",
+      "FedRolex",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4"
+    ],
+    "HSM": [
+      "HeteroFL",
+      "FedRolex",
+      "ClusterFedAvg",
+      "FedDF",
+      "DCFL-S4"
+    ]
+  },
+  "cells": {
+    "clean": [
+      0
+    ],
+    "label_random": [
+      10,
+      20,
+      30
+    ],
+    "sign_flip": [
+      10,
+      20,
+      30
+    ],
+    "label_targeted": [
+      30
+    ],
+    "gaussian": [
+      30
+    ]
+  },
+  "settings": {
+    "label_random": {
+      "fraction": 1.0
+    },
+    "label_targeted": {
+      "fraction": 1.0,
+      "events": {
+        "cifar10": [
+          1,
+          9
+        ],
+        "fashion-mnist": [
+          2,
+          4
+        ]
+      },
+      "source": "IMG-A2-EVENT-v1"
+    },
+    "sign_flip": "base - (local - base)",
+    "gaussian": {
+      "mode": "additive",
+      "sigma": "multiplier x IMG-SIGMA-PER-WIDTH-v1 at the client's width",
+      "multiplier": null,
+      "multiplier_rule": "smallest eligible IMG-PILOT-v2 level under A3_SIGMA_PILOT.md; 64 if none"
+    }
+  },
+  "hypotheses": "H1 and H2 of IDS-HYPOTHESES-v1.json",
+  "main_contrast": "HM against HOMO",
+  "second_contrast": "HSM against HS, always reported",
+  "main_setting": {
+    "percent": 30,
+    "rounds": [
+      65,
+      96
+    ]
+  },
+  "report": [
+    "pp loss",
+    "loss relative to clean",
+    "every seed",
+    "mean",
+    "range",
+    "95 percent t interval, descriptive"
+  ],
+  "draft_cutoff": "2026-12-30T12:00:00+00:00",
+  "after_cutoff": "finish all five seeds for the submitted paper",
+  "clean_reuse": "one exact repeat per method, else repeat that method's clean runs",
+  "weak_cell": {
+    "clean_macro_f1_percent_below": 30,
+    "rounds": [
+      65,
+      96
+    ],
+    "seeds": "any",
+    "use": "reported, kept in averages, never called robust; sensitivity check without them",
+    "from_seeds_42_211": [
+      [
+        "cifar10",
+        "HSM",
+        "FedRolex",
+        "Small"
+      ],
+      [
+        "cifar10",
+        "HSM",
+        "FedRolex",
+        "Medium"
+      ],
+      [
+        "cifar10",
+        "HSM",
+        "ClusterFedAvg",
+        "Small"
+      ],
+      [
+        "cifar10",
+        "HSM",
+        "DCFL-S4",
+        "Large"
+      ],
+      [
+        "fashion-mnist",
+        "HSM",
+        "FedRolex",
+        "Small"
+      ]
+    ]
+  },
+  "collapse_rule": {
+    "applies_to": [
+      "images",
+      "IDS-GRID-v1"
+    ],
+    "definition": "non-finite weights or submissions stop the run, and a second attempt stops in the same round",
+    "drop_or_replace": false,
+    "low": "carry the last measured score forward",
+    "high": "macro-F1 = 0; IDS evasion = 1",
+    "aggregates": "smallest and largest value; undecided if the sign changes"
+  },
+  "placement_test": {
+    "status": "supplementary, after the main grid",
+    "percent": 10,
+    "attackers": [
+      "all Large",
+      "all Small"
+    ],
+    "condition": "HM",
+    "methods": [
+      "HeteroFL",
+      "FedRolex",
+      "ClusterFedAvg"
+    ],
+    "cells": [
+      "label_random",
+      "sign_flip"
+    ],
+    "runs": 120
+  },
+  "fedrolex": "64-position check on a saved clean model before attacked runs; runs last in each seed; next dispatch stays the measure",
+  "runs": {
+    "attacked": 1280,
+    "new_clean": 96,
+    "placement": 120,
+    "total": 1496
+  },
+  "reserved_test_access": false
+}

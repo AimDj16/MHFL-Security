@@ -1,0 +1,9 @@
+{
+  "id": "IDS-COLLAPSE-v1",
+  "written": "2026-12-22",
+  "decided_by": "Owner",
+  "grid": "IDS-GRID-v1 at commit c2d08b462c1f53d955374ded55e15c9d450026e5; no code or run changes",
+  "rule": "Section 'Collapse rule' of docs/methodology/IMAGE192_POLICY_v1.1.md",
+  "state_when_written": "Two collapses were known from a weight diagnostic: ToN-IoT seed 42 HSM HeteroFL sign_flip at 20 percent (round 60) and 30 percent (round 50). No attacked grid damage had been summarised.",
+  "evidence_location": "Collapsed runs send no results archive. Their checkpoints exist only in MHFL-results/IDS-GRID-v1 on the PC that ran them and must not be deleted."
+}
