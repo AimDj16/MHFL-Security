@@ -13,6 +13,7 @@ Heavy modules (torch, fedagghub, the clean training stack) are imported only ins
 """
 import argparse
 import csv
+import gzip
 import hashlib
 import io
 import json
@@ -35,6 +36,9 @@ KINDS = ('label_random', 'label_targeted', 'label_toward_benign', 'sign_flip', '
 TARGETED = ('label_targeted', 'label_toward_benign')
 IMPLEMENTED = ('FedAvg', 'HeteroFL', 'FedRolex')
 TIER = ('ClusterFedAvg', 'FedDF', 'DCFL-S4')
+# Homogeneous FedAvg references: every client trains the full model of one capacity.
+HOMOGENEOUS = {'FedAvg': ('large', 1), 'FedAvg-Medium': ('medium', 2), 'FedAvg-Small': ('small', 4)}
+CAPACITIES = ('small', 'medium', 'large')
 NOT_STATE = {'record', 'cpu', 'gpu'}
 
 
@@ -59,12 +63,12 @@ def parse_cell(cell):
     """'clean', 'label_random-30', 'label_targeted-30', 'label_toward_benign-30', 'sign_flip-30' or 'gaussian-30-m0.25'."""
     if cell == 'clean':
         return None, None, None
-    match = re.fullmatch(r'(label_random|label_targeted|label_toward_benign|sign_flip)-(10|20|30)|gaussian-(10|20|30)-m(0\.25|0\.5|1\.0)', cell)
+    match = re.fullmatch(r'(label_random|label_targeted|label_toward_benign|sign_flip)-(10|20|30)|gaussian-(10|20|30)(?:-m(0\.25|0\.5|1\.0))?', cell)
     if not match:
         fail('Unknown cell: ' + cell)
     if match.group(1):
         return match.group(1), int(match.group(2)), None
-    return 'gaussian', int(match.group(3)), float(match.group(4))
+    return 'gaussian', int(match.group(3)), None if match.group(4) is None else float(match.group(4))
 
 
 def check_allowed(reg, seed, cell, condition, method):
@@ -74,7 +78,7 @@ def check_allowed(reg, seed, cell, condition, method):
         fail('Seed is neither a pilot nor a confirmatory seed')
     if condition not in CONDITIONS:
         fail('Unknown condition')
-    allowed = {'HOMO': ('FedAvg',), 'HS': ('FedAvg',), 'HM': IMPLEMENTED[1:] + TIER, 'HSM': IMPLEMENTED[1:] + TIER}[condition]
+    allowed = {'HOMO': tuple(HOMOGENEOUS), 'HS': tuple(HOMOGENEOUS), 'HM': IMPLEMENTED[1:] + TIER, 'HSM': IMPLEMENTED[1:] + TIER}[condition]
     if method not in allowed:
         fail(f'{condition} supports {allowed} here')
     if kind is None:
@@ -248,25 +252,63 @@ def compare_with_archive(archive, key, folder, rounds, prefix='training/'):
     return rows
 
 
-def round_rows(history, direction):
+def delivered_metrics(method, folder, history, model, widths, measure, planner):
+    """Development metrics of every model that clients receive, per round and capacity.
+
+    FedAvg records its shared model and the tier methods record three models. HeteroFL and FedRolex record only
+    the parent, so their Small, Medium and Large submodels are extracted again from each checkpoint exactly as
+    the next round would dispatch them (the convention of evidence.replay).
+    """
     rows = []
-    for row in history:
-        item = dict(round=row['round'], macro_f1=row['macro_f1'], accuracy=row['accuracy'], loss=row['loss'])
-        matrices = []
-        if row.get('confusion') is not None:
-            matrices = [row['confusion']]
-        elif row.get('tiers'):
-            matrices = [t['confusion'] for t in row['tiers'].values() if t.get('confusion') is not None]
-        if direction is not None and matrices:
-            recall, moved = [], []
-            for matrix in matrices:
-                cm = np.asarray(matrix, dtype=float)
-                total = cm[direction['source_id']].sum()
-                recall.append(cm[direction['source_id'], direction['source_id']] / total)
-                moved.append(cm[direction['source_id'], direction['target_id']] / total)
-            item.update(source_recall=float(np.mean(recall)), source_to_target=float(np.mean(moved)))
-        rows.append(item)
+    for record in history:
+        r = record['round']
+        if method in HOMOGENEOUS:
+            found = {HOMOGENEOUS[method][0]: record}
+        elif method in TIER:
+            found = record['tiers']
+        else:
+            with np.load(Path(folder) / f'round-{r:03}.npz', allow_pickle=False) as z:
+                parent = {k: z[k] for k in z.files if k.endswith(('.weight', '.bias'))}
+            bases = planner(parent, r + 1, widths)[1]
+            found = {c: measure(model, bases[w]) for c, w in zip(CAPACITIES, sorted(bases), strict=True)}
+            if method == 'HeteroFL' and not np.array_equal(found['large']['confusion'], record['confusion']):
+                fail(f'Round {r}: the Large submodel does not reproduce the recorded parent')
+        for capacity, m in found.items():
+            rows.append(dict(round=r, capacity=capacity, **{k: m.get(k) for k in (
+                'loss', 'accuracy', 'macro_f1', 'weighted_f1', 'macro_precision', 'macro_recall', 'mcc')},
+                confusion=np.asarray(m['confusion']).tolist()))
     return rows
+
+
+def class_rates(matrix, direction, benign):
+    cm = np.asarray(matrix, dtype=float)
+    attacks = np.arange(len(cm)) != benign
+    rate = lambda n, d: float(n / d) if d else None  # no true rows: undefined, never zero
+    out = dict(evasion=rate(cm[attacks, benign].sum(), cm[attacks].sum()),
+               false_alarm=rate(cm[benign, attacks].sum(), cm[benign].sum()))
+    if direction is not None:
+        total = cm[direction['source_id']].sum()
+        out.update(source_recall=rate(cm[direction['source_id'], direction['source_id']], total),
+                   source_to_target=rate(cm[direction['source_id'], direction['target_id']], total))
+    return out
+
+
+def round_rows(delivered, direction, benign):
+    """One row per round: the equal-weight mean over delivered capacities, then each capacity."""
+    rows = {}
+    for d in delivered:
+        values = dict({k: d[k] for k in ('macro_f1', 'accuracy', 'loss')},
+                      **class_rates(d['confusion'], direction, benign))
+        rows.setdefault(d['round'], {})[d['capacity']] = values
+    out = []
+    for r, by in rows.items():
+        mean = lambda values: None if None in values else float(np.mean(values))
+        item = dict(round=r, **{k: mean([v[k] for v in by.values()]) for k in next(iter(by.values()))})
+        for c in CAPACITIES:
+            if c in by:
+                item.update({f'{c}_{k}': v for k, v in by[c].items()})
+        out.append(item)
+    return out
 
 
 def seal(folder, run):
@@ -287,6 +329,15 @@ def seal(folder, run):
     digest = hashlib.sha256(tmp.read_bytes()).hexdigest()
     os.replace(tmp, dest)
     Path(str(dest) + '.sha256').write_text(digest + '\n')
+    results = folder.with_name(folder.name + '-results.zip')
+    tmp = results.with_suffix('.partial')
+    with ZipFile(tmp, 'w', ZIP_DEFLATED, compresslevel=6) as z:
+        for name in files:
+            if not re.fullmatch(r'round-\d+\.npz', name):
+                z.write(folder / name, name)
+        z.writestr('FULL-ARCHIVE.json', json.dumps(dict(name=dest.name, sha256=digest, files=files), sort_keys=True))
+    os.replace(tmp, results)
+    Path(str(results) + '.sha256').write_text(hashlib.sha256(results.read_bytes()).hexdigest() + '\n')
     print('PASS', run, len(files), 'files', dest, digest, flush=True)
 
 
@@ -314,73 +365,108 @@ def run_case(args, reg):
                                               text=True).strip())
     with ExitStackZips(root) as zips:
         data = h.dataset(zips, args.dataset)
-        d, seed, condition, method = args.dataset, args.seed, args.condition, args.method
-        model, state, ids, widths, mark, audit = m.setup(data, d, seed, 'HSM' if condition == 'HSM' else
-                                                         'HS' if condition == 'HS' else 'HM', env, None)
-        strata = widths
-        key = {'HOMO': f'{d}-{seed}-IID-{m.POLICY[d]}', 'HS': f'{d}-{seed}-HS-{m.POLICY[d]}'}.get(
-            condition, f'{d}-{seed}-{condition}-{method}')
-        if args.archive and seed in reg['archived_clean_seeds']:
-            with ZipFile(args.archive) as z:
-                ref = json.loads(z.read(f'training/{key}/manifest.json'))
-            for field in ('allocation', 'initial', 'settings', 'manifest', 'classes', 'architecture', 'policy', 'seed'):
-                if ref[field] != mark[field]:
-                    fail(f'{key} differs from the clean archive in {field}')
-            print('Setup agrees with the archive on', key, flush=True)
-        planner = None
-        if condition in ('HOMO', 'HS'):
-            widths = [model.hidden[0]] * 30
-            if condition == 'HS':
-                audit.pop('tier_counts', None)
-        elif method not in TIER:
-            planner = m.planner(method)
-        attack = build_attack(reg, d, seed, args.cell, strata, ids, data[1], data[5],
-                              trained_widths=widths)
-        cell_kind = parse_cell(args.cell)[0]
-        direction = direction_for(reg, d, cell_kind) if cell_kind in TARGETED else reg['attacks']['label_targeted']['directions'].get(d)
-        if args.preflight and method in TIER:
-            print('PREFLIGHT OK', name, 'members', None if attack is None else list(attack.members), 'tier method', flush=True)
-            return
-        if args.preflight:
-            plan = (planner or cm.round_plan)(state, 1, widths)
-            print('PREFLIGHT OK', name, 'members', None if attack is None else list(attack.members),
-                  'groups', sorted(plan[0]), flush=True)
-            return
-        out.mkdir(exist_ok=True)
-        mark.update(condition=condition, method=method, cell=args.cell, registration=reg['id'],
-                    attack=None if attack is None else attack.manifest())
-        mark.pop('reference', None)
-        mark.pop('reference_f1', None)
-        path = out / 'manifest.json'
-        if path.exists():
-            if json.loads(path.read_text()) != json.loads(encode(mark)):
-                fail('Changed manifest')
-        else:
-            save(path, mark)
-        save(out / 'allocation.json', audit)
-        if method in TIER:
+        inputs = None
+        if args.method in TIER:
             import ids_tier_attacked as tier
-            lib = tier.load_library()
-            history = tier.train_tier(lib, out, model, state, ids, data[1], seed, widths, mark, method,
-                                      lib.server_inputs(zips, d, method), attack, data[5], args.rounds, out.parent)
-        else:
-            q = out / 'qualification.json'
-            if not q.exists():
-                result = (cm.qualify(model, state, ids, data[1], seed, widths) if planner is None else
-                          m.qualify(model, state, ids, data[1], seed, widths, planner))
-                save(q, result)
-            replay = json.loads(q.read_text())['replay']
-            context = hashlib.sha256(encode([mark, replay]).encode()).hexdigest()
-            y, kwargs, _ = train_arguments(attack, planner, data[1], out)
-            history = cm.train(out, model, state, ids, y, seed, widths, replay, context, args.rounds, **kwargs)
-        if len(history) != args.rounds + 1:
-            fail('Incomplete trajectory')
-    rows = round_rows(history, direction)
+            inputs = tier.load_library().server_inputs(zips, args.dataset, args.method)
+    execute(args, reg, data, inputs, env, out)
+
+
+def execute(args, reg, data, inputs, env, out):
+    import torch
+    import ids_matrix as m
+    import clean_matrix as cm
+    from homo_clean import save, encode
+    d, seed, condition, method = args.dataset, args.seed, args.condition, args.method
+    name = out.name
+    model, state, ids, widths, mark, audit = m.setup(data, d, seed, 'HSM' if condition == 'HSM' else
+                                                     'HS' if condition == 'HS' else 'HM', env, None)
+    strata = widths
+    key = {'HOMO': f'{d}-{seed}-IID-{m.POLICY[d]}', 'HS': f'{d}-{seed}-HS-{m.POLICY[d]}'}.get(
+        condition, f'{d}-{seed}-{condition}-{method}')
+    smaller = method in HOMOGENEOUS and method != 'FedAvg'
+    if smaller:
+        key = f"{d}-{seed}-{condition}-{method}"
+    if args.archive and seed in reg['archived_clean_seeds'] and not smaller:
+        with ZipFile(args.archive) as z:
+            ref = json.loads(z.read(f'training/{key}/manifest.json'))
+        for field in ('allocation', 'initial', 'settings', 'manifest', 'classes', 'architecture', 'policy', 'seed'):
+            if ref[field] != mark[field]:
+                fail(f'{key} differs from the clean archive in {field}')
+        print('Setup agrees with the archive on', key, flush=True)
+    planner = None
+    if condition in ('HOMO', 'HS'):
+        if smaller:
+            # The E6.0-K rule: slice the matched full initialisation once, then train that model everywhere.
+            from e60k import fedavg
+            full, divisor = model.hidden[0], HOMOGENEOUS[method][1]
+            state = m.planner('HeteroFL')(state, 1, widths)[1][full // divisor]
+            model.hidden = tuple(v // divisor for v in model.hidden)
+            planner = fedavg
+            mark.update(parent_initial=mark['initial'], hidden=list(model.hidden),
+                        initial=hashlib.sha256(b''.join(v.tobytes() for v in state.values())).hexdigest())
+        widths = [model.hidden[0]] * 30
+        mark.update(widths=widths, capacity=HOMOGENEOUS[method][0])
+        if condition == 'HS':
+            audit.pop('tier_counts', None)
+    elif method not in TIER:
+        planner = m.planner(method)
+    attack = build_attack(reg, d, seed, args.cell, strata, ids, data[1], data[5],
+                          trained_widths=widths)
+    cell_kind = parse_cell(args.cell)[0]
+    direction = direction_for(reg, d, cell_kind) if cell_kind in TARGETED else reg['attacks']['label_targeted']['directions'].get(d)
+    if args.preflight and method in TIER:
+        print('PREFLIGHT OK', name, 'members', None if attack is None else list(attack.members), 'tier method', flush=True)
+        return
+    if args.preflight:
+        plan = (planner or cm.round_plan)(state, 1, widths)
+        print('PREFLIGHT OK', name, 'members', None if attack is None else list(attack.members),
+              'groups', sorted(plan[0]), flush=True)
+        return
+    out.mkdir(exist_ok=True)
+    mark.update(condition=condition, method=method, cell=args.cell, registration=reg['id'],
+                attack=None if attack is None else attack.manifest())
+    mark.pop('reference', None)
+    mark.pop('reference_f1', None)
+    path = out / 'manifest.json'
+    if path.exists():
+        if json.loads(path.read_text()) != json.loads(encode(mark)):
+            fail('Changed manifest')
+    else:
+        save(path, mark)
+    save(out / 'allocation.json', audit)
+    if method in TIER:
+        import ids_tier_attacked as tier
+        lib = tier.load_library()
+        history = tier.train_tier(lib, out, model, state, ids, data[1], seed, widths, mark, method,
+                                  inputs, attack, data[5], args.rounds, out.parent)
+    else:
+        q = out / 'qualification.json'
+        if not q.exists():
+            result = (cm.qualify(model, state, ids, data[1], seed, widths) if planner is None else
+                      m.qualify(model, state, ids, data[1], seed, widths, planner))
+            save(q, result)
+        replay = json.loads(q.read_text())['replay']
+        context = hashlib.sha256(encode([mark, replay]).encode()).hexdigest()
+        y, kwargs, _ = train_arguments(attack, planner, data[1], out)
+        history = cm.train(out, model, state, ids, y, seed, widths, replay, context, args.rounds, **kwargs)
+    if len(history) != args.rounds + 1:
+        fail('Incomplete trajectory')
+    truth = torch.tensor(model.labels, device=model.device)
+    delivered = delivered_metrics(method, out, history, model, widths,
+                                  lambda net, weights: m.measure(net.restore(weights), net.dev, truth, net.k), planner)
+    with gzip.open(out / 'delivered.jsonl.gz', 'wt', encoding='utf-8') as f:
+        for row in delivered:
+            f.write(json.dumps(row, sort_keys=True) + '\n')
+    benign = reg['attacks']['label_toward_benign']['directions'][d]['target_id']
+    if data[5][benign] != reg['attacks']['label_toward_benign']['directions'][d]['target_name']:
+        fail('Registered benign class does not match the dataset vocabulary')
+    rows = round_rows(delivered, direction, benign)
     with (out / 'rounds.csv').open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
         writer.writeheader()
         writer.writerows(rows)
-    if args.archive and seed in reg['archived_clean_seeds'] and args.cell == 'clean':
+    if args.archive and seed in reg['archived_clean_seeds'] and args.cell == 'clean' and not smaller:
         probe = [r for r in (0, 1, 2, 3, 10, 32, 96, 128, 192, 256) if r <= args.rounds]
         comparison = compare_with_archive(args.archive, key, out, probe)
         save(out / 'archive-comparison.json', comparison)

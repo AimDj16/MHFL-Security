@@ -55,7 +55,7 @@ class Cells(unittest.TestCase):
         self.assertEqual(ia.parse_cell('label_targeted-20'), ('label_targeted', 20, None))
         self.assertEqual(ia.parse_cell('gaussian-30-m0.5'), ('gaussian', 30, 0.5))
         self.assertEqual(ia.parse_cell('label_toward_benign-30'), ('label_toward_benign', 30, None))
-        for bad in ('label-30', 'gaussian-30', 'gaussian-30-m2', 'sign_flip-40', 'x'):
+        for bad in ('label-30', 'gaussian-40', 'gaussian-30-m2', 'sign_flip-40', 'x'):
             with self.assertRaises(ValueError):
                 ia.parse_cell(bad)
 
@@ -74,6 +74,14 @@ class Cells(unittest.TestCase):
         ia.check_allowed(self.reg, 17, 'gaussian-30-m0.25', 'HS', 'FedAvg')
         with self.assertRaisesRegex(ValueError, 'unregistered'):
             ia.check_allowed(dict(self.reg, confirmatory_execution_authorised=True), 42, 'gaussian-30-m0.25', 'HS', 'FedAvg')
+
+    def test_gaussian_without_a_suffix_needs_the_registered_multiplier(self):
+        with self.assertRaisesRegex(ValueError, 'unregistered'):
+            ia.check_allowed(self.reg, 17, 'gaussian-30', 'HOMO', 'FedAvg')
+        reg = json.loads(json.dumps(dict(self.reg, confirmatory_execution_authorised=True)))
+        reg['attacks']['gaussian']['sigma_multiplier'] = 0.5
+        ia.check_allowed(reg, 42, 'gaussian-30', 'HOMO', 'FedAvg-Small')
+        self.assertAlmostEqual(ia.sigma_for(reg, '5g-nidd', None, 8), 0.5 * 0.003204019050756505)
 
     def test_wrong_pairings_are_refused(self):
         for cond, method in (('HM', 'FedAvg'), ('HS', 'HeteroFL'), ('HS', 'FedDF'), ('HOMO', 'ClusterFedAvg'), ('HM', 'Unknown')):
@@ -267,23 +275,30 @@ class Comparison(unittest.TestCase):
 
 
 class Rows(unittest.TestCase):
-    def test_source_to_target_uses_true_by_predicted_orientation(self):
-        cm = np.zeros((9, 9))
-        cm[2, 2], cm[2, 3] = 60, 40
-        rows = ia.round_rows([dict(round=0, macro_f1=.5, accuracy=.5, loss=1.0, confusion=cm.tolist())],
-                             dict(source_id=2, target_id=3))
+    def row(self, r, capacity, moved):
+        cm = np.eye(9) * 100
+        cm[2] = 0
+        cm[2, 2], cm[2, 3], cm[4], cm[4, 0], cm[4, 4] = 100 - moved, moved, 0, 40, 60
+        return dict(round=r, capacity=capacity, macro_f1=.5, accuracy=.5, loss=1.0, confusion=cm.tolist())
+
+    def test_rows_are_true_and_columns_predicted(self):
+        rows = ia.round_rows([self.row(0, 'large', 40)], dict(source_id=2, target_id=3), 0)
         self.assertAlmostEqual(rows[0]['source_to_target'], 0.4)
         self.assertAlmostEqual(rows[0]['source_recall'], 0.6)
+        self.assertAlmostEqual(rows[0]['evasion'], 40 / 800)
+        self.assertEqual(rows[0]['false_alarm'], 0)
 
-    def test_tier_histories_report_the_mean_over_tiers(self):
-        def tier(moved):
-            cm = np.zeros((9, 9))
-            cm[2, 2], cm[2, 3] = 100 - moved, moved
-            return dict(confusion=cm.tolist())
-        history = [dict(round=1, macro_f1=.5, accuracy=.5, loss=1.0, tiers=dict(a=tier(0), b=tier(20), c=tier(40)))]
-        rows = ia.round_rows(history, dict(source_id=2, target_id=3))
+    def test_mean_and_each_capacity_are_reported(self):
+        rows = ia.round_rows([self.row(1, c, m) for c, m in zip(ia.CAPACITIES, (0, 20, 40))],
+                             dict(source_id=2, target_id=3), 0)
+        self.assertEqual(len(rows), 1)
         self.assertAlmostEqual(rows[0]['source_to_target'], 0.2)
-        self.assertAlmostEqual(rows[0]['source_recall'], 0.8)
+        self.assertAlmostEqual(rows[0]['small_source_to_target'], 0.0)
+        self.assertAlmostEqual(rows[0]['large_source_to_target'], 0.4)
+
+    def test_undefined_rates_stay_undefined(self):
+        d = dict(self.row(0, 'large', 0), confusion=np.zeros((9, 9)).tolist())
+        self.assertIsNone(ia.round_rows([d], dict(source_id=2, target_id=3), 0)[0]['evasion'])
 
 
 if __name__ == '__main__':

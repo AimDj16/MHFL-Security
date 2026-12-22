@@ -47,7 +47,7 @@ if __name__ == '__main__':
         raise SystemExit(__doc__)
     runs = []
     for p in map(Path, sys.argv[2:]):
-        runs += sorted(p.rglob('IDS-ATK-*-clean*.zip')) if p.is_dir() else [p]
+        runs += [f for f in sorted(p.rglob('IDS-ATK-*-clean*.zip')) if not f.name.endswith('-results.zip')] if p.is_dir() else [p]
     with ZipFile(sys.argv[1]) as archive:
         for run in runs:
             r = compare(archive, run)

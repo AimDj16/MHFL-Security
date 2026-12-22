@@ -43,9 +43,13 @@
   ],
   "methods": {
     "HOMO": [
+      "FedAvg-Small",
+      "FedAvg-Medium",
       "FedAvg"
     ],
     "HS": [
+      "FedAvg-Small",
+      "FedAvg-Medium",
       "FedAvg"
     ],
     "HM": [
@@ -64,9 +68,14 @@
     ]
   },
   "implemented_methods": [
+    "FedAvg-Small",
+    "FedAvg-Medium",
     "FedAvg",
     "HeteroFL",
-    "FedRolex"
+    "FedRolex",
+    "ClusterFedAvg",
+    "FedDF",
+    "DCFL-S4"
   ],
   "attacks": {
     "label_random": {

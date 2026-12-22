@@ -1,0 +1,26 @@
+{
+  "id": "IDS-GRID-v1",
+  "status": "DESIGN_AGREED_2026-12-22_ATTACKED_CELLS_LOCKED_UNTIL_AUTHORISED",
+  "registration": "configs/studies/ids/IDS-ATTACKS-v1.json",
+  "datasets": ["5g-nidd", "ton-iot"],
+  "seeds": [42, 211, 307, 509, 701],
+  "configurations": {
+    "HOMO": ["FedAvg-Small", "FedAvg-Medium", "FedAvg (Large)"],
+    "HS": ["FedAvg-Small", "FedAvg-Medium", "FedAvg (Large)"],
+    "HM": ["HeteroFL", "FedRolex", "ClusterFedAvg", "FedDF", "DCFL-S4"],
+    "HSM": ["HeteroFL", "FedRolex", "ClusterFedAvg", "FedDF", "DCFL-S4"]
+  },
+  "cells": "clean; label_random, label_targeted, label_toward_benign, gaussian at 10, 20 and 30 percent; sign_flip at 30 percent only (supplementary)",
+  "runs": 2240,
+  "allocation": "One block (dataset, seed, configuration) with its clean control stays on one PC. Seeds are completed in order. Configurations move between PCs from seed to seed.",
+  "recorded_every_round": "For every delivered capacity: loss, accuracy, macro-F1, weighted F1, macro precision and recall, MCC and the full confusion matrix (delivered.jsonl.gz). Client loss, accuracy and update sizes, server decisions and attack records (history.json, attack-r*.json). Full checkpoints stay on the PC and its D: drive.",
+  "analysis_plan": {
+    "source": "IMAGE192_POLICY.md Stages 6D.1 to 6D.5, which follow the IDS decision record v1.12",
+    "damage": "D(W) = 100 x (clean minus attacked mean development macro-F1) in pp, same seed and PC, signed; impact window rounds 65-96",
+    "amplification": "D of a delivered capacity minus D of the homogeneous FedAvg run of the same capacity: HM against HOMO, HSM against HS. Positive is amplification, negative attenuation. Federation value weights capacities 10/30 each.",
+    "redistribution": "The three signed capacity contrasts, their range and the largest",
+    "recovery": "Impact minus residual loss, residual window rounds 225-256; FedRolex rotations checked on whole cycles",
+    "targeted": "Source-to-target rate minus the clean rate, with source recall and other destinations; evasion is the share of attack traffic classified as benign",
+    "statistics": "The seed is the repetition. Report every seed, the mean and the range. How to summarise five seeds beyond that is open, because the frozen text was written for two."
+  }
+}

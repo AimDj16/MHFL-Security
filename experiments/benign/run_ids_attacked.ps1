@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory=$true)][ValidateSet('5g-nidd','ton-iot')][string]$Dataset,
     [Parameter(Mandatory=$true)][int]$Seed,
     [Parameter(Mandatory=$true)][ValidateSet('HOMO','HS','HM','HSM')][string]$Condition,
-    [Parameter(Mandatory=$true)][ValidateSet('FedAvg','HeteroFL','FedRolex','ClusterFedAvg','FedDF','DCFL-S4')][string]$Method,
+    [Parameter(Mandatory=$true)][ValidateSet('FedAvg','FedAvg-Medium','FedAvg-Small','HeteroFL','FedRolex','ClusterFedAvg','FedDF','DCFL-S4')][string]$Method,
     [Parameter(Mandatory=$true)][string]$Cell,
     [switch]$Preflight,
     [string]$Python,
@@ -51,7 +51,7 @@ try {
     Write-Host "Inputs: $Root; output: $out"
     $workers = @(Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'")
     $active = $workers | Where-Object {
-        $_.CommandLine -match 'a1_homo192|a3_pilot_images|night192|image_e60|ids_attacked|e60hi|clean_matrix|ids_matrix|tier_matrix'
+        $_.CommandLine -match 'ids_grid|a1_homo192|a3_pilot_images|night192|image_e60|ids_attacked|e60hi|clean_matrix|ids_matrix|tier_matrix'
     }
     if ($active) {
         $active | Select-Object ProcessId,Name,CreationDate | Format-Table -AutoSize
@@ -62,7 +62,7 @@ try {
     $env:MKL_NUM_THREADS = '1'
     $env:OPENBLAS_NUM_THREADS = '1'
     $env:PYTHONHASHSEED = '0'
-    $fed = '6e49f2cc529520fed37ecca4af634550af3148ca'
+    $fed = '2a8bec72d33fe835b2f3c56e4e175a8232dd6927'
     $deps = Join-Path $env:TEMP ("IDS-ATK-"+[guid]::NewGuid().ToString('N'))
     & $Python -B -m pip install --target $deps --no-deps "git+https://github.com/AimDj16/FedAggHub.git@$fed" threadpoolctl==3.6.0
     if ($LASTEXITCODE -ne 0) { throw 'Pinned FedAggHub installation failed' }

@@ -54,3 +54,13 @@ Status: unverified against the archive. The loop is unit-tested with fakes only 
 ## Toward-Benign direction registered (2026-12-22)
 
 The rule in `IDS-TARGET-DIRECTION-PILOT-v1.json` was applied to the 16 pilot archives. Toward-Benign met the rule on both datasets (every run at least 1.0 pp, rounds 65-96); the registered directions did not and stay as the reported null. It is now an additional primary direction at 10, 20 and 30 percent. Confirmatory execution is still unauthorised. Caveats recorded in `IDS-ATTACKS-v1.json`: strong seed dependence on 5G-NIDD (about 6 to 91 pp), a narrow pass on ToN-IoT, and no clean baseline inside the rule.
+
+## Confirmatory grid (IDS-GRID-v1, 2026-12-22)
+
+Design: `configs/studies/ids/IDS-GRID-v1.json`. Runner: `experiments/benign/run_ids_grid.ps1` and `ids_grid.py`. 2,240 runs: two datasets, five seeds, sixteen configurations and fourteen cells. The homogeneous references exist at Small, Medium and Large because Stage 6D.2 compares each delivered capacity with FedAvg at the same capacity. Small and Medium follow E6.0-K: the matched full initialisation is sliced once and that model is then trained by all clients.
+
+HeteroFL and FedRolex checkpoints hold only the parent. After training, the Small, Medium and Large submodels of the next dispatch are extracted from every checkpoint and scored on the development set, which is the convention of `evidence.replay`. `delivered.jsonl.gz` holds every delivered model of every round. In `rounds.csv`, `macro_f1` is the equal-weight mean over delivered capacities; earlier pilot files of HeteroFL and FedRolex held the parent there.
+
+FedAggHub is pinned to dev9 (`2a8bec7`) for the grid. It adds only the DC-FL modules to dev8 (`6e49f2c`), and the tier methods cannot be imported without them.
+
+Attacked cells stay locked until `confirmatory_execution_authorised` is true, and Gaussian cells also until the multiplier is registered.
