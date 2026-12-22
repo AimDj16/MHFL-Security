@@ -11,5 +11,5 @@
     "changing the window or cells after reading results"
   ],
   "limits": "One seed, one regime. sign_flip is supplementary in the study. Gaussian m1.0 is a pilot multiplier, not the registered sigma.",
-  "amendment_2026-12-22": "Before any run: 5G-NIDD moved to PC02 and ToN-IoT stays on PC01; Gaussian m1.0 now uses the HOMO per-width reference. Measure and reading unchanged."
+  "amendment_2026-12-22": "Before any run: 5G-NIDD moved to PC04; ToN-IoT runs on PC01 (label and sign attacks) and PC03 (Gaussian); Gaussian m1.0 now uses the HOMO per-width reference. Measure and reading unchanged."
 }

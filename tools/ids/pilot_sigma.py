@@ -18,7 +18,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 DATASETS, SEEDS, FIRST, LAST = ('5g-nidd', 'ton-iot'), (17, 29), 65, 96
-NAME = re.compile(r'IDS-ATK-(5g-nidd|ton-iot)-(17|29)-HOMO-FedAvg-(.+)\.zip')
+NAME = re.compile(r'IDS-ATK-(5g-nidd|ton-iot)-(17|29)-HOMO-FedAvg-(.+?)(?:-[0-9A-Fa-f]{64})?\.zip')
 
 
 def read(path):
@@ -41,7 +41,10 @@ def collect(paths):
             value, manifest = read(f)
             if m[3].startswith('gaussian') and (manifest.get('attack') or {}).get('kind') != 'gaussian_per_width':
                 raise ValueError(f'{f}: made with the superseded pooled sigma')
-            found[m[1], int(m[2]), m[3]] = value
+            key = m[1], int(m[2]), m[3]
+            if key in found and abs(found[key] - value) > 1e-9:
+                raise ValueError(f'{f}: differs from another PC\'s run of the same case')
+            found[key] = value
     return found
 
 

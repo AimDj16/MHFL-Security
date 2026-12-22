@@ -43,6 +43,10 @@ function Test-Done($j) {
         return (Test-Path -LiteralPath (Join-Path $cloud "E6-Images/A3-Pilot-Images/$name/$run.zip"))
     }
     $name = "IDS-ATK-$($j.dataset)-$($j.seed)-$($j.condition)-$($j.method)-$($j.cell)"
+    if ($j.cell -eq 'clean') {
+        # A clean control must come from this computer, so another PC's OneDrive copy does not count.
+        return (Test-Path -LiteralPath (Join-Path $HOME "MHFL-results/$name.zip"))
+    }
     return (Test-Path -LiteralPath (Join-Path $cloud "E6-IDS/Attacked-v1/$($j.dataset)-$($j.seed)/$name.zip"))
 }
 $base = Join-Path $HOME 'MHFL-results'
@@ -66,7 +70,7 @@ try {
         if ($answer -ne 'yes') { Write-Host 'Nothing was run.'; return }
     }
     foreach ($j in $mine) {
-        if (Test-Done $j) { Write-Host "SKIP $($j.id): already in OneDrive" -ForegroundColor Yellow; continue }
+        if (Test-Done $j) { Write-Host "SKIP $($j.id): already done" -ForegroundColor Yellow; continue }
         Write-Host "START $($j.id)" -ForegroundColor Cyan
         if ($j.kind -eq 'image-pilot') {
             & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $code 'experiments/benign/run_a3_pilot_images.ps1') `

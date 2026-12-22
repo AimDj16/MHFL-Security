@@ -20,7 +20,9 @@ class Jobs(unittest.TestCase):
         self.assertTrue(all(re.fullmatch(r'PC(0[1-9]|1[0-6])', r['pc']) for r in rows))
 
     def test_no_two_jobs_are_the_same_case(self):
-        keys = [(r['kind'], r['dataset'], r['seed'], r['condition'], r['method'], r['cell']) for r in self.rows()]
+        # Clean controls may repeat on different PCs: each PC needs its own.
+        keys = [(r['kind'], r['dataset'], r['seed'], r['condition'], r['method'], r['cell'],
+                 r['pc'] if r['cell'] == 'clean' else '') for r in self.rows()]
         self.assertEqual(len(set(keys)), len(keys))
 
     def test_every_job_is_allowed_by_its_worker(self):
@@ -33,6 +35,12 @@ class Jobs(unittest.TestCase):
             else:
                 self.assertEqual(r['kind'], 'ids')
                 ia.check_allowed(reg, int(r['seed']), r['cell'], r['condition'], r['method'])
+
+    def test_every_gaussian_run_has_a_clean_control_on_its_pc(self):
+        rows = self.rows()
+        key = lambda r: (r['pc'], r['dataset'], r['seed'], r['condition'], r['method'])
+        clean = {key(r) for r in rows if r['cell'] == 'clean'}
+        self.assertTrue(all(key(r) in clean for r in rows if r['cell'].startswith('gaussian')))
 
     def test_script_shape(self):
         text = (HERE / 'run_my_jobs.ps1').read_text()
