@@ -69,6 +69,9 @@ try {
         $answer = Read-Host "Run the jobs above on $me now? Type yes to continue"
         if ($answer -ne 'yes') { Write-Host 'Nothing was run.'; return }
     }
+    $fixer = if ($Python) { $Python } else { 'D:/Research/DataHub/.venv/Scripts/python.exe' }
+    & $fixer -B (Join-Path $code 'tools/ids/recover_names.py') $base (Join-Path $cloud 'E6-IDS/Attacked-v1') 'D:/ResearchData/MHFL-IDS-Backups'
+    if ($LASTEXITCODE -ne 0) { throw 'Recovery of finished archives failed; nothing was removed' }
     foreach ($j in $mine) {
         if (Test-Done $j) { Write-Host "SKIP $($j.id): already done" -ForegroundColor Yellow; continue }
         Write-Host "START $($j.id)" -ForegroundColor Cyan

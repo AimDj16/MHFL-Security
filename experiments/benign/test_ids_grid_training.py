@@ -52,7 +52,7 @@ class Training(unittest.TestCase):
 
     def train(self, condition, method, cell, seed=307):
         out = Path(self.tmp.name) / ia.case_name('5g-nidd', seed, condition, method, cell)
-        if not out.with_suffix('.zip').exists():
+        if not Path(str(out) + '.zip').exists():
             args = SimpleNamespace(dataset='5g-nidd', seed=seed, condition=condition, method=method, cell=cell,
                                    rounds=ROUNDS, archive=None, preflight=False)
             kd, val, labels = self.server
@@ -107,6 +107,21 @@ class Training(unittest.TestCase):
         table = self.reg['attacks']['gaussian']['reference']['by_dataset_and_width']['5g-nidd']
         self.assertEqual(marks[0]['attack']['sigma_by_width'], {'8': table['8']})
         self.assertEqual(marks[2]['attack']['sigma_by_width'], table)
+
+    def test_pilot_names_keep_their_multiplier(self):
+        for cell in ('gaussian-30-m0.25', 'gaussian-30-m0.5'):
+            out = self.train('HOMO', 'FedAvg', cell, seed=17)
+            for end in ('.zip', '.zip.sha256', '-results.zip'):
+                self.assertTrue(Path(str(out) + end).exists(), cell + end)
+
+    def test_unfinished_run_of_another_revision_is_kept_and_started_again(self):
+        out = Path(self.tmp.name) / ia.case_name('5g-nidd', 29, 'HOMO', 'FedAvg', 'clean')
+        out.mkdir()
+        (out / 'manifest.json').write_text('{"commit": "old"}')
+        self.train('HOMO', 'FedAvg', 'clean', seed=29)
+        old, = out.parent.glob(out.name + '.superseded-*')
+        self.assertEqual((old / 'manifest.json').read_text(), '{"commit": "old"}')
+        self.assertTrue(Path(str(out) + '.zip').exists())
 
     def test_results_bundle_has_everything_except_checkpoints(self):
         from zipfile import ZipFile

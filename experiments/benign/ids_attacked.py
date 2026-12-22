@@ -23,6 +23,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -314,10 +315,11 @@ def round_rows(delivered, direction, benign):
 def seal(folder, run):
     files = {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in sorted(folder.rglob('*')) if p.is_file() and p.suffix not in ('.part', '.partial')}
-    dest = folder.with_suffix('.zip')
+    # Never with_suffix here: a name such as ...-m0.25 would lose its '.25'.
+    dest = folder.with_name(folder.name + '.zip')
     if dest.exists():
         fail('Archive already exists')
-    tmp = folder.with_suffix('.partial')
+    tmp = folder.with_name(folder.name + '.partial')
     with ZipFile(tmp, 'w', ZIP_DEFLATED, compresslevel=1) as z:
         for name in files:
             z.write(folder / name, name)
@@ -423,16 +425,18 @@ def execute(args, reg, data, inputs, env, out):
         print('PREFLIGHT OK', name, 'members', None if attack is None else list(attack.members),
               'groups', sorted(plan[0]), flush=True)
         return
-    out.mkdir(exist_ok=True)
     mark.update(condition=condition, method=method, cell=args.cell, registration=reg['id'],
                 attack=None if attack is None else attack.manifest())
     mark.pop('reference', None)
     mark.pop('reference_f1', None)
     path = out / 'manifest.json'
-    if path.exists():
-        if json.loads(path.read_text()) != json.loads(encode(mark)):
-            fail('Changed manifest')
-    else:
+    if path.exists() and json.loads(path.read_text()) != json.loads(encode(mark)):
+        # An unfinished run of another revision or setting is never continued. It is kept and a fresh one starts.
+        aside = out.with_name(f'{out.name}.superseded-{datetime.now():%Y%m%d-%H%M%S-%f}')
+        os.replace(out, aside)
+        print('Unfinished run from another revision kept as', aside.name, flush=True)
+    out.mkdir(exist_ok=True)
+    if not path.exists():
         save(path, mark)
     save(out / 'allocation.json', audit)
     if method in TIER:
