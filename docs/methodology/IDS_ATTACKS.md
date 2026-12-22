@@ -50,3 +50,7 @@ Evaluate with `tools/ids/pilot_direction.py` on the folder of archives. The Beni
 `experiments/benign/ids_tier_attacked.py` mirrors the clean `tier_matrix.one` loop. Three things differ, and each is a no-op without an attack: the working label array is swapped before a round's local training, attacked clients' submissions are replaced before aggregation, and a client record carries `sent_l2` when its update was changed. Setup, qualification, server inputs and checkpoint format are the clean pipeline's own code.
 
 Status: unverified against the archive. The loop is unit-tested with fakes only (labels swapped inside the window and restored after it, submissions replaced for members only, clean path unchanged). A same-PC clean control for each tier method must reproduce the archive checkpoints before any attacked tier run is trusted. Per-round conversion for tier methods is the mean over the three tier models.
+
+## Toward-Benign direction registered (2026-12-22)
+
+The rule in `IDS-TARGET-DIRECTION-PILOT-v1.json` was applied to the 16 pilot archives. Toward-Benign met the rule on both datasets (every run at least 1.0 pp, rounds 65-96); the registered directions did not and stay as the reported null. It is now an additional primary direction at 10, 20 and 30 percent. Confirmatory execution is still unauthorised. Caveats recorded in `IDS-ATTACKS-v1.json`: strong seed dependence on 5G-NIDD (about 6 to 91 pp), a narrow pass on ToN-IoT, and no clean baseline inside the rule.

@@ -124,12 +124,12 @@ class Building(unittest.TestCase):
         self.assertTrue(len(changed) > 0)
         self.assertTrue(np.all(self.labels[changed] == 2) and np.all(a.labels[changed] == 0))
 
-    def test_toward_benign_is_pilot_only_at_thirty_percent(self):
-        for seed, cell in ((42, 'label_toward_benign-30'), (211, 'label_toward_benign-30'),
-                           (17, 'label_toward_benign-10'), (29, 'label_toward_benign-20')):
+    def test_toward_benign_is_registered_at_every_level_but_confirmatory_stays_unauthorised(self):
+        for seed, cell in ((17, 'label_toward_benign-10'), (29, 'label_toward_benign-20'), (17, 'label_toward_benign-30')):
+            self.assertEqual(ia.check_allowed(self.reg, seed, cell, 'HS', 'FedAvg')[0], 'label_toward_benign')
+        for seed in (42, 211):
             with self.assertRaises(ValueError):
-                ia.check_allowed(self.reg, seed, cell, 'HS', 'FedAvg')
-        self.assertEqual(ia.check_allowed(self.reg, 17, 'label_toward_benign-30', 'HS', 'FedAvg')[0], 'label_toward_benign')
+                ia.check_allowed(self.reg, seed, 'label_toward_benign-30', 'HS', 'FedAvg')
 
     def test_direction_must_match_the_vocabulary(self):
         wrong = list(NAMES5G)

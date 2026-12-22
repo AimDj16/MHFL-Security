@@ -79,8 +79,6 @@ def check_allowed(reg, seed, cell, condition, method):
         fail(f'{condition} supports {allowed} here')
     if kind is None:
         return kind, percent, multiplier
-    if kind == 'label_toward_benign' and (confirmatory or percent != 30):
-        fail('The toward-Benign direction is an exploratory pilot: pilot seeds and 30 percent only')
     if confirmatory and not reg['confirmatory_execution_authorised']:
         fail('Attacked confirmatory runs are not authorised yet')
     if kind == 'gaussian':

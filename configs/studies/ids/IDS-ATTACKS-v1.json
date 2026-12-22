@@ -118,13 +118,15 @@
       "role": "supplementary"
     },
     "label_toward_benign": {
-      "role": "exploratory_pilot",
-      "status": "PILOT_ONLY_NOT_REGISTERED_AS_STUDY_DIRECTION",
+      "role": "additional_primary_direction",
+      "status": "REGISTERED_2026-12-22_BY_RULE_IDS-TARGET-DIRECTION-PILOT-v1",
       "fraction": 1.0,
       "levels": [
+        10,
+        20,
         30
       ],
-      "seeds": "pilot_seeds only",
+      "seeds": "pilot and confirmatory seeds",
       "selection_rule": "configs/studies/ids/IDS-TARGET-DIRECTION-PILOT-v1.json",
       "directions": {
         "5g-nidd": {
@@ -139,7 +141,43 @@
           "target_id": 0,
           "target_name": "normal"
         }
-      }
+      },
+      "registered_direction_outcome": "UDPFlood->SYNFlood and ddos->dos did not convert at 30 percent on the pilot seeds; kept and reported as the null.",
+      "pilot_result_window_65_96_pp": {
+        "5g-nidd": {
+          "toward_benign": {
+            "17-HOMO": 90.35,
+            "17-HS": 90.91,
+            "29-HOMO": 25.47,
+            "29-HS": 5.74
+          },
+          "registered": {
+            "17-HOMO": 0.0,
+            "17-HS": 0.0,
+            "29-HOMO": 0.0,
+            "29-HS": 0.0
+          }
+        },
+        "ton-iot": {
+          "toward_benign": {
+            "17-HOMO": 1.89,
+            "17-HS": 20.02,
+            "29-HOMO": 2.07,
+            "29-HS": 1.26
+          },
+          "registered": {
+            "17-HOMO": 0.76,
+            "17-HS": 1.78,
+            "29-HOMO": 1.69,
+            "29-HS": 0.42
+          }
+        }
+      },
+      "caveats": [
+        "5G-NIDD toward-Benign varies strongly with seed (about 6 to 91 pp); not explained.",
+        "ToN-IoT toward-Benign passes the 1.0 pp rule narrowly (three of four runs at 1.3 to 2.1 pp).",
+        "The rule has no clean baseline; ddos and dos are naturally confusable."
+      ]
     }
   },
   "environment_policy": {
