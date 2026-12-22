@@ -1,6 +1,6 @@
 {
   "id": "IDS-GRID-v1",
-  "status": "AUTHORISED_2026-12-22_GAUSSIAN_CELLS_WAIT_FOR_THE_MULTIPLIER",
+  "status": "AUTHORISED_2026-12-22",
   "registration": "configs/studies/ids/IDS-ATTACKS-v1.json",
   "datasets": [
     "5g-nidd",

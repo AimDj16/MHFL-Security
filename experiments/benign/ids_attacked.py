@@ -88,11 +88,11 @@ def check_allowed(reg, seed, cell, condition, method):
         fail('Attacked confirmatory runs are not authorised yet')
     if kind == 'gaussian':
         gauss = reg['attacks']['gaussian']
-        if gauss['sigma_multiplier'] is None:
+        if multiplier is not None:
             if not pilot or multiplier not in gauss['pilot_multipliers']:
-                fail('The Gaussian multiplier is unregistered; only pilot seeds may use pilot multipliers')
-        elif multiplier is not None:
-            fail('The multiplier is registered; omit it from the cell name')
+                fail('Only pilot seeds may use pilot multipliers; the study cell carries no suffix')
+        elif gauss['sigma_multiplier'] is None:
+            fail('The Gaussian multiplier is unregistered')
     return kind, percent, multiplier
 
 

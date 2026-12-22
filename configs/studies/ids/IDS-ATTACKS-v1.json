@@ -1,6 +1,6 @@
 {
   "id": "IDS-ATTACKS-v1",
-  "status": "AUTHORISED_2026-12-22_GAUSSIAN_MULTIPLIER_PENDING",
+  "status": "AUTHORISED_2026-12-22",
   "frozen_on": "2026-12-21",
   "domain": "ids",
   "datasets": [
@@ -107,7 +107,7 @@
     "gaussian": {
       "role": "reported_null_with_one_grid_cell",
       "sigma_mode": "fixed_per_width",
-      "sigma_multiplier": null,
+      "sigma_multiplier": 64.0,
       "pilot_multipliers": [
         0.25,
         0.5,
@@ -166,7 +166,15 @@
         "unchanged": "pilot seeds 17 and 29, HOMO FedAvg Large, 30 percent, rounds 65-96, the eligibility thresholds and the choice of the smallest eligible multiplier",
         "known_when_written": "5G-NIDD at 0.25, 0.5 and 1.0 on both seeds; ToN-IoT at 0.25 on both seeds. No attacked confirmatory run exists."
       },
-      "grid_level_note": "30 percent only. Multiplier 64 is proposed and is fixed only after the ToN-IoT pilot at 4 to 64 is read. No multiplier is eligible under the pilot rule on 5G-NIDD so far."
+      "grid_level_note": "30 percent only, multiplier 64.",
+      "multiplier_decision": {
+        "date": "2026-12-22",
+        "by": "owner amendment to the pilot rule",
+        "rule_outcome": "NONE ELIGIBLE. On 5G-NIDD the damage at 0.25 to 64 was at most 0.176 pp averaged over seeds 17 and 29, against a required 2.02 pp, and the rule needs both datasets.",
+        "choice": "64, the largest level tested, at 30 percent only, as a reported null",
+        "purpose": "Test whether noise that is harmless in HOMO becomes harmful in HM or HSM. It is not a calibrated attack.",
+        "known_when_written": "ToN-IoT at 0.25 to 4 on both seeds and 8 on seed 17 (at most 0.053 pp). ToN-IoT at 16 to 64 was still running. If HOMO collapses there at 64, say so and treat ToN-IoT Gaussian as a ceiling case."
+      }
     },
     "sign_flip": {
       "role": "primary_model_update_attack",
@@ -267,7 +275,7 @@
     "by": "owner",
     "on": "2026-12-22",
     "words": "I authorise the IDS grid",
-    "scope": "IDS-GRID-v1: 1,920 runs. Gaussian cells stay locked until the multiplier is registered.",
+    "scope": "IDS-GRID-v1: 1,920 runs. Gaussian unlocked at multiplier 64 on 2026-12-22 as proposed to and accepted by the owner.",
     "state_before": "No attacked confirmatory run existed."
   }
 }

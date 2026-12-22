@@ -73,12 +73,15 @@ class Cells(unittest.TestCase):
 
     def test_gaussian_multiplier_only_for_pilot_seeds_until_registered(self):
         ia.check_allowed(self.reg, 17, 'gaussian-30-m0.25', 'HS', 'FedAvg')
-        with self.assertRaisesRegex(ValueError, 'unregistered'):
+        with self.assertRaisesRegex(ValueError, 'Only pilot seeds'):
             ia.check_allowed(dict(self.reg, confirmatory_execution_authorised=True), 42, 'gaussian-30-m0.25', 'HS', 'FedAvg')
 
     def test_gaussian_without_a_suffix_needs_the_registered_multiplier(self):
+        reg = json.loads(json.dumps(self.reg))
+        self.assertEqual(reg['attacks']['gaussian']['sigma_multiplier'], 64)
+        reg['attacks']['gaussian']['sigma_multiplier'] = None
         with self.assertRaisesRegex(ValueError, 'unregistered'):
-            ia.check_allowed(self.reg, 17, 'gaussian-30', 'HOMO', 'FedAvg')
+            ia.check_allowed(reg, 17, 'gaussian-30', 'HOMO', 'FedAvg')
         reg = json.loads(json.dumps(dict(self.reg, confirmatory_execution_authorised=True)))
         reg['attacks']['gaussian']['sigma_multiplier'] = 0.5
         ia.check_allowed(reg, 42, 'gaussian-30', 'HOMO', 'FedAvg-Small')

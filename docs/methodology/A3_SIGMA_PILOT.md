@@ -99,3 +99,7 @@ Multipliers 4, 8, 16, 32 and 64 are added on the same pilot seeds. Thresholds, w
 | 29 | 0.004 | -0.011 | 0.194 | 0.176 | -0.068 |
 
 Attack records confirm that the noise was sent in all 96 rounds. At multiplier 64 the submitted updates had a median norm 47 times the honest one (seed 29). Independent noise on 9 of 30 clients therefore does not harm the HOMO model here at any tested level. The noise is not raised further.
+
+### IDS decision (22 December 2026)
+
+5G-NIDD seed 17 at 64 lost 0.374 pp and seed 29 lost -0.068 pp (mean 0.153). All eight levels are complete there and none reaches 2.02 pp, so no multiplier is eligible. By owner amendment the grid keeps one Gaussian cell, 30 percent at multiplier 64, as a reported null and to test whether heterogeneity turns harmless noise harmful. It was fixed while ToN-IoT 16 to 64 was still running.
