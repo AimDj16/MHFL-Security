@@ -14,6 +14,9 @@ from zipfile import ZipFile
 
 import numpy as np
 
+# 'checksum' is a SHA-256 over every stored array including the record's timing and host fields, so it
+# differs between machines even when everything else is byte-identical. It is not compared directly:
+# the other arrays are compared byte for byte and the record with noise removed.
 NOISE_NAMES = {'peak_gpu_bytes', 'seconds', 'elapsed', 'host', 'time', 'timestamp', 'context'}
 
 
@@ -53,7 +56,7 @@ def compare_member(blob_a, blob_b):
     with np.load(io.BytesIO(blob_a), allow_pickle=False) as a, np.load(io.BytesIO(blob_b), allow_pickle=False) as b:
         if set(a.files) != set(b.files):
             return dict(arrays_identical=False, record_identical=False, note='different array names')
-        names = sorted(n for n in a.files if n != 'record')
+        names = sorted(n for n in a.files if n not in ('record', 'checksum'))
         worst, same, why = 0.0, True, {}
         for n in names:
             x, y = a[n], b[n]

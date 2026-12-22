@@ -55,6 +55,16 @@ class Compare(unittest.TestCase):
         self.assertEqual(list(r['array_differences']), ['cpu'])
         self.assertTrue(r['record_identical'])
 
+    def test_checksum_over_timing_fields_is_not_a_difference_but_changed_weights_still_are(self):
+        def blob(w, seconds, checksum):
+            buf = io.BytesIO()
+            np.savez(buf, w=np.asarray(w, 'f4'), checksum=checksum, record=json.dumps(dict(round=0, round_s=seconds)))
+            return buf.getvalue()
+        same = self.run_pair(blob([1, 2], 1.0, 'aaa'), blob([1, 2], 9.0, 'bbb'))
+        self.assertTrue(same['arrays_identical'] and same['record_identical'])
+        changed = self.run_pair(blob([1, 2], 1.0, 'aaa'), blob([1, 2.5], 1.0, 'bbb'))
+        self.assertFalse(changed['arrays_identical'])
+
 
 if __name__ == '__main__':
     unittest.main()
