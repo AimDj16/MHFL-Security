@@ -3,6 +3,8 @@ import contextlib
 import io
 import json
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -55,8 +57,8 @@ class Plan(unittest.TestCase):
 
 class Runner(unittest.TestCase):
     def session(self, tmp, launch, **extra):
-        args = SimpleNamespace(pc='PC01', take=None, root=tmp, cloud=tmp / 'cloud', backup=tmp / 'backup', limit=3,
-                               dry_run=False, **extra)
+        args = SimpleNamespace(pc='PC01', take=None, root=tmp, cloud=tmp / 'cloud', backup=tmp / 'backup', dry_run=False,
+                               **dict(dict(limit=3, workers=1), **extra))
         with contextlib.redirect_stdout(io.StringIO()) as text:
             code = g.run(args, authorised(), tmp / 'work', launch)
         return code, text.getvalue()
@@ -98,6 +100,34 @@ class Runner(unittest.TestCase):
             self.assertEqual(len(list((t / 'cloud').rglob('*-results.zip'))), 3)
             self.assertFalse([p for p in (t / 'cloud').rglob('*.zip') if not p.name.endswith('-results.zip')])
             self.assertEqual(len(list((t / 'backup').rglob('*.zip'))), 3)
+
+    def test_two_workers_overlap_and_finish_every_run_once(self):
+        with tempfile.TemporaryDirectory() as t:
+            t, log, lock, now, peak = Path(t), [], threading.Lock(), [0], [0]
+            plain = self.make((), log)
+
+            def launch(args, row, out):
+                with lock:
+                    now[0] += 1
+                    peak[0] = max(peak[0], now[0])
+                time.sleep(0.05)
+                result = plain(args, row, out)
+                with lock:
+                    now[0] -= 1
+                return result
+            code, text = self.session(t, launch, limit=6, workers=2)
+            self.assertEqual((code, peak[0], len(log), len(set(log))), (0, 2, 6, 6))
+            status = json.loads((t / 'cloud/status/PC01.json').read_text())
+            self.assertEqual((status['finished'], status['current']), (6, None))
+            self.assertIn('2 at a time', text)
+
+    def test_an_exception_in_one_run_is_only_a_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            def launch(args, row, out):
+                raise OSError('disk')
+            code, text = self.session(Path(t), launch)
+            self.assertEqual(code, 1)
+            self.assertIn('disk', text)
 
     def test_unreachable_cloud_does_not_stop_the_grid(self):
         with tempfile.TemporaryDirectory() as t:

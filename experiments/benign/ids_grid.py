@@ -5,7 +5,7 @@ Seeds are finished in order, so an interrupted grid still leaves complete seeds.
 one ToN-IoT block per seed, and the configuration it gets moves with the seed, so no configuration depends on one PC.
 
   ids_grid.py plan                         print the whole plan as CSV
-  ids_grid.py run --pc PC01 --root R --cloud C --backup B [--as PC05] [--limit N] [--dry-run]
+  ids_grid.py run --pc PC01 --root R --cloud C --backup B [--as PC05] [--limit N] [--workers 2] [--dry-run]
 
 Clean controls may run at any time. Attacked cells run only once confirmatory execution is authorised in
 IDS-ATTACKS-v1.json, and Gaussian cells also need the registered multiplier. A failed cell is logged and the runner
@@ -20,7 +20,9 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -159,35 +161,62 @@ def run(args, reg, work, launch=worker):
             problem = deliver(work, name_of(r), r, args.cloud, args.backup)
             if problem:
                 copies[name_of(r)] = problem
-    stay_awake(True)
-    try:
-        for attempt in (1, 2):
-            for r in left:
-                name = name_of(r)
-                if finished(work, name) or (attempt == 2 and name not in failures):
-                    continue
-                write_status(work, args.cloud, args.pc, state(name))
-                print(f"{datetime.now():%H:%M:%S} START {name}", flush=True)
-                tick = time.time()
-                code, log = launch(args, r, work / name)
-                if code or not finished(work, name):
-                    lines = log.read_text(encoding='utf-8', errors='replace').strip().splitlines() if log.exists() else []
-                    failures[name] = lines[-1][:300] if lines else f'exit code {code}'
-                    print(f"{datetime.now():%H:%M:%S} FAILED {name}: {failures[name]}", flush=True)
-                    continue
+    guard, running = threading.Lock(), []
+
+    def one(r):
+        nonlocal done
+        name = name_of(r)
+        with guard:
+            if stop.is_set() or finished(work, name):
+                return
+            running.append(name)
+            write_status(work, args.cloud, args.pc, state(', '.join(running)))
+            print(f"{datetime.now():%H:%M:%S} START {name}", flush=True)
+        tick = time.time()
+        try:
+            code, log = launch(args, r, work / name)
+            ok = code == 0 and finished(work, name)
+            problem = deliver(work, name, r, args.cloud, args.backup) if ok else []
+        except Exception as e:  # one broken run must never end the night
+            ok, problem, code, log = False, [], repr(e), None
+        with guard:
+            running.remove(name)
+            if ok:
                 failures.pop(name, None)
                 done += 1
                 times[name] = round((time.time() - tick) / 60, 2)
-                problem = deliver(work, name, r, args.cloud, args.backup)
                 if problem:
                     copies[name] = problem
                     print('  COPY PROBLEM (run is safe here):', '; '.join(problem), flush=True)
                 print(f"{datetime.now():%H:%M:%S} DONE {name} {times[name]} min  [{done}/{len(todo)}]", flush=True)
+            else:
+                lines = log.read_text(encoding='utf-8', errors='replace').strip().splitlines() if log and log.exists() else []
+                failures[name] = lines[-1][:300] if lines else f'exit code {code}'
+                print(f"{datetime.now():%H:%M:%S} FAILED {name}: {failures[name]}", flush=True)
+            write_status(work, args.cloud, args.pc, state(', '.join(running) or None))
+
+    stop = threading.Event()
+    begun = time.time()
+    stay_awake(True)
+    try:
+        for attempt in (1, 2):
+            batch = [r for r in left if attempt == 1 or name_of(r) in failures]
+            with ThreadPoolExecutor(args.workers) as pool:
+                jobs = [pool.submit(one, r) for r in batch]
+                try:
+                    for job in jobs:
+                        job.result()
+                except KeyboardInterrupt:
+                    stop.set()
+                    raise
             if not failures:
                 break
     finally:
         stay_awake(False)
         write_status(work, args.cloud, args.pc, state(None))
+    if times:
+        print(f'{len(times)} runs in {(time.time() - begun) / 60:.1f} min with {args.workers} at a time: '
+              f'{(time.time() - begun) / 60 / len(times):.2f} min per run')
     print(f'{args.pc}: {done}/{len(todo)} finished, {len(failures)} failed, {len(copies)} copy problems')
     return 1 if failures else 0
 
@@ -201,6 +230,7 @@ def main(argv=None):
     p.add_argument('--cloud', type=Path)
     p.add_argument('--backup', type=Path)
     p.add_argument('--limit', type=int)
+    p.add_argument('--workers', type=int, default=1, choices=(1, 2, 3, 4), help='runs at the same time on the GPU')
     p.add_argument('--dry-run', action='store_true')
     args = p.parse_args(argv)
     reg = ia.load_registration()

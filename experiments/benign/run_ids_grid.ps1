@@ -2,6 +2,7 @@
 param(
     [string]$As,
     [int]$Limit = 0,
+    [ValidateRange(1,4)][int]$Workers = 1,
     [switch]$DryRun,
     [switch]$Yes,
     [string]$Python
@@ -31,6 +32,7 @@ if (Test-Path -LiteralPath $cloud -PathType Container) {
     Write-Host 'OneDrive folder not found. Results stay on this PC and D: and can be copied later.' -ForegroundColor Yellow
 }
 if ($As) { $common += @('--as',$As) }
+$common += @('--workers',$Workers)
 if ($Limit -gt 0) { $common += @('--limit',$Limit) }
 Push-Location $PSScriptRoot
 $started = $false
