@@ -46,6 +46,8 @@ try {
         $answer = Read-Host "Start these runs on $pc now? Type yes to continue"
         if ($answer -ne 'yes') { Write-Host 'Nothing was run.'; return }
     }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $code 'tools/jobs/check_ready.ps1') -Python $Python -Fix
+    if ($LASTEXITCODE -ne 0) { throw 'This PC is not ready. Fix the red lines above, then run the same command again.' }
     $lock = [IO.File]::Open((Join-Path $root 'IDS-attacks.queue.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
     $log = Join-Path $root ("IDS-GRID-$pc-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
     Start-Transcript -Path $log -NoClobber
