@@ -1,7 +1,7 @@
 {
   "id": "IMG-GRID-v1",
   "policy": "IMG-POLICY-v1.1",
-  "status": "WRITTEN_2026-12-22_GAUSSIAN_LOCKED",
+  "status": "GAUSSIAN_REGISTERED_2026-12-23",
   "datasets": [
     "cifar10",
     "fashion-mnist"
@@ -39,8 +39,8 @@
       "FedRolex"
     ]
   },
-  "gaussian_multiplier": null,
-  "gaussian_multiplier_note": "null keeps every Gaussian run locked. Set once from IMG-PILOT-v2 by the rule in A3_SIGMA_PILOT.md; 64 if no level is eligible.",
+  "gaussian_multiplier": 64,
+  "gaussian_multiplier_note": "Smallest eligible level of IMG-PILOT-v2 under the unchanged rule in A3_SIGMA_PILOT.md. Read on 2026-12-23. See IMG-PILOT-v2-RESULT.json.",
   "events": {
     "cifar10": {
       "source": 1,

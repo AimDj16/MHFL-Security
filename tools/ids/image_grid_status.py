@@ -35,7 +35,7 @@ def summary(folder, now=None):
         age = (now - datetime.fromisoformat(s['updated'])).total_seconds() / 60
         collapsed |= set(s['collapsed'])
         minutes += s['minutes'].values()
-        limit = 300
+        limit = 150
         what = 'stopped' if s['current'] is None else 'running ' + s['current'][9:]
         lines.append(f"{s['pc']} {s['finished_here']:>3} done, updated {age:.0f} min ago, {what}"
                      f"{'  <-- CHECK THIS PC' if s['current'] is None or age > limit else ''}")

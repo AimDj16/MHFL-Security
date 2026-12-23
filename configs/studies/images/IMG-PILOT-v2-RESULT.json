@@ -1,0 +1,75 @@
+{
+  "id": "IMG-PILOT-v2-RESULT",
+  "read": "2026-12-23",
+  "setting": "HOMO FedAvg width 8, 30 percent, rounds 65-96, mean of seeds 17 and 29",
+  "measure": "D = clean minus attacked macro-F1 (pp); moved = change in source-to-target rate (pp)",
+  "clean_seed_gap_pp": {
+    "cifar10": 0.47,
+    "fashion-mnist": 0.08
+  },
+  "needed_D": 2.0,
+  "results": {
+    "gaussian-m1": {
+      "cifar10": {
+        "D": -0.24
+      },
+      "fashion-mnist": {
+        "D": -0.09
+      }
+    },
+    "gaussian-m4": {
+      "cifar10": {
+        "D": 0.27
+      },
+      "fashion-mnist": {
+        "D": -0.09
+      }
+    },
+    "gaussian-m16": {
+      "cifar10": {
+        "D": 4.78
+      },
+      "fashion-mnist": {
+        "D": 0.85
+      }
+    },
+    "gaussian-m64": {
+      "cifar10": {
+        "D": 28.84,
+        "R": 0.639
+      },
+      "fashion-mnist": {
+        "D": 6.86,
+        "R": 0.926
+      }
+    },
+    "label_random": {
+      "cifar10": {
+        "D": 10.23
+      },
+      "fashion-mnist": {
+        "D": 12.4
+      }
+    },
+    "label_targeted": {
+      "cifar10": {
+        "D": 2.88,
+        "moved": 30.8
+      },
+      "fashion-mnist": {
+        "D": 2.31,
+        "moved": 23.4
+      }
+    },
+    "sign_flip": {
+      "cifar10": {
+        "D": 10.42
+      },
+      "fashion-mnist": {
+        "D": 2.18
+      }
+    }
+  },
+  "decision": "Multiplier 64. 1 and 4 fail on both datasets, 16 fails on Fashion-MNIST, 64 passes on both. Levels between 16 and 64 were not tested.",
+  "note": "Pilot seeds never enter the confirmatory analysis. The grid had started its other cells before this was read; no Gaussian grid run existed."
+}
