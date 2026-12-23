@@ -36,16 +36,18 @@ CONFIGS = ([(c, m) for c in ('HOMO', 'HS') for m in ('FedAvg-Small', 'FedAvg-Med
 DOSED = ('label_random', 'label_toward_benign', 'sign_flip')  # harmful on the pilot seeds: full dose response
 NULLS = ('label_targeted', 'gaussian')                        # harmless on the pilot seeds: one cell each
 CELLS = (['clean'] + [f'{k}-30' for k in DOSED + NULLS] + [f'{k}-{p}' for p in (20, 10) for k in DOSED])
+BOOSTED = ['boosted_target-30']                               # IDS-BOOST-v1: a separate small grid, --part boost
 SIZE_GB = {'5g-nidd': 0.03, 'ton-iot': 0.30}  # one finished run: folder plus full archive
 
 
-def plan(reg):
+def plan(reg, part='main'):
+    cells = {'main': CELLS, 'boost': BOOSTED}[part]
     rows = []
     for step, seed in enumerate(reg['confirmatory_seeds']):
         for n, pc in enumerate(PCS):
             for d, shift in (('5g-nidd', 0), ('ton-iot', 8)):
                 condition, method = CONFIGS[(n + shift + 5 * step) % len(CONFIGS)]
-                rows += [dict(pc=pc, dataset=d, seed=seed, condition=condition, method=method, cell=c) for c in CELLS]
+                rows += [dict(pc=pc, dataset=d, seed=seed, condition=condition, method=method, cell=c) for c in cells]
     return rows
 
 
@@ -132,7 +134,7 @@ def worker(args, row, out):
 
 
 def run(args, reg, work, launch=worker):
-    mine = [r for r in plan(reg) if r['pc'] == (args.take or args.pc)]
+    mine = [r for r in plan(reg, getattr(args, 'part', 'main')) if r['pc'] == (args.take or args.pc)]
     waiting = [r for r in mine if locked(reg, r)]
     todo = [r for r in mine if not locked(reg, r)]
     left = [r for r in todo if not finished(work, name_of(r))]
@@ -226,6 +228,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument('action', choices=('plan', 'run'))
     p.add_argument('--pc', choices=PCS)
+    p.add_argument('--part', choices=('main', 'boost'), default='main')
     p.add_argument('--as', dest='take', choices=PCS, help='run the share of another PC')
     p.add_argument('--root', type=Path)
     p.add_argument('--cloud', type=Path)
@@ -236,14 +239,14 @@ def main(argv=None):
     args = p.parse_args(argv)
     reg = ia.load_registration()
     if args.action == 'plan':
-        rows = plan(reg)
+        rows = plan(reg, args.part)
         writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
         return 0
     if not args.pc or not args.root:
         p.error('run needs --pc and --root')
-    return run(args, reg, args.root / 'IDS-GRID-v1')
+    return run(args, reg, args.root / ('IDS-GRID-v1' if args.part == 'main' else 'IDS-BOOST-v1'))
 
 
 if __name__ == '__main__':

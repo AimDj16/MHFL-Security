@@ -1,0 +1,32 @@
+{
+  "id": "TARGETED-MODEL-POISONING-v1",
+  "status": "ACTIVATED_BY_OWNER_2026-12-23",
+  "planned_in": "docs/methodology/IMAGE192_POLICY.md v1.0, Stage 1 (20 December 2026): 'Sign flipping remains supplementary and class-targeted model poisoning remains conditional, outside the primary matrix.'",
+  "role": "supplementary attack; completes the design of data or model poisoning by targeted or untargeted aim",
+  "definition": {
+    "training": "attacked clients train on the targeted labels of the matching data attack, every eligible row",
+    "submission": "base + factor x (local - base) in rounds 1 to 96; honest afterwards",
+    "factor": "1 / attacker share = 100 / 30 = 3.33",
+    "factor_reason": "Fixed by design, not tuned on any result. With equal client weights it is the full model-replacement scale: the attackers' mean change enters the average with weight one."
+  },
+  "directions": {
+    "cifar10": "automobile to truck (as label_targeted)",
+    "fashion-mnist": "Pullover to Coat (as label_targeted)",
+    "5g-nidd and ton-iot": "UDPFlood or ddos to Benign (as label_toward_benign)"
+  },
+  "cell": "30 percent of clients only",
+  "design": "all four datasets, 16 configurations, seeds 42, 211, 307, 509, 701; 160 image and 160 IDS runs; clean runs of the same seeds are shared with the main grids",
+  "comparisons": [
+    "against clean: damage and target-class rate (images) or evasion (IDS), rounds 65 to 96",
+    "against the matching unboosted data attack: what the enlarged submission adds",
+    "H1 and H2 contrasts as for the other attacks, reported as supplementary"
+  ],
+  "rules": "collapse, weak-cell, seed and reporting rules of image policy v1.1 apply in both domains",
+  "attacker_knowledge": "the number of registered clients and of colluding clients; no honest update is seen",
+  "known_when_activated": "image pilot results on seeds 17 and 29; IDS pilots; run status and collapses of both grids. No damage of an attacked grid run had been read.",
+  "limitations": [
+    "In HS and HSM some attacked clients hold no source-class row. They still enlarge an honest change. Report how many.",
+    "The enlarged change would probably be noticed by a size check. No defence is used.",
+    "Not a backdoor: no trigger. Trigger-based attacks are left to future work."
+  ]
+}

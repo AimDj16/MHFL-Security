@@ -23,8 +23,8 @@ def summary(folder, now=None):
     rows = g.plan(reg)
     done, _ = g.Cloud(folder, 'PC01').read(rows)
     lines = []
-    for title, test in [(f'Seed {s}', lambda r, s=s: r['seed'] == s and r['cell'] not in g.PLACED) for s in reg['seeds']] + \
-                       [('Placement test', lambda r: r['cell'] in g.PLACED)]:
+    for title, test in [(f'Seed {s}', lambda r, s=s: r['seed'] == s and r['cell'] in g.CELLS) for s in reg['seeds']] + \
+                       [('Boosted target', lambda r: r['cell'] in g.BOOSTED), ('Placement test', lambda r: r['cell'] in g.PLACED)]:
         part = [r for r in rows if test(r)]
         lines.append(f"{title:<15}{sum(g.name_of(r) in done for r in part):>4}/{len(part)}"
                      f"{'  (Gaussian runs locked)' if any(g.locked(reg, r) for r in part) else ''}")

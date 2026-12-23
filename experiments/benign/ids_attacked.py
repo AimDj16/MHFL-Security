@@ -29,12 +29,13 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 import numpy as np
 
+from boosting import Boosted
 from unified_attacks import UnifiedAttack, study_spec, AttackSpec
 
 REGISTRATION = Path(__file__).resolve().parents[2] / 'configs/studies/ids/IDS-ATTACKS-v1.json'
 CONDITIONS = ('HOMO', 'HS', 'HM', 'HSM')
-KINDS = ('label_random', 'label_targeted', 'label_toward_benign', 'sign_flip', 'gaussian')
-TARGETED = ('label_targeted', 'label_toward_benign')
+KINDS = ('label_random', 'label_targeted', 'label_toward_benign', 'sign_flip', 'gaussian', 'boosted_target')
+TARGETED = ('label_targeted', 'label_toward_benign', 'boosted_target')
 IMPLEMENTED = ('FedAvg', 'HeteroFL', 'FedRolex')
 TIER = ('ClusterFedAvg', 'FedDF', 'DCFL-S4')
 # Homogeneous FedAvg references: every client trains the full model of one capacity.
@@ -64,7 +65,7 @@ def parse_cell(cell):
     """'clean', 'label_random-30', 'label_targeted-30', 'label_toward_benign-30', 'sign_flip-30' or 'gaussian-30-m0.25'."""
     if cell == 'clean':
         return None, None, None
-    match = re.fullmatch(r'(label_random|label_targeted|label_toward_benign|sign_flip)-(10|20|30)|gaussian-(10|20|30)(?:-m(0\.25|0\.5|1\.0|4|8|16|32|64))?', cell)
+    match = re.fullmatch(r'(label_random|label_targeted|label_toward_benign|sign_flip|boosted_target)-(10|20|30)|gaussian-(10|20|30)(?:-m(0\.25|0\.5|1\.0|4|8|16|32|64))?', cell)
     if not match:
         fail('Unknown cell: ' + cell)
     if match.group(1):
@@ -161,7 +162,7 @@ def build_attack(reg, dataset, seed, cell, widths, ids, labels, names, trained_w
     window = tuple(reg['poison_round_index_window'])
     fields = {}
     owner = None
-    if kind.startswith('label'):
+    if kind.startswith('label') or kind in TARGETED:
         owner = np.full(len(labels), -1, dtype='<i4')
         for i, rows in enumerate(ids):
             owner[rows] = i
@@ -178,8 +179,9 @@ def build_attack(reg, dataset, seed, cell, widths, ids, labels, names, trained_w
                                                           sigma=sigma_for(reg, dataset, multiplier, w)), strata, seed)
                               for w in sorted({int(w) for w in trained})}, trained)
     spec = study_spec('label_targeted' if kind in TARGETED else kind, percent, window, **fields)
-    return UnifiedAttack(spec, strata_from_widths(widths), seed, owner=owner,
-                         labels=np.asarray(labels) if owner is not None else None)
+    attack = UnifiedAttack(spec, strata_from_widths(widths), seed, owner=owner,
+                           labels=np.asarray(labels) if owner is not None else None)
+    return Boosted(attack) if kind == 'boosted_target' else attack
 
 
 def delta_l2(local, base):

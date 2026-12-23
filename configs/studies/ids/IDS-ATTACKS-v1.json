@@ -241,6 +241,30 @@
         "ToN-IoT toward-Benign passes the 1.0 pp rule narrowly (three of four runs at 1.3 to 2.1 pp).",
         "The rule has no clean baseline; ddos and dos are naturally confusable."
       ]
+    },
+    "boosted_target": {
+      "role": "planned_supplementary_targeted_model_poisoning",
+      "status": "REGISTERED_2026-12-23",
+      "record": "configs/studies/attacks/TARGETED-MODEL-POISONING-v1.json",
+      "fraction": 1.0,
+      "levels": [
+        30
+      ],
+      "factor": "1 / attacker share = 100 / percent",
+      "directions": {
+        "5g-nidd": {
+          "source_id": 2,
+          "source_name": "UDPFlood",
+          "target_id": 0,
+          "target_name": "Benign"
+        },
+        "ton-iot": {
+          "source_id": 2,
+          "source_name": "ddos",
+          "target_id": 0,
+          "target_name": "normal"
+        }
+      }
     }
   },
   "environment_policy": {

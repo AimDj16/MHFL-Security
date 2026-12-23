@@ -22,6 +22,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 
 import image_grid as grid
+from boosting import boost, factor_for
 from image_attacks import ImageAttack
 from image_pilot import SignFlip
 
@@ -62,6 +63,22 @@ class WidthSigma(ImageAttack):
         return out
 
 
+class BoostedTarget(ImageAttack):
+    """A2 whose attacked clients also enlarge their submitted change by 1 / attacker share."""
+    submits = True
+
+    def __init__(self, percent, source, target, owner, strata, labels, seed):
+        super().__init__(dict(kind='A2', percent=percent, fraction=1.0, source=source, target=target),
+                         owner, strata, labels, seed)
+        self.factor = factor_for(percent)
+        self.config = dict(self.config, kind='boosted_target', boost_factor=self.factor)
+
+    def submission(self, base, local, client, round_index):
+        if client not in self.members or round_index >= 96:
+            return local
+        return boost(base, local, self.factor)
+
+
 def place(attack, stratum, original):
     """Keep only the attackers of one size: the first three of its registered order (built from the 30 percent set)."""
     group, strata = stratum
@@ -97,8 +114,9 @@ def build(reg, dataset, seed, cell, mark, widths, labels, classes):
         e = reg['events'][dataset]
         if classes[e['source']] != e['source_name'] or classes[e['target']] != e['target_name']:
             raise ValueError('Registered event does not match the class names')
-        a = ImageAttack(dict(kind='A2', percent=size, fraction=1.0, source=e['source'], target=e['target']),
-                        owner, strata, labels, seed)
+        a = (BoostedTarget(size, e['source'], e['target'], owner, strata, labels, seed) if kind == 'boosted_target' else
+             ImageAttack(dict(kind='A2', percent=size, fraction=1.0, source=e['source'], target=e['target']),
+                         owner, strata, labels, seed))
     return place(a, ({'small': 0, 'large': 2}[where], strata), labels) if where else a
 
 
@@ -143,7 +161,7 @@ def trajectory(folder, seed, data, mark, widths, groups, env, limit=192, attack=
         for w, engine in engines.items():
             rows.update(engine.train(bases[w], r, p.SETTING))
         local = [diagnostic(i, w, rows[i][0], bases[w], rows[i][1], sizes[i]) for i, w in enumerate(widths)]
-        if attack is not None and attack.kind == 'A3':
+        if attack is not None and (attack.kind == 'A3' or getattr(attack, 'submits', False)):
             rows = {i: (attack.submission(bases[widths[i]], v, i, r), loss) for i, (v, loss) in rows.items()}
             for i, w in enumerate(widths):
                 local[i]['submitted_l2'] = diagnostic(i, w, rows[i][0], bases[w], rows[i][1], sizes[i])['update_l2']

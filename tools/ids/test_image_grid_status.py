@@ -26,7 +26,7 @@ class Status(unittest.TestCase):
             (t / 'status/PC17.json').write_text(json.dumps(dict(pc='PC17', updated='2026-12-23T10:00:00', current=None,
                 finished_here=2, failures={a: 'boom'}, copy_problems={}, minutes={a: 50, b: 60}, collapsed=[b])))
             text = '\n'.join(s.summary(t, datetime(2026, 12, 23, 11)))
-            for part in ('Seed 42           2/288', 'TOTAL             2/1560', 'PC17   2 done, updated 60 min ago, stopped  <-- CHECK',
+            for part in ('Seed 42           2/288', 'TOTAL             2/1720', 'PC17   2 done, updated 60 min ago, stopped  <-- CHECK',
                          'FAILED', 'COLLAPSED'):
                 self.assertIn(part, text)
             out = s.compare(t)

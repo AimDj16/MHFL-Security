@@ -58,11 +58,13 @@
   "sigma_reference": "configs/studies/images/IMG-SIGMA-PER-WIDTH-v1.json",
   "runs": {
     "main": 1440,
+    "boosted_target": 160,
     "placement": 120,
-    "total": 1560
+    "total": 1720
   },
   "clean_runs": "Every seed gets fresh clean runs, 42 and 211 too, so attacked and clean runs share code and PCs. This replaces reuse of the frozen clean runs (allowed by policy v1.1, which requires a repeat before any reuse). The frozen runs remain as a check.",
-  "order": "Seed by seed. In each seed FedRolex comes last. The placement test follows the five seeds.",
+  "order": "Seed by seed. In each seed FedRolex comes last. The boosted targeted flip follows the five seeds, then the placement test.",
   "allocation": "Each phase is dealt in equal shares over PC01 to PC24. A PC that has finished its share takes unstarted runs of the same phase from others, using claim files in OneDrive. Two PCs may sometimes run the same cell; both results are kept and must agree.",
-  "kept": "All 193 checkpoints in the full archive on the PC and its D: drive. OneDrive gets results only: confusion matrices, class scores, client diagnostics, server decisions, attack record."
+  "kept": "All 193 checkpoints in the full archive on the PC and its D: drive. OneDrive gets results only: confusion matrices, class scores, client diagnostics, server decisions, attack record.",
+  "boosted_target": "configs/studies/attacks/TARGETED-MODEL-POISONING-v1.json"
 }

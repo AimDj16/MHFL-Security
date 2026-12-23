@@ -175,6 +175,28 @@ class Joined(unittest.TestCase):
         self.assertEqual({widths[i] for i in a.members}, {4, 8, 16})
         self.assertIs(a.submission(zero, zero, a.members[0], 96), zero)
 
+    def test_boosted_target_is_the_targeted_flip_with_a_larger_change(self):
+        plain, a = attack('label_targeted-30', 'HeteroFL'), attack('boosted_target-30', 'HeteroFL')
+        self.assertEqual(a.members, plain.members)
+        np.testing.assert_array_equal(a.labels, plain.labels)
+        zero, one = {'k': np.zeros(3, 'f4')}, {'k': np.ones(3, 'f4')}
+        for i in range(30):
+            sent = a.submission(zero, one, i, 95)
+            if i in a.members:
+                np.testing.assert_allclose(sent['k'], 100 / 30, rtol=1e-6)
+            else:
+                self.assertIs(sent, one)
+        self.assertIs(a.submission(zero, one, a.members[0], 96), one)
+        self.assertEqual(a.manifest()['config']['boost_factor'], 100 / 30)
+        for method in ('ClusterFedAvg', 'DCFL-S4'):
+            x, y = self.folder('p' + method), self.folder('q' + method)
+            joined(x, method, 1, 'label_targeted-30')
+            h = joined(y, method, 1, 'boosted_target-30')
+            self.assertNotEqual(night.signature(tensors(x, 1)), night.signature(tensors(y, 1)))
+            for i, c in enumerate(h[1]['clients']):
+                want = 100 / 30 if i in a.members else 1
+                self.assertAlmostEqual(c['submitted_l2'] / c['update_l2'], want, places=4)
+
     def test_placement_uses_three_clients_of_one_size(self):
         balanced = attack('label_random-10', 'HeteroFL')
         for kind in ('label_random', 'sign_flip'):

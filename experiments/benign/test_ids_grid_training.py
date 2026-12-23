@@ -63,7 +63,7 @@ class Training(unittest.TestCase):
 
     def test_all_configurations_record_every_delivered_capacity(self):
         for condition, method in g.CONFIGS:
-            for cell in ('clean', 'gaussian-30', 'label_toward_benign-30'):
+            for cell in ('clean', 'gaussian-30', 'label_toward_benign-30', 'boosted_target-30'):
                 with self.subTest(condition=condition, method=method, cell=cell):
                     out = self.train(condition, method, cell)
                     with gzip.open(out / 'delivered.jsonl.gz', 'rt') as f:
@@ -80,12 +80,15 @@ class Training(unittest.TestCase):
             with self.subTest(condition=condition, method=method):
                 clean = np.load(self.train(condition, method, 'clean') / 'round-000.npz')
                 keys = [k for k in clean.files if k not in ('record', 'cpu', 'gpu')]
-                for cell in ('gaussian-30', 'label_toward_benign-30'):
+                for cell in ('gaussian-30', 'label_toward_benign-30', 'boosted_target-30'):
                     out = self.train(condition, method, cell)
                     start, end = np.load(out / 'round-000.npz'), np.load(out / 'round-001.npz')
                     self.assertTrue(all(np.array_equal(clean[k], start[k]) for k in keys))
                     after = np.load(self.train(condition, method, 'clean') / 'round-001.npz')
                     self.assertFalse(all(np.array_equal(after[k], end[k]) for k in keys))
+                plain = np.load(self.train(condition, method, 'label_toward_benign-30') / 'round-001.npz')
+                boosted = np.load(self.train(condition, method, 'boosted_target-30') / 'round-001.npz')
+                self.assertFalse(all(np.array_equal(plain[k], boosted[k]) for k in keys))
 
     def test_small_and_medium_references_follow_the_e60k_slice(self):
         for method, width in (('FedAvg-Small', 8), ('FedAvg-Medium', 16)):

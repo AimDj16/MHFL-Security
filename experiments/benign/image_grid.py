@@ -3,7 +3,7 @@
   image_grid.py plan                      print every run as CSV
   image_grid.py run --pc PC17 --repo HUB --root DATA --work FOLDER [--cloud C] [--backup B] [--limit N] [--dry-run]
 
-Seeds are completed in order, FedRolex last in each seed, the placement test after all seeds. A PC does its own share of
+Seeds are completed in order, FedRolex last in each seed, then the boosted targeted flip, then the placement test. A PC does its own share of
 a phase, then helps with unstarted runs of that phase. Claims are empty files in OneDrive. OneDrive can lag, so two PCs
 may repeat a run; that costs time but no correctness. Without OneDrive a PC does only its own share.
 """
@@ -26,7 +26,8 @@ WIDTH = {'FedAvg-Small': 4, 'FedAvg-Medium': 8, 'FedAvg-Large': 16}
 CELLS = ['clean', 'label_random-30', 'sign_flip-30', 'label_targeted-30', 'label_random-20', 'sign_flip-20',
          'label_random-10', 'sign_flip-10', 'gaussian-30']
 PLACED = [f'{k}-10-{w}' for k in ('label_random', 'sign_flip') for w in ('large', 'small')]
-CELL = re.compile(r'(label_random|sign_flip|label_targeted|gaussian)-(10|20|30)(?:-(large|small))?')
+BOOSTED = ['boosted_target-30']
+CELL = re.compile(r'(label_random|sign_flip|label_targeted|gaussian|boosted_target)-(10|20|30)(?:-(large|small))?')
 STALE = timedelta(hours=5)
 MAX_CLAIMS = 3
 MIN_FREE_GB = 12
@@ -48,7 +49,7 @@ def sigma_reference():
 
 def parse(cell):
     m = CELL.fullmatch(cell)
-    if not m or (m[3] and cell not in PLACED) or (not m[3] and cell not in CELLS):
+    if not m or (m[3] and cell not in PLACED) or (not m[3] and cell not in CELLS + BOOSTED):
         raise ValueError('Unknown cell: ' + cell)
     return m[1], int(m[2]), m[3]
 
@@ -69,6 +70,8 @@ def plan(reg):
         for last in (False, True):
             phases.append([r for c, m in configs if (m == 'FedRolex') == last for d in reg['datasets']
                            for r in block(d, s, c, m, CELLS)])
+    for s in reg['seeds']:
+        phases.append([r for c, m in configs for d in reg['datasets'] for r in block(d, s, c, m, BOOSTED)])
     for s in reg['seeds']:
         phases.append([r for m in ('HeteroFL', 'ClusterFedAvg', 'FedRolex') for d in reg['datasets']
                        for r in block(d, s, 'HM', m, PLACED)])

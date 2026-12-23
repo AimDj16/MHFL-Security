@@ -18,8 +18,9 @@ NOW = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
 class Plan(unittest.TestCase):
     def test_matches_the_policy(self):
         policy = json.loads((g.CONFIG / 'IMG-POLICY-v1.1.json').read_text(encoding='utf8'))
-        main = [r for r in ROWS if r['cell'] not in g.PLACED]
-        self.assertEqual((len(main), len(ROWS) - len(main), len({g.name_of(r) for r in ROWS})), (1440, 120, 1560))
+        main = [r for r in ROWS if r['cell'] in g.CELLS]
+        kinds = [sum(r['cell'] in c for r in ROWS) for c in (g.CELLS, g.BOOSTED, g.PLACED)]
+        self.assertEqual((kinds, len({g.name_of(r) for r in ROWS})), ([1440, 160, 120], 1720))
         self.assertEqual(policy['seeds_in_order'], REG['seeds'])
         want = {'clean' if k == 'clean' else f'{k}-{p}' for k, v in policy['cells'].items() for p in v}
         self.assertEqual(want, set(g.CELLS))
@@ -34,7 +35,7 @@ class Plan(unittest.TestCase):
             self.assertEqual(e, [REG['events'][d]['source'], REG['events'][d]['target']])
 
     def test_order_and_equal_shares(self):
-        keys = [(r['cell'] in g.PLACED, REG['seeds'].index(r['seed']), r['cell'] not in g.PLACED and r['method'] == 'FedRolex')
+        keys = [((r['cell'] in g.BOOSTED) + 2 * (r['cell'] in g.PLACED), REG['seeds'].index(r['seed']), r['cell'] in g.CELLS and r['method'] == 'FedRolex')
                 for r in ROWS]
         self.assertEqual(keys, sorted(keys))
         share = collections.Counter((r['phase'], r['pc']) for r in ROWS)
