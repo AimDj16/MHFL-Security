@@ -28,5 +28,12 @@
     "In HS and HSM some attacked clients hold no source-class row. They still enlarge an honest change. Report how many.",
     "The enlarged change would probably be noticed by a size check. No defence is used.",
     "Not a backdoor: no trigger. Trigger-based attacks are left to future work."
-  ]
+  ],
+  "early_look_2026-12-23": {
+    "by": "owner",
+    "runs": "the ten PC02 blocks at 30 percent: clean, label_toward_benign and boosted_target",
+    "tool": "tools/ids/boost_read.py",
+    "fixed_before": "attack, factor, share, seeds, measures, hypotheses, collapse and reporting rules",
+    "consequence": "none for the design: all 160 IDS and 160 image runs go ahead unchanged whatever the ten runs show"
+  }
 }
