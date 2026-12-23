@@ -5,5 +5,27 @@
   "grid": "IDS-GRID-v1 at commit c2d08b462c1f53d955374ded55e15c9d450026e5; no code or run changes",
   "rule": "Section 'Collapse rule' of docs/methodology/IMAGE192_POLICY_v1.1.md",
   "state_when_written": "Two collapses were known from a weight diagnostic: ToN-IoT seed 42 HSM HeteroFL sign_flip at 20 percent (round 60) and 30 percent (round 50). No attacked grid damage had been summarised.",
-  "evidence_location": "Collapsed runs send no results archive. Their checkpoints exist only in MHFL-results/IDS-GRID-v1 on the PC that ran them and must not be deleted."
+  "evidence_location": "Collapsed runs send no results archive. Their checkpoints exist only in MHFL-results/IDS-GRID-v1 on the PC that ran them and must not be deleted.",
+  "clarification_2026-12-23": {
+    "text": "A run that stops twice at the same point because a recorded update or weight norm overflows to infinity counts as collapsed when the server weights were growing without bound in the rounds before. The weights themselves may still be finite in that round.",
+    "applies_to": "ToN-IoT seed 701 HSM FedRolex sign_flip at 20 percent (PC01). It stopped twice after round 79 with 'Out of range float values are not JSON compliant: inf'.",
+    "evidence": "tools/ids/collapse_check.py on the 12 stopped runs: largest server weight 1.9e-1 in round 1, 4.2 in round 69, 2.6e2 in round 78, 4.5e8 in round 79. The other 11 runs show the same runaway growth.",
+    "stopped_runs_so_far": {
+      "211 ClusterFedAvg 30": 34,
+      "211 DCFL-S4 30": 44,
+      "211 FedDF 20": 75,
+      "211 FedDF 30": 37,
+      "42 ClusterFedAvg 30": 39,
+      "42 FedRolex 20": 68,
+      "42 FedRolex 30": 54,
+      "42 HeteroFL 20": 59,
+      "42 HeteroFL 30": 49,
+      "701 FedRolex 20": 79,
+      "701 FedRolex 30": 90,
+      "701 HeteroFL 30": 87
+    },
+    "stopped_runs_note": "ToN-IoT, HSM, sign_flip; value is the last saved round. Seed 42 ClusterFedAvg 30 had stopped once; its second attempt on PC06 was pending.",
+    "state_when_written": "No sign_flip damage had been opened. The only attacked grid results seen were label_toward_benign at 30 percent in the ten PC02 blocks (see TARGETED-MODEL-POISONING-v1).",
+    "copies": "All 12 stopped runs are in OneDrive E6-IDS/Collapsed-v1"
+  }
 }
