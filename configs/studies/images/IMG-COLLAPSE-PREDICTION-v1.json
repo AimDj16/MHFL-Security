@@ -1,0 +1,24 @@
+{
+  "id": "IMG-COLLAPSE-PREDICTION-v1",
+  "written": "2026-12-24",
+  "status": "EXPLORATORY_PREDICTION. Written before any run of image seeds 509 and 701 had started (status of 24 December 10:37: 0 of 288 for both).",
+  "origin": "In all eight collapsed ToN-IoT runs where the first exploding size could be identified, that size group had a class almost entirely held by attackers (95 percent or more, at least 4,500 rows). The measure below was formulated after seeing those runs.",
+  "measure": "Net push of a class in a group = (rows held by attackers - rows held by honest clients) / all rows of the group, in percent. The value of a group is its largest class.",
+  "largest_net_push_at_30_percent": {
+    "42": {"small": 12.7, "medium": 5.4, "large": 9.7, "all_30": 5.4},
+    "211": {"small": 11.9, "medium": 5.3, "large": 6.7, "all_30": 1.4},
+    "307": {"small": 4.3, "medium": 4.6, "large": 3.4, "all_30": 0.5},
+    "509": {"small": 5.4, "medium": 6.3, "large": 8.1, "all_30": 0.0},
+    "701": {"small": 6.4, "medium": 4.2, "large": 9.5, "all_30": 4.2}
+  },
+  "same_for_both_datasets": "CIFAR-10 and Fashion-MNIST use the same seeds, class balance and allocation rule, so the values are equal up to rounding.",
+  "computation": "The registered allocation rule with balanced labels. A few residual rows (at most 15 per seed) depend on the row order; client-class counts then change by at most 2.",
+  "known_before": "Seeds 42 and 211 had collapses under sign flip in HSM. Seed 307 was running; no collapse had been listed for it, so its prediction is not blind.",
+  "predictions_sign_flip_30_HSM": {
+    "701": "At least one of the ten runs (five methods, two datasets) collapses. Where sizes are separate models, Large explodes first.",
+    "307": "No run collapses.",
+    "509": "Open. The value (8.1) lies between the groups that collapsed and those that did not. If a run collapses, Large explodes first.",
+    "HS": "No same-size FedAvg run collapses in any seed."
+  },
+  "what_would_refute_it": "A collapse in seed 307, no collapse in seed 701, or another size exploding first."
+}

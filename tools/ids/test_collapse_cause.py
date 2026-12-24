@@ -14,6 +14,7 @@ class Cause(unittest.TestCase):
         counts = [[10, 0, 1] for _ in range(30)]
         counts[0], counts[1] = [0, 300, 0], [0, 100, 0]
         self.assertEqual(c.shares(counts, {0}, [0, 1, 2], ['a', 'b', 'c']), [(75.0, 'b', 400)])
+        self.assertAlmostEqual(c.push(counts, {0}, [0, 1, 2]), 100 * 200 / 411)
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / 'ton-iot-42' / 'IDS-ATK-ton-iot-42-HSM-ClusterFedAvg-label_random-30-results.zip'
             p.parent.mkdir()
