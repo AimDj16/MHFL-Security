@@ -15,6 +15,11 @@ class Fake:
         after = max(0, (window[0] - 89) // 8)
         return {'HS': 20 - after, 'HSM': 15 if after else 30, 'HOMO': 1}[condition]
 
+    def level(self, d, seed, condition, method, cell, size, window, by_evasion=None):
+        if condition == 'HSM' and seed == 42 and cell != 'clean':
+            return None
+        return 90 if cell == 'clean' else 2 if (condition, seed, size) == ('HSM', 211, 'large') else 85
+
 
 class Recovery(unittest.TestCase):
     def test_known_answers(self):
@@ -32,6 +37,11 @@ class Recovery(unittest.TestCase):
     def test_outcomes(self):
         self.assertEqual(q.outcomes(Fake(), ['c'], 'HSM', ['m'], ['x']), (1, 4, 0, 0))
         self.assertEqual(q.outcomes(Fake(), ['c'], 'HS', ['m'], ['x']), (0, 0, 0, 5))
+
+    def test_one_failed_size_is_seen(self):
+        x = q.size_models(Fake(), ['c'], ('HSM',), ('FedDF',), ('x',))
+        self.assertEqual((len(x), sum(v is None for _, v in x), q.lost(x, 50), q.lost(x, 5)), (15, 3, 1, 12))
+        self.assertEqual(q.size_model(Fake(), 'x', 211, 'HSM', 'm', 'c', 'large'), (90, 2, 88, 2))
 
     def test_windows(self):
         self.assertEqual((q.AFTER[0][0], q.AFTER[-1][-1], len(q.AFTER)), (97, 256, 20))

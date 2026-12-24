@@ -39,6 +39,8 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 ## Rules
 1. Damage = the attacked run against the clean run with the same seed, condition, method and size.
 2. Average the sizes first, then the seeds. The seed is the unit: n = 5. Clients, rounds and sizes are not extra repetitions.
+    When the sizes differ strongly, never report only their mean (owner, 24 December). Working limit, to be confirmed: 20 points between the best and the worst size of a run.
+    Compare like with like: the same number of methods and shares on both sides. For HS (FedAvg) the partner in HSM is ClusterFedAvg.
 3. Report the mean, the 95 % t interval and all five seeds. Say "more" or "less" only if all five agree in sign and the interval excludes zero. Otherwise write "no clear direction". Never write "no effect" for that.
 4. Label every result **registered main**, **registered secondary** or **exploratory**. Never move a result up.
 5. HM against HOM carries H1. HSM against HS is secondary.
@@ -76,11 +78,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 
 ### D. Which attack, and how?
 - D1. Which attacks work in which condition, and which do nothing? *Done.*
-- D2. Stealth: which attacks hide traffic while macro-F1 barely moves? Show both measures together, with false alarms. *Partly.* Decided by the owner (24 December):
-  - D2 covers both: the flip to Benign hides attacks with few false alarms, sign flipping raises false alarms.
-  - Always show false alarms and missed attacks together, as the rise from each run's own clean model, not as the level under attack. First numbers in section 3c.
-  - At 30 % in HS single seeds drive the average rise in false alarms: HS minus HOM +58.0 (5G-NIDD) and +93.9 (ToN-IoT), both seed 701. Show the seeds, make no claim.
-  - Label: exploratory. We tested no detector. "Stealthy" may only mean "little change in macro-F1 or false alarms".
+- D2. Stealth: which attacks hide traffic while macro-F1 barely moves, and which raise false alarms? *Done, section 4f.*
 - D3. Does the boost add damage over the plain flip? *Done.*
 - D4. How far does success follow the attackers' share of the source class? *Done for the boosted flip. Plain flips open.*
 
@@ -133,6 +131,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---

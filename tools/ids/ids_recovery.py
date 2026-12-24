@@ -11,7 +11,8 @@ Fixed before reading the results, exploratory:
   FedRolex on ToN-IoT needs 128 rounds per rotation: residual over rounds 129-256 as a check.
   Outcome per run: collapsed, or 10 points and more, 5 to 10, or below 5 points left in rounds 225-256.
 Collapsed runs have no recovery. They are counted and never averaged in.
-Added after the first look: the residual of the two flips to Benign in macro-F1, because the files hold no false alarms per round.
+Added on the owner's request after the first results: every size model on its own, because one failed size disappears in the mean of three.
+Added after the first look: the fate of size models by their macro-F1 at the stop, and the residual of the two flips to Benign in macro-F1, because the files hold no false alarms per round.
 """
 import statistics as st
 import sys
@@ -24,6 +25,8 @@ import ids_rounds as r
 STOP, RESIDUAL, WHOLE = range(89, 97), range(225, 257), range(129, 257)
 AFTER = tuple(range(a, a + 8) for a in range(97, 257, 8))
 LIMITS = (5, 2, 10)
+LOST = (10, 20, 30, 40, 50, 60)
+SIGN = ('sign_flip-30', 'sign_flip-20', 'sign_flip-10')
 SERVER = ('FedDF', 'DCFL-S4')
 CONFIGS = [('HOMO', 'FedAvg'), *(('HM', m) for m in (*r.MIXED, *SERVER)), ('HS', 'FedAvg'), *(('HSM', m) for m in (*r.MIXED, *SERVER))]
 
@@ -55,6 +58,22 @@ def outcomes(runs, cells, condition, methods, datasets=r.DATASETS):
     left = [v for cell in cells for d in datasets for m in methods for v in o.damages(runs, d, condition, m, cell, RESIDUAL)]
     kept = [v for v in left if v is not None]
     return len(left) - len(kept), sum(v >= 10 for v in kept), sum(5 <= v < 10 for v in kept), sum(v < 5 for v in kept)
+
+
+def size_model(runs, d, seed, condition, method, cell, size):
+    """(clean, attacked, lost) macro-F1 in rounds 225-256 and the attacked level in rounds 89-96. None: collapsed or not scored."""
+    a, b = (runs.level(d, seed, condition, method, c, size, RESIDUAL, by_evasion=False) for c in ('clean', cell))
+    return None if None in (a, b) else (a, b, a - b, runs.level(d, seed, condition, method, cell, size, STOP, by_evasion=False))
+
+
+def size_models(runs, cells, conditions, methods=None, datasets=r.DATASETS):
+    """Every size model: ((dataset, seed, condition, method, cell, size), values)."""
+    return [((d, s, c, m, cell, z), size_model(runs, d, s, c, m, cell, z)) for cell in cells for d in datasets for c, m in CONFIGS
+            if c in conditions and (methods is None or m in methods) for s in r.SEEDS for z in r.SIZES]
+
+
+def lost(models, limit):
+    return sum(x is not None and x[2] >= limit for _, x in models)
 
 
 def residual_macro_f1(runs, d, condition, method, cell):
@@ -92,6 +111,22 @@ def main(argv=None):
             print(f'  {name:18}{c:5} all methods  ', outcomes(runs, cells, c, [m for k, m in CONFIGS if k == c]))
         for m in (*r.MIXED, *SERVER):
             print(f'  {name:18}HSM   {m:14}', outcomes(runs, cells, 'HSM', [m]))
+    print('\nSize models that still lose at least this much macro-F1 in rounds 225-256; three size models per run')
+    for name, cells in (('sign flip 20 and 30 %', SIGN[:2]), *((x, (x,)) for x in SIGN)):
+        for c in ('HOMO', 'HM', 'HS', 'HSM'):
+            x = size_models(runs, cells, (c,))
+            gone = sum(v is None for _, v in x)
+            print(f'  {name:22}{c:5} finished {len(x) - gone:4}, of collapsed runs {gone:3} | ' + ', '.join(f'>={k}: {lost(x, k)}' for k in LOST))
+    print('\nThe size models that lose 50 points or more: clean, attacked, lost, attacked level at the stop')
+    for key, x in size_models(runs, SIGN, ('HOMO', 'HM', 'HS', 'HSM')):
+        if x and x[2] >= 50:
+            print('  ', *key, ' '.join(f'{v:.1f}' for v in x))
+    print('\nLost 50 points or more at the end, by macro-F1 at the stop, sign flip 10 to 30 %')
+    for d in r.DATASETS:
+        x = [v for _, v in size_models(runs, SIGN, ('HOMO', 'HM', 'HS', 'HSM'), datasets=(d,)) if v]
+        for low, high in ((0, 5), (5, 10), (10, 20), (20, 101)):
+            y = [v for v in x if low <= v[3] < high]
+            print(f'  {d} {low}-{high}: {sum(v[2] >= 50 for v in y)} of {len(y)}')
     print('\nFlips to Benign, macro-F1 damage left in rounds 225-256')
     for cell in (x for x in f.CELLS if r.evasion(x)):
         for d in r.DATASETS:
