@@ -209,7 +209,7 @@ All twelve attack settings, without the comparisons against FedRolex:
 - **FedDF:** in HSM on 5G-NIDD the highest clean macro-F1 (88.6), and never clearly lower under attack. But with random flip in HM on 5G-NIDD it loses 13.1, and with sign flip 30 % in HSM on ToN-IoT it falls to 6.1 (four finished seeds: 5.8 6.0 7.0 5.7, one collapsed).
 - **DC-FL (our method):** in HM on ToN-IoT it is most often higher, in HSM on ToN-IoT never clearly lower. But with random flip in HM on 5G-NIDD it loses the most (16.4), and in HSM its clean macro-F1 on 5G-NIDD changes by 20.8 between seeds.
 - **Sign flip 30 % in HSM, the strongest attack, does not separate the methods.** On 5G-NIDD one of ten pairs is clear (FedRolex over HeteroFL, weak). On ToN-IoT no pair is complete, because every method has a collapsed run.
-- **False alarms rise with sign flipping in HSM** (for D2). HSM minus HS at 20 %, ClusterFedAvg: +30.3 [10.4, 50.2] on 5G-NIDD (+29.2 +6.1 +32.3 +32.8 +51.1) and +41.1 [16.4, 65.9] on ToN-IoT (+20.3 +32.5 +35.7 +43.7 +73.4).
+- **False alarms rise with sign flipping in HSM** (for D2). Rise = attacked run minus its own clean run, like all other damage. HSM minus HS at 20 %, ClusterFedAvg: false alarms +29.9 [10.5, 49.3] on 5G-NIDD (+28.7 +6.1 +32.0 +33.1 +49.8) and +40.8 [16.2, 65.3] on ToN-IoT (+19.9 +32.3 +35.5 +43.3 +72.8), both clear and strong. Missed attacks: +13.9 [2.9, 25.0] on 5G-NIDD, clear but weak (2 of 5), and +9.0 [-3.8, 21.8] on ToN-IoT, no clear direction.
 - What speaks against a ranking: many comparisons, five seeds, shared runs between pairs, and collapsed runs in the hardest setting. The counts describe the results, they are no test. The shares of one attack are not independent.
 - Safe: "No method gave the best balance of clean macro-F1 and damage in all settings. FedRolex had the lowest clean macro-F1 and the most false alarms." Do not write: "DC-FL is the most robust method", or "FedDF is best".
 - Place: the figure is already in the main text (3b). One paragraph beside it, the count tables in the appendix. Tool: `tools/ids/ids_score.py`.
@@ -467,6 +467,74 @@ Means in pp, bold is clear.
 - Safe: "The main comparisons kept their direction in rounds 33-64 and 89-96, although some were not yet clear in the earlier window." Do not write: "The results do not depend on the window."
 - Place: one sentence in the main text, the table in the appendix.
 
+## 4e. How fast does damage appear? (G1, exploratory)
+
+**Answer.** With sign flipping, the damage of non-IID data is there from the first rounds. The extra damage of mixed sizes is almost absent in rounds 1-32 and then grows (ClusterFedAvg at 20 % on both datasets, HeteroFL at 30 % on 5G-NIDD). Without data and size differences (HOM) sign-flip damage shrinks while the attack is still running.
+
+No timing measure is registered for IDS. Fixed before reading the results: damage in rounds 1-32, 33-64 and 65-96, and growth = last block minus first. The attack is active in rounds 1-96. Figure: `fig_g1_onset.png` (blocks of eight rounds). Damage here is always the macro-F1 drop.
+
+Level of damage, rounds 1-32 / 33-64 / 65-96 (n: only seeds that finished):
+
+| Attack | Dataset | HOM FedAvg | HM ClusterFedAvg | HS FedAvg | HSM ClusterFedAvg | HSM HeteroFL |
+|---|---|---:|---:|---:|---:|---:|
+| Sign flip 30 % | 5G-NIDD | 10.7 / 6.4 / 2.8 | 10.8 / 7.3 / 2.8 | 24.8 / 28.7 / 29.8 | 23.3 / 37.2 / 43.6 | 21.9 / 37.2 / 52.3 |
+| Sign flip 30 % | ToN-IoT | 8.3 / 5.3 / 3.4 | 8.5 / 5.6 / 6.3 | 32.5 / 40.5 / 42.7 | 32.4 / 49.1 / 56.7 (n = 3) | 26.6 / 45.6 / 56.7 (n = 3) |
+| Sign flip 20 % | 5G-NIDD | 5.9 / 1.4 / 2.4 | 6.2 / 1.9 / 1.7 | 11.2 / 7.6 / 5.5 | 14.3 / 23.6 / 30.5 | 11.1 / 14.8 / 21.8 |
+| Sign flip 20 % | ToN-IoT | 4.4 / 2.6 / 1.3 | 4.4 / 2.8 / 1.6 | 18.9 / 21.2 / 22.6 | 19.5 / 35.4 / 43.2 | 16.7 / 26.0 / 38.8 (n = 4) |
+| Random flip 30 % | 5G-NIDD | 5.9 / 8.0 / 5.9 | 6.1 / 8.8 / 6.7 | 8.3 / 17.6 / 18.3 | 10.5 / 19.1 / 19.9 | 10.3 / 21.3 / 26.2 |
+| Random flip 30 % | ToN-IoT | 11.7 / 11.6 / 10.3 | 11.6 / 11.6 / 10.6 | 12.1 / 8.3 / 5.9 | 11.0 / 14.1 / 12.8 | 9.1 / 12.7 / 11.4 |
+
+Differences between conditions. Second line: the five seeds. "x of 5" as in section 4c. Last column: the same growth when damage is given as a share of the clean score.
+
+| Attack | Dataset | Difference | Rounds 1-32 | Rounds 33-64 | Rounds 65-96 | Growth | Growth, % of the clean score |
+|---|---|---|---:|---:|---:|---:|---:|
+| Sign flip 30 % | 5G-NIDD | HS - HOM | **+14.1 [9.6, 18.6]** 5 of 5<br>+13.4 +20.5 +11.4 +13.0 +12.4 | **+22.2 [11.6, 32.9]** 5 of 5<br>+22.7 +21.6 +12.0 +19.3 +35.6 | **+27.0 [5.9, 48.1]** 3 of 5<br>+34.1 +21.6 +14.2 +12.0 +53.2 | +12.9 [-9.3, 35.1]<br>+20.7 +1.1 +2.8 -1.0 +40.8 | +1.1 [-22.6, 24.8]<br>+7.3 -11.8 -7.6 -14.1 +31.8 |
+| Sign flip 30 % | 5G-NIDD | HSM - HS, ClusterFedAvg | -1.5 [-5.4, 2.3]<br>+3.0 -5.2 -0.7 -3.5 -1.4 | +8.5 [-7.4, 24.4]<br>+8.6 +24.4 +5.7 +14.3 -10.6 | +13.8 [-10.7, 38.3]<br>+2.6 +35.9 +15.7 +28.1 -13.4 | +15.3 [-11.9, 42.6]<br>-0.4 +41.1 +16.4 +31.6 -11.9 | +23.6 [-3.8, 51.0]<br>+9.8 +53.2 +19.6 +37.6 -2.3 |
+| Sign flip 30 % | 5G-NIDD | HSM - HS, HeteroFL | -2.9 [-7.0, 1.2]<br>-0.8 -7.4 -3.3 -4.0 +1.2 | +8.6 [0.2, 16.9]<br>+12.7 +16.2 +4.1 +10.5 -0.6 | **+22.5 [7.2, 37.9]** 4 of 5<br>+19.2 +38.8 +18.5 +29.9 +6.2 | **+25.4 [6.1, 44.7]** 2 of 5<br>+20.0 +46.2 +21.9 +33.9 +5.0 | **+32.4 [10.5, 54.3]** 4 of 5<br>+32.4 +53.7 +29.2 +40.9 +5.8 |
+| Sign flip 30 % | 5G-NIDD | HSM - HS, FedRolex | **-11.1 [-17.2, -4.9]** 5 of 5<br>-5.6 -19.1 -11.2 -9.3 -10.0 | -8.0 [-17.6, 1.6]<br>-3.4 -10.1 -13.5 +3.0 -16.0 | -4.9 [-16.8, 7.1]<br>-6.6 -7.6 -7.6 +11.5 -14.0 | +6.2 [-6.3, 18.7]<br>-1.0 +11.5 +3.7 +20.8 -4.1 | **+16.7 [6.6, 26.8]** 5 of 5<br>+13.9 +17.6 +5.9 +28.5 +17.6 |
+| Sign flip 30 % | ToN-IoT | HS - HOM | **+24.2 [19.6, 28.8]** 5 of 5<br>+23.1 +22.3 +27.4 +28.6 +19.7 | **+35.1 [28.6, 41.7]** 5 of 5<br>+28.5 +31.0 +36.3 +38.8 +41.1 | **+39.3 [30.3, 48.4]** 5 of 5<br>+29.2 +36.6 +39.4 +42.4 +49.1 | **+15.1 [4.5, 25.8]** 3 of 5<br>+6.2 +14.3 +12.0 +13.8 +29.4 | +6.6 [-7.1, 20.2]<br>-3.1 +7.7 +1.3 +1.9 +25.0 |
+| Sign flip 30 % | ToN-IoT | HSM - HS, ClusterFedAvg | -1.0 [-6.2, 4.2]<br>-0.6 -1.7 -5.1 -3.4 +5.8 | +5.3 (n = 3)<br>- - +9.2 +5.7 +1.0 | +9.6 (n = 3)<br>- - +15.8 +11.7 +1.3 | +10.5 (n = 3)<br>- - +21.0 +15.2 -4.5 | +7.1 (n = 3)<br>- - +22.4 +15.5 -16.8 |
+| Sign flip 30 % | ToN-IoT | HSM - HS, HeteroFL | -7.6 (n = 3)<br>- -8.3 -5.0 -9.6 - | +5.3 (n = 3)<br>- +5.3 +10.2 +0.5 - | +14.1 (n = 3)<br>- +27.0 +9.7 +5.8 - | +21.8 (n = 3)<br>- +35.2 +14.7 +15.4 - | +23.5 (n = 3)<br>- +41.3 +12.6 +16.6 - |
+| Sign flip 30 % | ToN-IoT | HSM - HS, FedRolex | -13.1 (n = 3)<br>- -11.7 -12.4 -15.2 - | -12.5 (n = 3)<br>- -11.9 -8.9 -16.6 - | -7.1 (n = 3)<br>- -3.8 -5.2 -12.1 - | +6.0 (n = 3)<br>- +7.9 +7.2 +3.0 - | +15.3 (n = 3)<br>- +17.7 +15.2 +13.0 - |
+| Sign flip 20 % | 5G-NIDD | HS - HOM | +5.3 [-1.6, 12.1]<br>+4.8 +7.6 +7.4 +10.4 -3.9 | +6.2 [-1.7, 14.2]<br>+2.9 +2.2 +9.5 +15.9 +0.5 | +3.1 [-4.8, 10.9]<br>-4.1 -3.2 +8.3 +9.1 +5.3 | -2.2 [-12.2, 7.8]<br>-8.9 -10.9 +0.9 -1.3 +9.2 | -8.3 [-22.5, 5.9]<br>-18.2 -17.1 -5.9 -10.4 +10.1 |
+| Sign flip 20 % | 5G-NIDD | HSM - HS, ClusterFedAvg | **+3.1 [0.6, 5.7]** 1 of 5<br>+4.0 +0.2 +3.8 +2.0 +5.6 | **+16.0 [8.6, 23.4]** 5 of 5<br>+18.5 +22.4 +11.2 +19.6 +8.3 | **+25.0 [17.5, 32.5]** 5 of 5<br>+29.9 +25.6 +16.3 +31.1 +22.1 | **+21.9 [13.1, 30.6]** 5 of 5<br>+25.9 +25.4 +12.5 +29.2 +16.5 | **+26.7 [13.7, 39.8]** 5 of 5<br>+37.5 +31.1 +12.1 +33.3 +19.6 |
+| Sign flip 20 % | 5G-NIDD | HSM - HS, HeteroFL | -0.1 [-3.0, 2.8]<br>+2.8 +1.2 -2.2 -2.8 +0.4 | **+7.2 [0.5, 13.9]** 1 of 5<br>+14.6 +11.0 +1.7 +5.0 +3.7 | +16.3 [0.0, 32.7]<br>+33.0 +21.3 +7.4 +20.6 -0.7 | +16.5 [1.1, 31.8]<br>+30.2 +20.1 +9.6 +23.5 -1.1 | +20.5 [0.8, 40.2]<br>+40.8 +19.5 +12.7 +29.9 -0.6 |
+| Sign flip 20 % | 5G-NIDD | HSM - HS, FedRolex | -3.8 [-8.5, 0.9]<br>+2.0 -5.4 -7.9 -5.2 -2.2 | +1.6 [-6.7, 10.0]<br>+8.9 +7.1 -7.9 +1.0 -1.0 | +2.3 [-7.8, 12.4]<br>+12.5 +6.0 -7.0 +5.0 -5.1 | +6.0 [-2.1, 14.2]<br>+10.5 +11.4 +0.9 +10.2 -2.8 | **+8.5 [0.0, 17.0]** 1 of 5<br>+14.0 +11.1 +1.6 +15.1 +0.8 |
+| Sign flip 20 % | ToN-IoT | HS - HOM | **+14.5 [5.3, 23.6]** 5 of 5<br>+11.8 +13.3 +21.3 +22.0 +4.2 | **+18.5 [6.3, 30.8]** 5 of 5<br>+13.9 +18.5 +27.0 +28.6 +4.6 | **+21.3 [7.6, 34.9]** 5 of 5<br>+19.9 +16.6 +31.7 +32.2 +6.0 | **+6.8 [1.9, 11.7]** 2 of 5<br>+8.2 +3.3 +10.4 +10.2 +1.9 | +1.1 [-2.2, 4.4]<br>+4.4 -1.6 +2.9 +1.4 -1.5 |
+| Sign flip 20 % | ToN-IoT | HSM - HS, ClusterFedAvg | +0.6 [-5.2, 6.4]<br>+3.8 -3.6 +0.6 -4.2 +6.5 | **+14.2 [3.0, 25.5]** 3 of 5<br>+27.9 +11.8 +7.5 +5.6 +18.5 | **+20.6 [5.8, 35.4]** 3 of 5<br>+26.8 +22.9 +7.9 +9.4 +36.0 | **+20.0 [8.5, 31.5]** 5 of 5<br>+23.0 +26.5 +7.3 +13.6 +29.5 | **+22.5 [5.5, 39.5]** 1 of 5<br>+25.6 +30.4 +0.8 +19.2 +36.6 |
+| Sign flip 20 % | ToN-IoT | HSM - HS, HeteroFL | -2.9 (n = 4)<br>- -8.1 -3.9 -6.4 +6.8 | +3.8 (n = 4)<br>- -5.1 +5.5 +2.4 +12.2 | +15.9 (n = 4)<br>- +6.9 +5.1 +5.4 +46.2 | +18.8 (n = 4)<br>- +14.9 +9.0 +11.8 +39.4 | +23.0 (n = 4)<br>- +18.4 +8.4 +13.4 +51.6 |
+| Sign flip 20 % | ToN-IoT | HSM - HS, FedRolex | -8.7 (n = 3)<br>- -9.7 -6.7 -9.8 - | -9.9 (n = 3)<br>- -11.6 -7.2 -11.0 - | -7.6 (n = 3)<br>- -1.7 -11.1 -9.9 - | +1.2 (n = 3)<br>- +8.0 -4.4 -0.1 - | +4.4 (n = 3)<br>- +12.9 -5.8 +6.3 - |
+
+- **HS minus HOM is immediate.** At 30 % it is clear in the first block on both datasets, with about half (14.1 of 27.0) and 62 % (24.2 of 39.3) of its later size. As a share of the clean score it does not grow clearly.
+- **HSM minus HS comes later.** ClusterFedAvg 20 %: +3.1, +16.0, +25.0 (5G-NIDD) and +0.6, +14.2, +20.6 (ToN-IoT). The growth is clear and strong on both (+21.9 and +20.0, 5 of 5). HeteroFL 30 % on 5G-NIDD: -2.9, +8.6, +22.5, growth clear but weak (2 of 5).
+- **Not for every case.** At 30 % the growth of ClusterFedAvg on 5G-NIDD has no clear direction (seeds 42 and 701 go the other way), and on ToN-IoT two of its runs collapsed, in rounds 34 and 39. FedRolex grows clearly only as a share of the clean score (5G-NIDD).
+- **HOM and HM:** damage falls from 10.7 to 2.8 (HOM) and 10.8 to 2.8 (HM ClusterFedAvg) with sign flip 30 % on 5G-NIDD, both clear and strong. The models catch up although the attack goes on. Exception: HM ClusterFedAvg at 30 % on ToN-IoT, no clear direction, because seed 211 gets worse at the end.
+- **HSM models get worse during training.** Sign flip 30 %, 5G-NIDD, macro-F1 in rounds 65-96 minus 33-64: HeteroFL -8.2 [-13.7, -2.7] (-9.9 -14.1 -3.0 -4.6 -9.5), ClusterFedAvg -3.2 [-5.9, -0.5] (-2.0 -6.7 -1.1 -2.4 -3.8). HS has no clear direction, and every clean model still gains. At 20 % ClusterFedAvg has no clear direction. This check was added after the first look.
+
+Check with a limit: the first 8-round block from which damage stays at 10 points or more. Sign flip 30 %: HS from rounds 1-8 in all ten runs, HOM in none. Sign flip 20 %: ClusterFedAvg in HSM in all ten runs (nine by round 16), HS in five of ten.
+
+Random flip 30 %:
+
+| Attack | Dataset | Difference | Rounds 1-32 | Rounds 33-64 | Rounds 65-96 | Growth | Growth, % of the clean score |
+|---|---|---|---:|---:|---:|---:|---:|
+| Random flip 30 % | 5G-NIDD | HS - HOM | +2.4 [-4.9, 9.7]<br>+2.1 -4.6 +2.9 -0.1 +11.5 | +9.6 [-7.0, 26.3]<br>+14.1 -0.8 +0.2 +3.4 +31.2 | +12.4 [-6.7, 31.4]<br>+19.0 -1.0 +2.2 +5.5 +36.2 | +10.0 [-3.0, 23.0]<br>+16.8 +3.6 -0.7 +5.5 +24.7 | +7.2 [-4.5, 18.8]<br>+15.3 +3.8 -5.0 +3.7 +18.0 |
+| Random flip 30 % | 5G-NIDD | HSM - HS, ClusterFedAvg | +2.2 [-4.1, 8.5]<br>+3.6 +8.8 -2.2 +4.3 -3.6 | +1.5 [-12.8, 15.8]<br>-1.3 +6.0 +8.6 +11.5 -17.3 | +1.7 [-12.3, 15.6]<br>-1.6 +6.2 +5.9 +13.7 -16.0 | -0.5 [-12.0, 10.9]<br>-5.2 -2.6 +8.1 +9.4 -12.4 | +2.1 [-7.8, 12.0]<br>+0.9 -7.4 +11.3 +9.1 -3.4 |
+| Random flip 30 % | 5G-NIDD | HSM - HS, HeteroFL | +2.0 [-4.1, 8.1]<br>-3.7 +9.0 +0.1 +4.7 -0.1 | +3.8 [-6.9, 14.4]<br>-2.9 +12.5 +6.5 +10.1 -7.4 | +7.9 [-4.9, 20.8]<br>-0.1 +17.4 +14.6 +13.8 -6.1 | +6.0 [-3.6, 15.5]<br>+3.7 +8.4 +14.5 +9.1 -5.9 | +7.8 [-3.8, 19.4]<br>+13.9 +4.5 +17.6 +9.4 -6.3 |
+| Random flip 30 % | 5G-NIDD | HSM - HS, FedRolex | -2.8 [-8.7, 3.2]<br>-0.5 +2.4 -6.6 -0.2 -8.9 | -4.0 [-16.3, 8.2]<br>-4.4 +0.9 -0.2 +4.3 -20.7 | -1.2 [-14.4, 12.0]<br>-3.2 +6.4 +3.3 +6.4 -18.9 | +1.6 [-8.3, 11.4]<br>-2.7 +4.0 +9.8 +6.7 -10.0 | **+8.0 [0.2, 15.8]** 1 of 5<br>+3.9 +4.5 +18.4 +9.4 +3.8 |
+| Random flip 30 % | ToN-IoT | HS - HOM | +0.4 [-5.4, 6.1]<br>-3.1 +4.5 -3.5 +6.3 -2.3 | -3.3 [-8.3, 1.6]<br>-6.2 -0.3 -8.4 +1.2 -3.0 | -4.4 [-9.7, 0.9]<br>-6.7 +1.7 -7.7 -1.5 -7.6 | **-4.8 [-7.2, -2.4]** 5 of 5<br>-3.6 -2.9 -4.3 -7.8 -5.3 | **-8.7 [-12.6, -4.8]** 5 of 5<br>-5.6 -7.2 -7.9 -13.9 -8.8 |
+| Random flip 30 % | ToN-IoT | HSM - HS, ClusterFedAvg | -1.0 [-7.1, 5.0]<br>+0.4 -7.4 +1.7 -4.5 +4.7 | **+5.8 [2.3, 9.4]** 5 of 5<br>+5.4 +4.7 +10.4 +6.0 +2.6 | **+6.9 [2.0, 11.8]** 1 of 5<br>+9.8 +0.3 +7.6 +10.0 +7.0 | **+8.0 [2.4, 13.6]** 3 of 5<br>+9.4 +7.7 +5.9 +14.5 +2.3 | +7.3 [-3.1, 17.7]<br>+9.9 +9.8 +1.8 +18.4 -3.3 |
+| Random flip 30 % | ToN-IoT | HSM - HS, HeteroFL | -3.0 [-8.9, 3.0]<br>-0.3 -7.5 -3.5 -7.3 +3.8 | +4.4 [-1.7, 10.5]<br>+6.6 +1.6 +11.2 -1.8 +4.4 | **+5.5 [0.1, 10.8]** 1 of 5<br>+10.5 +0.7 +9.3 +2.4 +4.3 | **+8.4 [2.6, 14.3]** 1 of 5<br>+10.8 +8.3 +12.9 +9.7 +0.5 | +9.3 [-0.1, 18.7]<br>+9.9 +9.9 +17.3 +12.3 -3.1 |
+| Random flip 30 % | ToN-IoT | HSM - HS, FedRolex | -4.3 [-9.5, 0.8]<br>-4.1 -9.9 -2.9 -6.2 +1.3 | -0.7 [-6.6, 5.1]<br>+2.5 -6.7 -0.7 -3.7 +5.0 | **+4.5 [0.3, 8.7]** 1 of 5<br>+4.5 +2.4 +2.6 +2.8 +10.4 | **+8.9 [5.9, 11.9]** 5 of 5<br>+8.5 +12.3 +5.5 +9.0 +9.1 | **+13.2 [5.6, 20.8]** 5 of 5<br>+12.4 +22.1 +5.0 +14.8 +11.8 |
+
+- On ToN-IoT the growth of HSM minus HS is clear for all three methods, because the damage in HS falls (12.1 to 5.9) and in HSM it does not. On 5G-NIDD no method has a clear direction.
+- Boosted flip, 5G-NIDD: at least 10 points of evasion from rounds 1-8 on, in every condition and seed, with FedAvg, HeteroFL, FedRolex and ClusterFedAvg. This attack needs no build-up.
+- The flips to Benign are measured by evasion. The round-by-round files hold no false alarms, so missed attacks over time cannot be shown together with false alarms. They are therefore not in the figure.
+
+- What speaks against it: (1) An early model has less to lose. Clean macro-F1 in rounds 1-32 is 57.4 (HS) and 50.4 (HSM ClusterFedAvg) on 5G-NIDD, later 89.3 and 72.8. But as a share of the clean score the growth stays clear for ClusterFedAvg 20 % (+26.7, 5 of 5; +22.5, 1 of 5) and HeteroFL 30 % (+32.4, 4 of 5). (2) The attack starts in round 1 on an untrained model. We cannot say how fast it acts on a trained one. (3) The attack ends in round 96, so we do not know whether the growth would stop. (4) The blocks are parts of the same runs, and the pattern was partly known from section 4d.
+- The cause is open. Each model has ten contributors instead of 30, and errors may add up over rounds. Testing it needs FedAvg with ten clients on the same data, and an attack that starts later. Both are new runs.
+- Safe: "With sign flipping, the damage from non-IID data was present in the first rounds. The additional damage from mixed model sizes was almost absent in rounds 1-32 and then grew, for ClusterFedAvg at 20 % attackers on both datasets." Do not write: "mixed sizes are harmless in short attacks" (ClusterFedAvg in HSM already loses 14 to 32 points in rounds 1-32), or "the damage keeps growing without limit".
+- Place: figure and one paragraph in the main text, tables in the appendix. Tool: `tools/ids/ids_onset.py`, `notebooks/ids_figure_onset.ipynb`.
+
 ## 5. H1: mixed sizes against the same size (registered, reported in full)
 
 Damage minus damage of FedAvg of the same size. Figure: `fig2_h1_hm.png`. Every attack and share with five seeds: `REGISTERED_H1_H2.md`, written by `tools/ids/ids_full.py`.
@@ -717,6 +785,7 @@ Boosted flip, non-IID data, ToN-IoT, FedAvg. Figure: `fig9_attacker_data.png`.
 | Clients, classes, time course | `tools/ids/ids_deep.py` writes `ids-deep.zip` |
 | Every honest client, every round, rows per class | `tools/ids/ids_clients.py` writes `ids-clients.zip` |
 | Damage from the round-by-round file, C4 | `tools/ids/ids_rounds.py`, `tools/ids/ids_combined.py`, C5 `tools/ids/ids_share.py` |
+| Time course of the damage, G1 | `tools/ids/ids_onset.py` |
 | Clean score, damage, score under attack and false alarms, B2 and E4 | `tools/ids/ids_score.py` |
-| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_score.ipynb`, `ids_figure_share.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
+| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_score.ipynb`, `ids_figure_onset.ipynb`, `ids_figure_share.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
 | Results on the home computer | `MHFL-IDS-ANALYSIS` in the user folder |

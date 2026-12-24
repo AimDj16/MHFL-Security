@@ -76,7 +76,11 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 
 ### D. Which attack, and how?
 - D1. Which attacks work in which condition, and which do nothing? *Done.*
-- D2. Stealth: which attacks hide traffic while macro-F1 barely moves? Show both measures together, with false alarms. *Partly: false alarms rise with sign flip in HSM, section 3c.*
+- D2. Stealth: which attacks hide traffic while macro-F1 barely moves? Show both measures together, with false alarms. *Partly.* Decided by the owner (24 December):
+  - D2 covers both: the flip to Benign hides attacks with few false alarms, sign flipping raises false alarms.
+  - Always show false alarms and missed attacks together, as the rise from each run's own clean model, not as the level under attack. First numbers in section 3c.
+  - At 30 % in HS single seeds drive the average rise in false alarms: HS minus HOM +58.0 (5G-NIDD) and +93.9 (ToN-IoT), both seed 701. Show the seeds, make no claim.
+  - Label: exploratory. We tested no detector. "Stealthy" may only mean "little change in macro-F1 or false alarms".
 - D3. Does the boost add damage over the plain flip? *Done.*
 - D4. How far does success follow the attackers' share of the source class? *Done for the boosted flip. Plain flips open.*
 
@@ -93,7 +97,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - F4. Which classes are lost, and are they the rare ones? *Partly.*
 
 ### G. When?
-- G1. How fast does damage appear, by condition? *Open.* Start from this (checked): the extra sign-flip damage of mixed sizes, HSM minus HS, is almost absent in rounds 1-32 and then grows. Rounds 1-32, 33-64, 65-96: ClusterFedAvg 20 % +3.1, +16.0, +25.0 (5G-NIDD) and +0.6, +14.2, +20.6 (ToN-IoT); HeteroFL 30 %, 5G-NIDD -2.9, +8.6, +22.5.
+- G1. How fast does damage appear, by condition? *Done, section 4e.*
 - G2. How much remains after the attack stops, and does heterogeneity slow recovery? *Partly.*
 
 ### H. When does training break?
@@ -129,6 +133,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
