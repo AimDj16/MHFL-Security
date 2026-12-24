@@ -110,7 +110,7 @@ Damage in pp. HM and HSM average HeteroFL, FedRolex and ClusterFedAvg. Figure: `
 
 - Clear for ClusterFedAvg on both datasets. On 5G-NIDD every seed loses 26 to 43 pp, against -2 to 12 pp with one common size.
 - ClusterFedAvg trains each size as its own FedAvg group of ten clients. The matching FedAvg run has the same model size and 30 clients. So this difference comes from **splitting the federation**, not from the size of the models.
-- With IID data the same split adds nothing clear (section 5). It needs both.
+- With IID data the same split adds almost nothing at 20 %: -0.7 on 5G-NIDD (no clear direction) and +0.2 on ToN-IoT. It needs both.
 - FedRolex shows no such increase, but its clean model is weak in HSM.
 
 **Why FedRolex shows -29.3 for the flip to Benign on 5G-NIDD:** HS, HM and HSM all end near 33 to 35 % hidden attack traffic, whereas HOM ends near 12 %. The effects do not add because each alone already reaches that level. It is not protection.
