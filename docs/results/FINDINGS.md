@@ -70,6 +70,37 @@ Damage in pp. HM and HSM average HeteroFL, FedRolex and ClusterFedAvg. Figure: `
 - The boosted flip looks small on ToN-IoT because evasion counts all attack traffic. Without heterogeneity it hides 94 % of the DDoS traffic.
 - Gaussian noise does almost nothing. The targeted flip between attack classes costs less than 4 pp on average, but moves about 20 % more DDoS traffic to DoS on ToN-IoT when the data differ.
 
+## 4b. Do the two kinds add up? And the attacker share (registered secondary, first values)
+
+**Extra damage beyond adding the two kinds:** (HSM - HS) - (HM - HOM), 30 %. Zero means that they simply add up.
+
+| Attack | Dataset | HeteroFL | FedRolex | ClusterFedAvg |
+|---|---|---|---|---|
+| Sign flip | 5G-NIDD | **+20.5 [4.5, 36.5]** | -7.4 [-19.0, 4.1] | +13.8 [-11.4, 39.0] |
+| Random flip | 5G-NIDD | +7.1 [-9.1, 23.3] | -6.7 [-20.8, 7.4] | +0.9 [-15.4, 17.2] |
+| Random flip | ToN-IoT | **+5.1 [0.4, 9.8]** | **+6.7 [3.1, 10.3]** | +6.6 [1.4, 11.9], one or more seeds disagree |
+| Flip to Benign | 5G-NIDD | -4.3 [-29.8, 21.2] | **-29.3 [-45.1, -13.5]** | -5.1 [-23.6, 13.4] |
+| Flip to Benign | ToN-IoT | +0.7 [-0.5, 1.9] | -0.3 [-3.3, 2.6] | +0.9 [-0.9, 2.8] |
+| Sign flip | ToN-IoT | three seeds only, the others collapsed | same | same |
+
+- Bold is clear. The two kinds strengthen each other in some cases, not in general.
+- The FedRolex value for the flip to Benign must be checked against its weak clean model before it is used.
+- Boosted flip: only FedRolex on ToN-IoT is clear, +3.4 [0.0, 6.8]. Targeted flip and Gaussian: none.
+
+**Damage at 10 / 20 / 30 % attackers:**
+
+| Attack | Dataset | HOM | HM | HS | HSM |
+|---|---|---|---|---|---|
+| Sign flip | 5G-NIDD | 1.1 / 2.4 / 2.8 | 0.6 / 2.0 / 4.3 | 2.1 / 5.5 / **29.8** | 8.2 / **20.0** / 40.3 |
+| Sign flip | ToN-IoT | 0.5 / 1.3 / 3.4 | 0.8 / 2.5 / 6.1 | 7.6 / 22.6 / 42.7 | 12.0 / 36.1 / 49.6 |
+| Random flip | 5G-NIDD | 1.0 / 3.8 / 5.9 | 1.5 / 4.6 / 8.3 | 5.0 / 10.6 / 18.3 | 7.9 / 13.9 / 21.1 |
+| Random flip | ToN-IoT | 0.7 / 5.0 / 10.3 | 1.4 / 5.4 / 9.8 | 0.1 / 2.2 / 5.9 | 4.9 / 7.0 / 11.6 |
+| Flip to Benign | 5G-NIDD | -2.5 / -1.8 / 5.1 | 3.6 / 5.5 / 12.2 | 13.2 / 21.7 / 29.3 | 10.5 / 17.5 / 23.4 |
+| Flip to Benign | ToN-IoT | 0.1 / 0.2 / 0.3 | 0.2 / 0.6 / 1.1 | 0.4 / 1.0 / 2.4 | 1.1 / 1.9 / 3.6 |
+
+- ToN-IoT, HSM, sign flip misses 3 of 15 runs at 20 % and 6 of 15 at 30 %.
+- On 5G-NIDD the sign flip jumps between 20 and 30 % in HS, but is already at 20.0 with 20 % attackers in HSM. These are means; the contrast still needs its intervals.
+
 ## 5. H1: mixed sizes against the same size (registered)
 
 Damage minus damage of FedAvg of the same size. Figure: `fig2_h1_hm.png`.
