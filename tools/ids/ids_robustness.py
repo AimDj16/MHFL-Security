@@ -1,6 +1,10 @@
 """Attacker share, combined effect and leave-one-seed-out, from the ids-values.csv written by ids_analysis.py.
 
-Usage: python ids_robustness.py ids-values.csv
+Usage: python ids_robustness.py ids-values.csv [ids-clients.zip]
+With ids-clients.zip the contrasts that miss collapsed runs are also shown low and high (IDS-COLLAPSE-v1).
+A clear result has five seeds of one sign, so leaving one out never turns it round. It only shows whether the interval still
+excludes zero. The end lists every clear result by strength, with the seeds it needs, and the unclear ones that one seed blocks.
+A result is never called clear because a seed was left out.
 """
 import csv
 import math
@@ -12,6 +16,7 @@ SIZES = ('small', 'medium', 'large')
 SAME = dict(small='FedAvg-Small', medium='FedAvg-Medium', large='FedAvg')
 MIXED = ('HeteroFL', 'FedRolex', 'ClusterFedAvg')
 KINDS = ('sign_flip', 'label_random', 'label_toward_benign')
+CELLS = [f'{k}-{p}' for k in KINDS for p in (10, 20, 30)] + ['boosted_target-30', 'label_targeted-30', 'gaussian-30']
 T = {5: 2.776, 4: 3.182}
 
 
@@ -59,20 +64,56 @@ def text(x):
     return f'{mean:+6.1f} [{low:6.1f}, {high:6.1f}] ' + (f'CLEAR, {kept}/5 without one seed' if clear else 'no clear direction') + f' | {seeds}'
 
 
+def needed(x):
+    """Seeds without which a clear result is no longer clear."""
+    return [s for i, s in enumerate(SEEDS) if not summary(x[:i] + x[i + 1:])[3]]
+
+
+def blocking(x):
+    """Seeds that alone keep a result from being clear."""
+    return [s for i, s in enumerate(SEEDS) if summary(x[:i] + x[i + 1:])[3]]
+
+
+def contrasts():
+    """(name, terms). H1, data heterogeneity, combined effect and H2; the damage itself is not a contrast."""
+    rows = [('HS - HOMO  FedAvg', [(1, 'HS', 'FedAvg'), (-1, 'HOMO', 'FedAvg')])]
+    rows += [(f'HM - HOMO  {m}', [(1, 'HM', m), (-1, 'HOMO', 'FedAvg')]) for m in MIXED]
+    rows += [(f'HSM - HS   {m}', [(1, 'HSM', m), (-1, 'HS', 'FedAvg')]) for m in MIXED]
+    rows += [(f'together   {m}', [(1, 'HSM', m), (-1, 'HS', 'FedAvg'), (-1, 'HM', m), (1, 'HOMO', 'FedAvg')]) for m in MIXED]
+    rows += [(f'{c} server  {m}', [(1, c, m), (-1, c, 'ClusterFedAvg')]) for c in ('HM', 'HSM') for m in ('FedDF', 'DCFL-S4')]
+    return rows
+
+
 def main(argv):
     v = read(argv[0])
+    runs = None
+    if len(argv) > 1:
+        import ids_rounds
+        runs = ids_rounds.Runs(argv[1])
+    found = []
     for d in ('5g-nidd', 'ton-iot'):
-        for kind in KINDS:
-            for percent in (10, 20, 30):
-                cell = f'{kind}-{percent}'
-                rows = [('HS - HOMO  FedAvg', [(1, 'HS', 'FedAvg'), (-1, 'HOMO', 'FedAvg')])]
-                rows += [(f'HM - HOMO  {m}', [(1, 'HM', m), (-1, 'HOMO', 'FedAvg')]) for m in MIXED]
-                rows += [(f'HSM - HS   {m}', [(1, 'HSM', m), (-1, 'HS', 'FedAvg')]) for m in MIXED]
-                rows += [(f'together   {m}', [(1, 'HSM', m), (-1, 'HS', 'FedAvg'), (-1, 'HM', m), (1, 'HOMO', 'FedAvg')]) for m in MIXED]
-                rows += [(f'HM server  {m}', [(1, 'HM', m), (-1, 'HM', 'ClusterFedAvg')]) for m in ('FedDF', 'DCFL-S4')]
-                print(f'\n{d} {cell}')
-                for name, terms in rows:
-                    print(f'  {name:26}', text(combine(v, d, cell, terms)))
+        for cell in CELLS:
+            print(f'\n{d} {cell}')
+            for name, terms in contrasts():
+                x = combine(v, d, cell, terms)
+                print(f'  {name:26}', text(x) if x else 'no complete seed')
+                if len(x) == 5:
+                    found.append((f'{d} {cell} {name}', x))
+                    continue
+                for fill in ('low', 'high') if runs else ():
+                    y = [[runs.damage(d, s, c, m, cell, fill=fill) for _, c, m in terms] for s in SEEDS]
+                    if not any(None in z for z in y):
+                        y = [sum(w * q for (w, _, _), q in zip(terms, z)) for z in y]
+                        print(f'  {name:26}', text(y), fill)
+                        found.append((f'{d} {cell} {name} {fill}', y))
+    clear = sorted(((5 - len(needed(x)), n, x) for n, x in found if summary(x)[3]), key=lambda q: -q[0])
+    print(f'\nCLEAR: {len(clear)} of {len(found)} (low and high counted apart)')
+    for kept, name, x in clear:
+        print(f'  {kept}/5  {name:52}{summary(x)[0]:+7.2f}  needs {" ".join(map(str, needed(x))) or "no single seed"}')
+    stuck = [(n, x) for n, x in found if not summary(x)[3] and blocking(x)]
+    print(f'\nNOT CLEAR, but one seed alone stands in the way: {len(stuck)}. They stay unclear.')
+    for name, x in stuck:
+        print(f'  {name:57}{summary(x)[0]:+7.2f}  seed {" or ".join(map(str, blocking(x)))}')
     return 0
 
 

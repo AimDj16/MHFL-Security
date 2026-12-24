@@ -69,7 +69,7 @@ Damage in pp. HM and HSM average HeteroFL, FedRolex and ClusterFedAvg. Figure: `
 - One average hides a difference: flip to Benign on 5G-NIDD in HM is 12.2, but 22.9 for FedRolex, 7.3 for HeteroFL and 6.3 for ClusterFedAvg. Say so under the table.
 - Sign and random flip use the macro-F1 drop, the two flips to Benign use the rise in evasion. Compare conditions within an attack, not heights between attacks.
 - The boosted flip looks small on ToN-IoT because evasion counts all attack traffic. Without heterogeneity it hides 94 % of the DDoS traffic.
-- Gaussian noise is weak and has no clear direction in 22 of 24 cells. Clear damage on 5G-NIDD only with server training: FedDF in HSM **+7.6 [1.7, 13.4]** and DC-FL in HM **+2.8 [0.3, 5.3]**. The targeted flip between attack classes costs less than 4 pp on average, but moves about 20 % more DDoS traffic to DoS on ToN-IoT when the data differ.
+- Gaussian noise is weak, with two clear cases on 5G-NIDD: FedDF in HSM +7.6 [1.7, 13.4] and DC-FL in HM +2.8 [0.3, 5.3]. The other 22 of 24 have no clear direction. About one of 24 can be luck, and both cases need certain seeds (FedDF 307 and 701; DC-FL 42, 509 and 701). The targeted flip between attack classes costs less than 4 pp on average, but moves about 20 % more DDoS traffic to DoS on ToN-IoT when the data differ.
 
 ## 4b. Do the two kinds add up? (C4, registered secondary)
 
@@ -123,7 +123,7 @@ Figure: `fig_c4_combined.png`. Numbers: `tools/ids/ids_combined.py`.
 **For the paper**
 - Safe: "With 20 % sign-flipping clients, splitting a non-IID federation by model size (ClusterFedAvg) cost 26 (5G-NIDD) and 20 (ToN-IoT) percentage points more macro-F1 than the two kinds of heterogeneity cost separately."
 - Do not write: "Data and model heterogeneity reinforce each other."
-- Place: sign flip in the main text, the whole figure in the appendix.
+- Place: `fig_c4_combined.png` in the appendix, one sentence in the main text (owner, 24 December): the safe sentence above.
 
 ### Attacker share (C5, registered secondary; the jump and the 20 pp limit are exploratory)
 
@@ -181,33 +181,82 @@ Figure: `fig_c5_share.png`. Numbers: `tools/ids/ids_share.py`.
 | HSM, FedRolex | 0 of 5 | 4 of 5 | 3 of 5 | 5 of 5 |
 | HSM, ClusterFedAvg | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
 
+**Does the count depend on the limit?** Seeds of ten (5G-NIDD + ToN-IoT) at 20 % attackers that lose at least:
+
+| | 10 pp | 15 pp | 20 pp | 25 pp |
+|---|---:|---:|---:|---:|
+| HS, FedAvg | 6 (2 + 4) | 4 (0 + 4) | 3 (0 + 3) | 2 (0 + 2) |
+| HSM, HeteroFL | 9 (4 + 5) | 9 (4 + 5) | 8 (3 + 5) | 6 (2 + 4) |
+| HSM, FedRolex | 7 (2 + 5) | 6 (1 + 5) | 4 (0 + 4) | 2 (0 + 2) |
+| HSM, ClusterFedAvg | 10 (5 + 5) | 10 (5 + 5) | 10 (5 + 5) | 10 (5 + 5) |
+
+- ClusterFedAvg stays at 10 of 10 at every limit. A collapsed run counts as reached (HeteroFL one, FedRolex two, all ToN-IoT).
+
 **Is there a jump?** Jump = (30 minus 20) minus (20 minus 10), per seed. Zero is a straight line.
 - 4 of 45 complete jumps are clear, all in IID federations and at most 1.8 pp. Luck gives 1.4.
 - The step in HS on 5G-NIDD from 5.5 to 29.8 looks like a jump, but the seeds differ: 20 to 30 % adds +24.3 [-0.5, 49.2] (38.9, 23.5, 7.4, 2.5, 49.4). Write "rises steeply on average", not "jumps".
 
 **What speaks against it**
 - Three shares cannot locate a threshold.
-- The 20 pp limit was chosen after the averages were seen. With 10 pp, HS reaches it by 20 % in 6 of 10 seeds and ClusterFedAvg in 10 of 10.
+- The limits were chosen after the averages were seen. The table above shows four of them, and the difference holds at each.
 - ClusterFedAvg and its FedAvg reference have the same model size but 10 against 30 clients per model. So the difference comes with splitting the federation, not with model size as such. The mechanism is not shown.
 - HeteroFL points the same way without being clear at 20 %. FedRolex shows no increase, and its clean model is weak in HSM.
 
 **For the paper**
 - Safe: "With 20 % sign-flipping clients and non-IID data, ClusterFedAvg lost at least 20 percentage points of macro-F1 in all ten dataset-seed pairs, against 3 of ten for FedAvg with one model size."
 - Do not write: "Heterogeneity lowers the poisoning threshold to 20 %."
-- Place: figure in the main text, tables in the appendix.
+- Place: `fig_c5_share.png` in the main text, tables in the appendix (owner, 24 December).
 
-## 4c. Does one seed decide? (exploratory check, `tools/ids/ids_robustness.py`)
+## 4c. Does one seed decide? (A3, exploratory check)
 
-Each clear result was repeated five times, each time without one seed. This is strict, because four seeds give wider intervals.
+Numbers: `tools/ids/ids_robustness.py ids-values.csv ids-clients.zip`. Every clear contrast was repeated five times, each time without one seed. All attacks and shares, data heterogeneity, H1, combined effect and H2.
 
-| Strength | Results |
-|---|---|
-| **Strong, 5 of 5** | HS more than HOM: sign flip ToN-IoT (20 and 30 %), flip to Benign 5G-NIDD (10, 20, 30 %). HSM more than HS: sign flip 20 % ClusterFedAvg 5G-NIDD. HM: FedRolex with sign flip and flip to Benign, ToN-IoT. FedDF and DC-FL with random flip, ToN-IoT. DC-FL with random flip, 5G-NIDD |
-| **Moderate, 3 or 4 of 5** | HS more than HOM: sign flip 30 % 5G-NIDD (3). HSM more than HS: HeteroFL sign flip 30 % 5G-NIDD (4), ClusterFedAvg sign flip 20 % ToN-IoT (3). HM: FedRolex sign flip 5G-NIDD (3) |
-| **Weak, 1 or 2 of 5** | HSM more than HS: random flip 30 % ToN-IoT, all three methods (1 each). HM: FedRolex random flip 5G-NIDD (1), HeteroFL sign flip ToN-IoT (1). FedDF random flip (2) and DC-FL sign flip (2), 5G-NIDD. Combined effect: HeteroFL sign flip 5G-NIDD (2) |
+**Answer.** No clear result turns round without a seed. That follows from the rule, because all five seeds must agree. But only about half stay clear whichever seed is left out.
 
-Use the strong and moderate results for the main claims. Mention the weak ones with care.
+| Strength | Stays clear in | Contrasts |
+|---|---|---:|
+| Strong | 5 of 5 | 33 |
+| Moderate | 3 or 4 of 5 | 9 |
+| Weak | 0 to 2 of 5 | 25 |
 
+67 of 323 complete contrasts are clear. 14 of the 67 are below 1 pp, so clear does not mean important. Contrasts with collapsed runs are counted apart.
+
+**The main claims:**
+
+| Claim | Dataset | Mean (pp) | Stays clear in | Needs seeds |
+|---|---|---:|---|---|
+| HS more than HOM, sign flip 30 % | ToN-IoT | +39.3 | 5 of 5 | none |
+| | 5G-NIDD | +27.0 | 3 of 5 | 42, 211 |
+| HS more than HOM, flip to Benign 30 % | 5G-NIDD | +24.2 | 5 of 5 | none |
+| HSM more than HS, sign flip 30 %, HeteroFL | 5G-NIDD | +22.5 | 4 of 5 | 509 |
+| HSM more than HS, sign flip 20 %, ClusterFedAvg | 5G-NIDD | +25.0 | 5 of 5 | none |
+| | ToN-IoT | +20.6 | 3 of 5 | 42, 211 |
+| Combined effect, sign flip 20 %, ClusterFedAvg | 5G-NIDD | +25.7 | 5 of 5 | none |
+| | ToN-IoT | +20.4 | 3 of 5 | 42, 211 |
+| Combined effect, sign flip 30 %, HeteroFL | 5G-NIDD | +20.5 | 2 of 5 | 42, 211, 509 |
+| H1, FedRolex, sign flip 30 % | ToN-IoT | +4.1 | 5 of 5 | none |
+| | 5G-NIDD | +2.6 | 3 of 5 | 42, 509 |
+| H1, FedRolex, random flip 30 % | 5G-NIDD | +5.5 | 1 of 5 | all but 211 |
+| H1, HeteroFL, sign flip 30 % | ToN-IoT | +1.2 | 1 of 5 | all but 307 |
+| HSM more than HS, random flip 30 %, three methods | ToN-IoT | +4.5 to +6.9 | 1 of 5 each | four of five |
+| H2, FedDF, random flip 30 % | ToN-IoT | -8.5 | 5 of 5 | none |
+| | 5G-NIDD | +6.4 | 2 of 5 | 211, 307, 509 |
+| H2, DC-FL, random flip 30 % | ToN-IoT | -4.1 | 5 of 5 | none |
+| | 5G-NIDD | +9.8 | 5 of 5 | none |
+
+- ToN-IoT, ClusterFedAvg, sign flip 30 % has collapsed runs. HSM minus HS is clear only with the low value, and then stays clear in 2 of 5. The combined effect in 1 of 5. Do not build on them.
+- New here, H2 in HSM (registered secondary): DC-FL loses less than ClusterFedAvg with sign flip 20 % on ToN-IoT (-23.5, 5 of 5) and with the flip to Benign 10 and 20 % on 5G-NIDD (-9.9 and -12.5, 5 of 5). At 30 % the flip to Benign has no clear direction.
+- No single seed drives the results: each seed is needed by 17 to 27 of the 67.
+- 50 unclear contrasts have one seed that alone stands in the way. They stay unclear. Leaving a seed out never makes a result clear.
+
+**What speaks against it:** four seeds give wider intervals, so the check is strict and "weak" does not mean wrong. It cannot show how new seeds would behave.
+
+**For the paper**
+- Safe: "We repeated every clear comparison without each seed in turn and mark those that no longer met our rule."
+- Do not write: "The results do not depend on the seed."
+- Place: one sentence in the main text, the table in the appendix.
+
+Use strong and moderate results for the main claims. Mention the weak ones with care.
 
 ## 5. H1: mixed sizes against the same size (registered)
 

@@ -19,6 +19,9 @@ class Robustness(unittest.TestCase):
         del v['x', 42, 'HSM', 'HeteroFL', 'sign_flip-20', 'small']
         self.assertIn('4 seeds only', r.text(r.combine(v, 'x', 'sign_flip-20', terms)))
         self.assertIn('no clear', r.text([-1, 2, 3, 4, 5]))
+        self.assertEqual((r.needed([15, 16, 17, 18, 19]), r.blocking([15, 16, -1, 18, 19])), ([], [307]))
+        self.assertEqual(r.needed([1.1, 2.1, .1, 2.1, .5]), [42, 211, 509, 701])      # only 307 can be left out
+        self.assertEqual(len(r.contrasts()), 14)
 
 
 if __name__ == '__main__':
