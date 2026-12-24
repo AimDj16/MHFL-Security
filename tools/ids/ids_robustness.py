@@ -101,7 +101,8 @@ def main(argv):
                     found.append((f'{d} {cell} {name}', x))
                     continue
                 for fill in ('low', 'high') if runs else ():
-                    y = [[runs.damage(d, s, c, m, cell, fill=fill) for _, c, m in terms] for s in SEEDS]
+                    other = dict(low='high', high='low')[fill]     # smallest and largest difference, IDS-COLLAPSE-v1
+                    y = [[runs.damage(d, s, c, m, cell, fill=fill if w > 0 else other) for w, c, m in terms] for s in SEEDS]
                     if not any(None in z for z in y):
                         y = [sum(w * q for (w, _, _), q in zip(terms, z)) for z in y]
                         print(f'  {name:26}', text(y), fill)

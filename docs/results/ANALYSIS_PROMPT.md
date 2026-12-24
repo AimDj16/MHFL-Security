@@ -57,7 +57,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - A1. Is every planned run present once, or recorded as collapsed? *Done for IDS. Images waiting.*
 - A2. Does a second, independent computation give the same numbers? *Done for IDS.*
 - A3. Do conclusions depend on one seed? Leave each seed out in turn, for every clear result. *Done, section 4c.*
-- A4. Do they depend on rounds 65-96? Repeat with rounds 33-64 and 89-96, as a check only. *Open.*
+- A4. Do they depend on rounds 65-96? Repeat with rounds 33-64 and 89-96, as a check only. *Done, section 4d.*
 - A5. How many comparisons were made, and how many clear results could be luck? State the total and the limits of five seeds. *Open.*
 
 ### B. What does heterogeneity cost without attack?
@@ -79,7 +79,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - D4. How far does success follow the attackers' share of the source class? *Done for the boosted flip. Plain flips open.*
 
 ### E. Which method? (H2)
-- E1. FedDF and DC-FL minus ClusterFedAvg. *Done.*
+- E1. FedDF and DC-FL minus ClusterFedAvg. *Done in HM and HSM, section 9 and `REGISTERED_H1_H2.md`. DC-FL is our own method.*
 - E2. Why does server training help on one dataset and hurt on the other? *Done for classes; class counts of 5G-NIDD open.*
 - E3. DC-FL with and without validation. *Waiting.*
 - E4. Which method gives the best balance of clean score and damage? Show both axes. Name no "robust" method. *Open.*
@@ -127,6 +127,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: A4, B2, E4, G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: B2, E4, G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
