@@ -37,7 +37,7 @@ CONDITIONS = ('HOMO', 'HS', 'HM', 'HSM')
 KINDS = ('label_random', 'label_targeted', 'label_toward_benign', 'sign_flip', 'gaussian', 'boosted_target')
 TARGETED = ('label_targeted', 'label_toward_benign', 'boosted_target')
 IMPLEMENTED = ('FedAvg', 'HeteroFL', 'FedRolex')
-TIER = ('ClusterFedAvg', 'FedDF', 'DCFL-S4')
+TIER = ('ClusterFedAvg', 'FedDF', 'DCFL-S4', 'DCFL-V0')
 # Homogeneous FedAvg references: every client trains the full model of one capacity.
 HOMOGENEOUS = {'FedAvg': ('large', 1), 'FedAvg-Medium': ('medium', 2), 'FedAvg-Small': ('small', 4)}
 CAPACITIES = ('small', 'medium', 'large')

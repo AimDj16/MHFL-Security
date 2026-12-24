@@ -1,0 +1,18 @@
+{
+  "id": "IDS-DCFL-V0-v1",
+  "written": "2026-12-24",
+  "decided_by": "Owner, 24 December 2026",
+  "planned_in": "docs/methodology/E6.0D.1-aggregation.md (20 December 2026), supplementary paired DC-FL ablation AG6-V0",
+  "question": "Do the validation-based decisions of DC-FL change the damage caused by poisoning?",
+  "arms": {
+    "DCFL-S4": "teacher is the model size with the highest validation accuracy in the round; a distilled model is delivered only if its validation accuracy does not drop. Runs exist in IDS-GRID-v1.",
+    "DCFL-V0": "no validation rows or labels; the Large model is always the teacher; every finite distilled model is delivered."
+  },
+  "identical": "clients, seeds, partitions, initial models, local training, attacks, averaging within each size, distillation rows, loss, optimiser, steps, seeds and row order",
+  "runs": "80 = 2 datasets x HM and HSM x 5 seeds x (clean, label_random-30, label_toward_benign-30, sign_flip-30), each block on the PC that ran the matching DCFL-S4 block",
+  "contrast": "damage of DCFL-V0 minus damage of DCFL-S4, each against its own clean run; positive means less damage with validation; measures, rounds and reporting as in IDS-HYPOTHESES-v1",
+  "interpretation": "Combined effect of teacher selection and acceptance. It cannot separate the two, nor give a best validation size. If S4 mostly picks Large and accepts, the arms are nearly the same: report how often they differ.",
+  "scope": "Supplementary to H2. IDS only. If the runs are not finished for the first draft, the paragraph is removed and the comparison is future work. H1 and the rest of H2 do not depend on it.",
+  "state_when_written": "Read so far: status, collapses, all clean IDS runs, and the ten PC02 blocks of the toward-Benign and boosted flips (two of these blocks are FedDF, none is DCFL-S4). No other attacked grid result was opened.",
+  "code": "experiments/benign/dcfl_label_free.py, ids_grid.py --part dcfl"
+}

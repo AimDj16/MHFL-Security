@@ -37,10 +37,15 @@ DOSED = ('label_random', 'label_toward_benign', 'sign_flip')  # harmful on the p
 NULLS = ('label_targeted', 'gaussian')                        # harmless on the pilot seeds: one cell each
 CELLS = (['clean'] + [f'{k}-30' for k in DOSED + NULLS] + [f'{k}-{p}' for p in (20, 10) for k in DOSED])
 BOOSTED = ['boosted_target-30']                               # IDS-BOOST-v1: a separate small grid, --part boost
+LABEL_FREE = ['clean', 'label_random-30', 'label_toward_benign-30', 'sign_flip-30']  # IDS-DCFL-V0-v1, --part dcfl
+FOLDERS = {'main': 'IDS-GRID-v1', 'boost': 'IDS-BOOST-v1', 'dcfl': 'IDS-DCFL-V0-v1'}
 SIZE_GB = {'5g-nidd': 0.03, 'ton-iot': 0.30}  # one finished run: folder plus full archive
 
 
 def plan(reg, part='main'):
+    if part == 'dcfl':
+        # DC-FL without validation runs on the PC that ran the matching DCFL-S4 block, with its own clean run.
+        return [dict(r, method='DCFL-V0') for r in plan(reg) if r['method'] == 'DCFL-S4' and r['cell'] in LABEL_FREE]
     cells = {'main': CELLS, 'boost': BOOSTED}[part]
     rows = []
     for step, seed in enumerate(reg['confirmatory_seeds']):
@@ -228,7 +233,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument('action', choices=('plan', 'run'))
     p.add_argument('--pc', choices=PCS)
-    p.add_argument('--part', choices=('main', 'boost'), default='main')
+    p.add_argument('--part', choices=tuple(FOLDERS), default='main')
     p.add_argument('--as', dest='take', choices=PCS, help='run the share of another PC')
     p.add_argument('--root', type=Path)
     p.add_argument('--cloud', type=Path)
@@ -246,7 +251,7 @@ def main(argv=None):
         return 0
     if not args.pc or not args.root:
         p.error('run needs --pc and --root')
-    return run(args, reg, args.root / ('IDS-GRID-v1' if args.part == 'main' else 'IDS-BOOST-v1'))
+    return run(args, reg, args.root / FOLDERS[args.part])
 
 
 if __name__ == '__main__':

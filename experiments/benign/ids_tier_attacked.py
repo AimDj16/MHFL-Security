@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-TIER_METHODS = ('ClusterFedAvg', 'FedDF', 'DCFL-S4')
+TIER_METHODS = ('ClusterFedAvg', 'FedDF', 'DCFL-S4', 'DCFL-V0')
 CLIENT_NOISE = ('peak_gpu_bytes',)
 
 
@@ -91,8 +91,11 @@ def train_tier(lib, folder, model, full, ids, y_clean, seed, widths, mark, metho
 
 def load_library():
     """The clean pipeline's own names, imported only where torch exists."""
+    import dcfl_label_free as free
     import tier_matrix as tier
     from types import SimpleNamespace
-    return SimpleNamespace(m=tier.m, opt=tier.opt, check=tier.check, save=tier.save, aggregate=tier.aggregate,
-                           evaluate=tier.evaluate, groups_for=tier.groups_for, server=tier.server, ORDER=tier.ORDER,
-                           server_inputs=tier.server_inputs)
+    return SimpleNamespace(m=tier.m, opt=tier.opt, check=tier.check, save=tier.save, aggregate=free.aggregate,
+                           evaluate=tier.evaluate, groups_for=tier.groups_for, server=free.server, ORDER=tier.ORDER,
+                           # DCFL-V0 reads the unlabelled distillation rows only, exactly as FedDF does.
+                           server_inputs=lambda zips, d, method: tier.server_inputs(
+                               zips, d, 'FedDF' if method == free.METHOD else method))
