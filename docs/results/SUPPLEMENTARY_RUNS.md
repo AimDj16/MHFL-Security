@@ -1,6 +1,6 @@
 # Supplementary runs: proposal
 
-Written 24 December 2026. **Nothing here is approved or registered yet.** To run after the draft of 5 January and before submission. New results are analysed separately from the five main seeds.
+Written 24 December 2026. **Nothing here is approved or registered yet.** **Parked by the owner on 24 December.** We decide only when all findings, images included, are complete. The list below may then change. New results are analysed separately from the five main seeds.
 
 | Order | Runs | Claim it tests | Size |
 |---|---|---|---:|
