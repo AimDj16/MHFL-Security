@@ -66,26 +66,66 @@ Damage in pp. HM and HSM average HeteroFL, FedRolex and ClusterFedAvg. Figure: `
 - Random flip: no clear direction on either dataset.
 
 **Notes for the text**
+- One average hides a difference: flip to Benign on 5G-NIDD in HM is 12.2, but 22.9 for FedRolex, 7.3 for HeteroFL and 6.3 for ClusterFedAvg. Say so under the table.
 - Sign and random flip use the macro-F1 drop, the two flips to Benign use the rise in evasion. Compare conditions within an attack, not heights between attacks.
 - The boosted flip looks small on ToN-IoT because evasion counts all attack traffic. Without heterogeneity it hides 94 % of the DDoS traffic.
 - Gaussian noise does almost nothing. The targeted flip between attack classes costs less than 4 pp on average, but moves about 20 % more DDoS traffic to DoS on ToN-IoT when the data differ.
 
-## 4b. Do the two kinds add up? And the attacker share (registered secondary, first values)
+## 4b. Do the two kinds add up? (C4, registered secondary)
 
-**Extra damage beyond adding the two kinds:** (HSM - HS) - (HM - HOM), 30 %. Zero means that they simply add up.
+**Combined effect** = (HSM - HS) - (HM - HOM) of the damage, per seed, in pp. Zero means that the two kinds simply add up.
+Figure: `fig_c4_combined.png`. Numbers: `tools/ids/ids_combined.py`.
 
-| Attack | Dataset | HeteroFL | FedRolex | ClusterFedAvg |
-|---|---|---|---|---|
-| Sign flip | 5G-NIDD | **+20.5 [4.5, 36.5]** | -7.4 [-19.0, 4.1] | +13.8 [-11.4, 39.0] |
-| Random flip | 5G-NIDD | +7.1 [-9.1, 23.3] | -6.7 [-20.8, 7.4] | +0.9 [-15.4, 17.2] |
-| Random flip | ToN-IoT | **+5.1 [0.4, 9.8]** | **+6.7 [3.1, 10.3]** | +6.6 [1.4, 11.9], one or more seeds disagree |
-| Flip to Benign | 5G-NIDD | -4.3 [-29.8, 21.2] | **-29.3 [-45.1, -13.5]** | -5.1 [-23.6, 13.4] |
-| Flip to Benign | ToN-IoT | +0.7 [-0.5, 1.9] | -0.3 [-3.3, 2.6] | +0.9 [-0.9, 2.8] |
-| Sign flip | ToN-IoT | three seeds only, the others collapsed | same | same |
+**Answer.** For sign flipping they do not simply add up. With 20 % attackers, ClusterFedAvg loses 26 pp (5G-NIDD) and 20 pp (ToN-IoT) more than the two kinds cost separately. The label flips show no pattern that holds on both datasets.
 
-- Bold is clear. The two kinds strengthen each other in some cases, not in general.
-- The FedRolex value for the flip to Benign must be checked against its weak clean model before it is used.
-- Boosted flip: only FedRolex on ToN-IoT is clear, +3.4 [0.0, 6.8]. Targeted flip and Gaussian: none.
+| Attack | Dataset | HeteroFL | FedRolex | ClusterFedAvg | Average of the three |
+|---|---|---|---|---|---|
+| Sign flip 20 % | 5G-NIDD | +17.2 [-0.6, 34.9] | +1.8 [-8.3, 11.8] | **+25.7 [17.8, 33.5]** | **+14.9 [3.4, 26.4]** |
+| Sign flip 20 % | ToN-IoT | 4 seeds: 6.0, 4.6, 4.5, 45.7 | 3 seeds: -4.7, -14.5, -12.2 | **+20.4 [5.6, 35.2]** | collapsed runs |
+| Sign flip 30 % | 5G-NIDD | **+20.5 [4.5, 36.5]** | -7.4 [-19.0, 4.1] | +13.8 [-11.4, 39.0] | +9.0 [-6.8, 24.7] |
+| Sign flip 30 % | ToN-IoT | 3 seeds: 24.9, 9.5, 3.7 | 3 seeds: -11.0, -10.1, -15.9 | low **+10.6 [0.4, 20.7]**, high +19.7 [-0.9, 40.3] | collapsed runs |
+| Random flip 30 % | 5G-NIDD | +7.1 [-9.1, 23.3] | -6.7 [-20.8, 7.4] | +0.9 [-15.4, 17.2] | +0.4 [-14.6, 15.4] |
+| Random flip 30 % | ToN-IoT | **+5.1 [0.4, 9.8]** | **+6.7 [3.1, 10.3]** | +6.6 [1.4, 11.9], one seed disagrees | **+6.2 [2.6, 9.7]** |
+| Flip to Benign 30 % | 5G-NIDD | -4.3 [-29.8, 21.2] | **-29.3 [-45.1, -13.5]** | -5.1 [-23.6, 13.4] | -12.9 [-27.7, 1.9] |
+| Flip to Benign 30 % | ToN-IoT | +0.7 [-0.5, 1.9] | -0.3 [-3.3, 2.6] | +0.9 [-0.9, 2.8] | +0.4 [-1.4, 2.3] |
+
+- Bold is clear. Also clear: FedRolex with the flip to Benign on 5G-NIDD at 10 and 20 %, and with the boosted flip on ToN-IoT. Targeted flip and Gaussian: none.
+- Low and high count the two collapsed ClusterFedAvg runs (seeds 42 and 211): last score carried forward, or macro-F1 zero. All five seeds are positive either way.
+
+| Result | Mean [interval] | Seeds 42, 211, 307, 509, 701 |
+|---|---|---|
+| Sign flip 20 %, ClusterFedAvg, 5G-NIDD | **+25.7 [17.8, 33.5]** | 29.6, 29.1, 16.3, 31.3, 22.1 |
+| Sign flip 20 %, ClusterFedAvg, ToN-IoT | **+20.4 [5.6, 35.2]** | 26.4, 22.7, 7.5, 9.4, 35.9 |
+| Sign flip 30 %, HeteroFL, 5G-NIDD | **+20.5 [4.5, 36.5]** | 16.9, 36.2, 11.7, 31.5, 6.1 |
+| Sign flip 30 %, ClusterFedAvg, 5G-NIDD | +13.8 [-11.4, 39.0] | 2.5, 37.6, 14.7, 27.9, -13.6 |
+| Sign flip 30 %, ClusterFedAvg, ToN-IoT, low | **+10.6 [0.4, 20.7]** | 21.5, 4.8, 15.0, 10.9, 0.8 |
+| Sign flip 30 %, ClusterFedAvg, ToN-IoT, high | +19.7 [-0.9, 40.3] | 43.7, 28.0, 15.0, 10.9, 0.8 |
+| Random flip 30 %, HeteroFL, ToN-IoT | **+5.1 [0.4, 9.8]** | 10.9, 2.2, 6.8, 3.9, 1.7 |
+| Random flip 30 %, FedRolex, ToN-IoT | **+6.7 [3.1, 10.3]** | 8.5, 4.4, 3.1, 7.5, 10.0 |
+| Flip to Benign 10 %, FedRolex, 5G-NIDD | **-24.2 [-39.0, -9.4]** | -22.0, -27.2, -4.7, -34.9, -32.1 |
+| Flip to Benign 20 %, FedRolex, 5G-NIDD | **-29.1 [-41.2, -17.1]** | -26.5, -42.0, -16.3, -34.7, -26.3 |
+| Flip to Benign 30 %, FedRolex, 5G-NIDD | **-29.3 [-45.1, -13.5]** | -29.1, -42.0, -9.2, -38.2, -28.0 |
+| Boosted flip 30 %, FedRolex, ToN-IoT | **+3.4 [0.0, 6.8]** | 1.8, 7.2, 0.8, 1.8, 5.3 |
+
+**What speaks against it**
+- 9 of 67 complete comparisons are clear. Flipping the sign of whole seeds gives 2.4 on average, so two or three can be luck.
+- At 30 %, the registered main share, ClusterFedAvg on 5G-NIDD has no clear direction. HS alone already loses 29.8 pp there, against 5.5 at 20 %. That the effect shows best at 20 % was seen in the results, so stressing it is **exploratory**.
+- Random flip on ToN-IoT: with both kinds the damage (11.6) is not clearly higher than with neither (10.3): +1.2 [-1.3, 3.8]. The combined effect is positive because HS alone loses only 5.9. Do not call this "stronger together".
+- Measured as a share of the clean score, all nine stay clear.
+- Without a seed that has an unstable clean model the clear sign-flip effects on 5G-NIDD keep their sign and size: ClusterFedAvg 20 % 25.7, without 42 24.7, without 509 24.3. HeteroFL 30 % 20.5, 21.4, 17.7.
+- The cause is not shown. Fewer clients per model is not enough by itself: with IID data the same split changes the damage at 20 % by -0.7 [-2.7, 1.3] (5G-NIDD) and +0.2 [0.0, 0.4] (ToN-IoT). So the data inside each size group must matter. Test: keep the groups and move the attackers (run 1 in `SUPPLEMENTARY_RUNS.md`).
+
+**FedRolex stays in the averages (owner, 24 December).** Checked for every averaged comparison (HM-HOM, HSM-HS, combined):
+- 61 of 68 have the same verdict with and without it. In the other seven the average is clear only with FedRolex in it. Four of these are HM against HOM, the main comparison of H1: sign flip 30 % on 5G-NIDD; random flip 10 %, flip to Benign 20 and 30 % on ToN-IoT.
+- Therefore: averages for the overview, verdicts per method, as registered.
+- Flip to Benign on 5G-NIDD: FedRolex is hit in HM as hard as a non-IID federation. Attack traffic called Benign is 32.7 %, against 11.0 (HeteroFL), 13.0 (ClusterFedAvg) and 11.7 (HOM). With both kinds it ends at 33.5 %, like the others (34.9 and 35.1) and like HS (35.4). So the -29.3 is not protection. Why they all end near 35 % is open. It is no ceiling, because the boosted flip reaches 57.8 % in HS.
+
+**For the paper**
+- Safe: "With 20 % sign-flipping clients, splitting a non-IID federation by model size (ClusterFedAvg) cost 26 (5G-NIDD) and 20 (ToN-IoT) percentage points more macro-F1 than the two kinds of heterogeneity cost separately."
+- Do not write: "Data and model heterogeneity reinforce each other."
+- Place: sign flip in the main text, the whole figure in the appendix.
+
+### Attacker share (C5, first values)
 
 **Damage at 10 / 20 / 30 % attackers:**
 
@@ -112,8 +152,6 @@ Damage in pp. HM and HSM average HeteroFL, FedRolex and ClusterFedAvg. Figure: `
 - ClusterFedAvg trains each size as its own FedAvg group of ten clients. The matching FedAvg run has the same model size and 30 clients. So this difference comes from **splitting the federation**, not from the size of the models.
 - With IID data the same split adds almost nothing at 20 %: -0.7 on 5G-NIDD (no clear direction) and +0.2 on ToN-IoT. It needs both.
 - FedRolex shows no such increase, but its clean model is weak in HSM.
-
-**Why FedRolex shows -29.3 for the flip to Benign on 5G-NIDD:** HS, HM and HSM all end near 33 to 35 % hidden attack traffic, whereas HOM ends near 12 %. The effects do not add because each alone already reaches that level. It is not protection.
 
 ## 4c. Does one seed decide? (exploratory check, `tools/ids/ids_robustness.py`)
 
@@ -238,7 +276,7 @@ Damage minus damage of ClusterFedAvg, HM. Negative means that server training he
 - Also clear: DC-FL with sign flip on 5G-NIDD +3.7 [0.5, 6.8]; DC-FL with flip to Benign on ToN-IoT -0.1 (too small to matter).
 - **Why 5G-NIDD is worse:** distillation erases ICMPFlood. Recall change under random flip: FedDF -100, DC-FL -96, other methods -44 to -55. TCPConnectScan also falls (-25 and -51). Figure: `fig8_classes.png`.
 - On ToN-IoT nearly every class is better protected.
-- To check: ICMPFlood is probably one of the rarest classes in 5G-NIDD.
+- ICMPFlood is the rarest class of 5G-NIDD: 728 of 765,981 client rows (0.1 %). TCPConnectScan has 12,633 (1.6 %).
 - DC-FL picks the Large teacher and accepts every model in only 9 to 59 % of the attacked rounds in HM and HSM with the main attacks, so validation does change its decisions. The 80 runs without validation test what that is worth.
 - DC-FL is our own method. The paper must say so.
 
@@ -295,8 +333,8 @@ Boosted flip, non-IID data, ToN-IoT, FedAvg. Figure: `fig9_attacker_data.png`.
 
 - [ ] Images: status, collapse prediction, then the same analysis
 - [ ] DC-FL without validation: read the 80 runs
-- [ ] Low and high values for the 12 collapsed runs (needs a lab PC)
-- [ ] Class counts of 5G-NIDD (ICMPFlood)
+- [ ] Low and high values for the collapsed runs. Known for 5 of 12 (ClusterFedAvg, FedDF, DC-FL) from `ids-rounds.csv`. HeteroFL and FedRolex need a lab PC for Small and Medium
+- [x] Class counts of 5G-NIDD (ICMPFlood)
 - [ ] Decision on opening the reserved test set once at the end (supervisor). All numbers above are development data
 
 ## 16. Where things are
@@ -307,5 +345,7 @@ Boosted flip, non-IID data, ToN-IoT, FedAvg. Figure: `fig9_attacker_data.png`.
 | Boosted flip, DC-FL without validation | `configs/studies/attacks/TARGETED-MODEL-POISONING-v1.json`, `configs/studies/ids/IDS-DCFL-V0-v1.json` |
 | Registered numbers | `tools/ids/ids_analysis.py` writes `ids-summary.txt`, `ids-values.csv`, `ids-contrasts.csv` |
 | Clients, classes, time course | `tools/ids/ids_deep.py` writes `ids-deep.zip` |
-| Figures | `notebooks/ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
+| Every honest client, every round, rows per class | `tools/ids/ids_clients.py` writes `ids-clients.zip` |
+| Damage from the round-by-round file, C4 | `tools/ids/ids_rounds.py`, `tools/ids/ids_combined.py` |
+| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
 | Results on the home computer | `MHFL-IDS-ANALYSIS` in the user folder |
