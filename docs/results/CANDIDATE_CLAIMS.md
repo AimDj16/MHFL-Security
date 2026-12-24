@@ -1,5 +1,7 @@
 # Candidate claims, IDS part
 
+**Main messages (owner, 24 December 2026, provisional until the images are read):** (1) A1. (2) B1. (3) B3 with B4 and B5: the registered 30 % first, then 20 % as exploratory emphasis. (4) C1 with C4 and F3: strength for each dataset, weak on ToN. (5) D1 with D4. Everything else is supporting or goes to the appendix. How many clear results could be luck: `FINDINGS.md`, section 13b.
+
 **A list to choose from, not the final claims table** (owner, 24 December 2026). Every number is in `FINDINGS.md`, section in brackets.
 Strength: strong = clear in 5 of 5 repeats without one seed, moderate = 3 or 4, weak = 0 to 2. "Count" = a count of runs or models, which gets no strength. Main claims use strong and moderate results only.
 5G = 5G-NIDD, ToN = ToN-IoT. Damage is macro-F1 unless another score is named.

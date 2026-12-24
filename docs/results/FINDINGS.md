@@ -12,13 +12,17 @@ Conditions: **HOM** (HOMO in the code) same data and same size; **HS** data diff
 
 ---
 
-## 1. The story in five sentences
+## 1. The five main messages (provisional)
 
-1. Statistical heterogeneity is the main factor that increases poisoning damage, above all for sign flipping.
-2. Model-size heterogeneity adds little when clients have similar data. Combined with non-IID data it can add damage and make training collapse.
-3. When clients are split by size, each model has ten contributors instead of 30. With non-IID data, 20 % sign-flipping attackers are then enough for large damage. Attackers can also own almost all of one class inside a group, which is the likely reason for the collapses.
-4. Poisoning makes clients unequal: with non-IID data a few honest clients lose almost everything while the average hides it.
-5. Server distillation spreads the damage evenly over the sizes, but can erase a class completely.
+Chosen by the owner on 24 December, to be confirmed with the images. Everything else is supporting or goes to the appendix. One page: `IDS_SUMMARY.md`. Letters: `CANDIDATE_CLAIMS.md`.
+
+1. **Non-IID data make sign flipping far more damaging** (A1). Registered secondary. ToN-IoT strong, 5G-NIDD moderate.
+2. **With IID data, mixed model sizes add little** (B1). Registered main.
+3. **With non-IID data, one separate model per size can add much damage** (B3, with B4 and B5). Show the registered 30 % first, with no clear direction for ClusterFedAvg on 5G-NIDD. Then 20 %, labelled as exploratory emphasis: 5G-NIDD strong, ToN-IoT moderate.
+4. **That damage is very unequal between the sizes, and it can last** (C1, with C4 and F3). Exploratory. 5G-NIDD strong, ToN-IoT weak: always give both.
+5. **What server training does depends on the dataset** (D1, with D4). Registered main. With random flip 30 % in HM it helps on ToN-IoT and hurts on 5G-NIDD.
+
+Every registered H1 and H2 result is reported in full, also the weak and unclear ones (sections 5 and 9, `REGISTERED_H1_H2.md`).
 
 ## 2. Runs
 
@@ -1343,6 +1347,55 @@ Server training after the attack: see section 9 (H2).
 | Owner, H2: server training reduces damage a little | Yes on ToN-IoT, opposite on 5G-NIDD |
 | Claude: little change for label flips, more for sign flip | Holds for data heterogeneity; mixed for sizes |
 
+## 13b. How many clear results could be luck? (A5, exploratory check)
+
+**Answer.** The registered main results are far more than luck would give: 11 of 30 are clear, and luck gives about one. Among the registered secondary results about one third of the clear ones could be luck, among the exploratory ones about one in seven. **This is an expected number, no significance test.**
+
+**What is counted.** One comparison is one difference with five seeds that our rule judged. The tool runs every analysis tool again and records everything it judges, so results that we did not keep are counted too. Comparisons that I made outside the tools are added. Each comparison counts once, under its highest label.
+
+**What luck means here.** Suppose nothing had an effect and each seed went up or down by chance. Then all five seeds agree in 1 of 16 comparisons. Our rule also asks that the interval excludes zero, which makes it fewer. Whole seeds are flipped in all comparisons at once, so the range shows how much the number can vary.
+
+| Label | Comparisons | Fewer than five seeds, not judged | Clear | Expected by luck | Range | Strong | Strong by luck |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Registered main** | 30 | 0 | **11** | **0.9** | 0 to 2 | 6 | 0.5 |
+| H1, HM - HOM | 18 | 0 | 5 | 0.5 | 0 to 1 | 2 | 0.2 |
+| H2, HM | 12 | 0 | 6 | 0.4 | 0 to 1 | 4 | 0.2 |
+| **Registered secondary** | 2,670 | 76 | **221** | **80.4** | 48 to 102 | 103 | 25.3 |
+| H1, HM - HOM, other attacks and shares | 54 | 0 | 13 | 1.9 | 0 to 4 | 6 | 0.4 |
+| H1, HSM - HS | 67 | 5 | 10 | 2.6 | 0 to 4 | 3 | 0.6 |
+| H2, HM, other attacks and shares | 36 | 0 | 10 | 1.4 | 0 to 3 | 4 | 0.3 |
+| H2, HSM | 45 | 3 | 7 | 1.8 | 0 to 4 | 4 | 0.6 |
+| HS - HOM | 24 | 0 | 7 | 0.9 | 0 to 2 | 5 | 0.5 |
+| Combined effect | 67 | 5 | 9 | 2.4 | 0 to 5 | 5 | 0.5 |
+| DC-FL without validation | 22 | 2 | 5 | 0.7 | 0 to 1 | 2 | 0.2 |
+| Rounds 225-256 | 323 | 13 | 23 | 9.5 | 3 to 17 | 13 | 3.4 |
+| Single sizes | 1,392 | 48 | 112 | 40.5 | 21 to 61 | 49 | 13.4 |
+| Macro-F1 of the flips to Benign | 640 | 0 | 25 | 18.8 | 10 to 39 | 12 | 5.3 |
+| **Exploratory** | 6,331 | 542 | **1,498** | **221.5** | 83 to 239 | 991 | 100.6 |
+| The same comparisons in other rounds or units | 796 | 5 | 154 | 30.0 | 7 to 54 | 80 | 11.2 |
+| New comparisons | 5,535 | 537 | 1,344 | 191.5 | 76 to 185 | 911 | 89.4 |
+| **All** | 9,031 | 618 | 1,730 | 302.9 | 131 to 341 | 1,100 | 126.4 |
+
+Counted apart: 2,602 values of one configuration against its own clean run (1,335 clear), and 810 values that are above zero by construction. They compare no conditions or methods.
+
+**What it means for the five messages**
+- **Message 1:** 3 of 6 comparisons of HS and HOM with the main attacks at 30 % are clear, luck gives 0.2.
+- **Message 2:** without FedRolex 1 of 12 is clear (HeteroFL, +1.2, weak). That is no more than luck could give. It fits "adds little".
+- **Message 3:** at the registered 30 % HSM - HS is clear in 4 of 15 (luck 0.6), one of them with sign flipping. The two results at 20 % were picked from 52 comparisons at other attacks and shares, of which 6 are clear and luck gives 1.9. They point the same way on both datasets, but they were chosen after seeing them. This is why the 20 % stays labelled as exploratory emphasis.
+- **Message 4:** the gap between the sizes, ClusterFedAvg in HSM minus FedAvg in HS, is clear in 7 of 23 cases (luck 0.9), with sign flipping in 5 of 5 complete ones.
+- **Message 5:** 6 of 12, luck 0.4. The gap for FedDF and DC-FL against ClusterFedAvg: 21 of 45, luck 2.1.
+
+**What to be careful with**
+- **Macro-F1 of the flips to Benign** has 25 clear results and luck gives 19. Do not build on a single one of them.
+- **Single sizes and rounds 225-256:** more than one third could be luck. Use strong results only.
+- **The comparisons are not independent.** HM and HSM share seeds, data and attackers. All methods are compared with the same FedAvg or ClusterFedAvg runs, and all shares of an attack with the same clean run. So lucky results come in groups, and the range is wide.
+- **The count cannot say which results are luck.** With five seeds a single comparison can always agree by chance in 1 of 16 cases. More seeds would be needed to do better.
+- The exploratory total is high because the same effect is seen in many forms, and because many comparisons with FedRolex contain its weak clean model. It is no proof that exploratory results are safer.
+- The number is a lower limit: what we only looked at in a figure or table cannot be counted.
+
+- Safe: "We judged 30 registered main comparisons, and 11 were clear. If no comparison had an effect, about one would be expected to be clear by chance. The comparisons share seeds, data and attackers and are therefore not independent." Do not write: "significant", "p <", or "the results cannot be luck".
+- Place: two sentences in the method section, the table in the appendix. Tool: `tools/ids/ids_luck.py`.
+
 ## 14. What we must not claim
 
 - That mixed sizes make no difference with non-IID data.
@@ -1358,11 +1411,13 @@ Server training after the attack: see section 9 (H2).
 - That poisoning erases rare classes, without naming the condition. With non-IID data ownership counts, not rarity.
 - That distillation alone erases ICMPFlood. FedRolex does it too, and with sign flip FedDF kept it.
 - That server training lowers damage. Where the text says that DC-FL lost less in HSM, the next sentence says: "FedDF did not lose less, but on 5G-NIDD it often kept a higher macro-F1, in line with its higher clean macro-F1." In HM the next sentence gives the FedDF result: with random flip 30 % on ToN-IoT both lost less.
+- That heterogeneity lowers the poisoning threshold to 20 %.
+- That results are "significant". We made no significance test (section 13b).
 - That the IDS findings hold for images before those results are read.
 
 ## 15. Still to do
 
-- [ ] Images: status, collapse prediction, then the same analysis
+- [ ] Images: status, collapse prediction, then the same analysis. The five main messages wait for this
 - [x] DC-FL without validation: read and checked (section 9)
 - [ ] DC-FL without validation, ToN-IoT, seed 42, HSM, sign flip 30 %: stopped once, not confirmed. Repeat on PC08 with the same settings. Collapsed only if it stops in the same round (registered rule)
 - [ ] Low and high values for the collapsed runs. Known for 5 of 12 (ClusterFedAvg, FedDF, DC-FL) from `ids-rounds.csv`. HeteroFL and FedRolex need a lab PC for Small and Medium
@@ -1385,6 +1440,8 @@ Server training after the attack: see section 9 (H2).
 | Separation and sharing, C6 | `tools/ids/ids_sharing.py` |
 | DC-FL with and without validation, E3 | `tools/ids/ids_dcfl.py` writes `ids-dcfl.zip`, `tools/ids/ids_validation.py` |
 | Size or data of a client, F3 | `tools/ids/ids_who.py` |
+| Number of comparisons and luck, A5 | `tools/ids/ids_luck.py` |
+| One-page summary | `docs/results/IDS_SUMMARY.md` |
 | Lost classes, F4 | `tools/ids/ids_lost.py`; `--tables` writes `F4_CLASSES.md` |
 | Candidate claims (not the final table) | `docs/results/CANDIDATE_CLAIMS.md` |
 | Clean score, damage, score under attack and false alarms, B2 and E4 | `tools/ids/ids_score.py` |

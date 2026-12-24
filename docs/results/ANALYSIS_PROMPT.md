@@ -63,7 +63,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - A2. Does a second, independent computation give the same numbers? *Done for IDS.*
 - A3. Do conclusions depend on one seed? Leave each seed out in turn, for every clear result. *Done, section 4c.*
 - A4. Do they depend on rounds 65-96? Repeat with rounds 33-64 and 89-96, as a check only. *Done, section 4d.*
-- A5. How many comparisons were made, and how many clear results could be luck? State the total and the limits of five seeds. *Open.*
+- A5. How many comparisons were made, and how many clear results could be luck? State the total and the limits of five seeds. *Done, section 13b.*
 
 ### B. What does heterogeneity cost without attack?
 - B1. Clean macro-F1 per condition, method, size and class. *Partly: classes open.*
@@ -132,6 +132,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-All questions that the IDS data can answer now are done, except A5 (how many clear results could be luck). Candidate claims: `docs/results/CANDIDATE_CLAIMS.md`. Write no final claims table before the owner has gone through that list. The image questions follow when their runs finish. Stop after each block and discuss it with me.
+All questions that the IDS data can answer now are done. The owner chose five provisional main messages (`docs/results/CANDIDATE_CLAIMS.md`, `docs/results/IDS_SUMMARY.md`). They are confirmed or changed with the images. Write no final claims table before that. Next: the image questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
