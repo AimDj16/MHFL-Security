@@ -20,6 +20,7 @@ import ids_rounds as r
 RESIDUAL = range(225, 257)
 PAIRS = {'HM': 'HOMO', 'HSM': 'HS'}
 SHARING = ('HeteroFL', 'FedRolex')
+METHODS = ('ClusterFedAvg', *SHARING, 'FedDF', 'DCFL-S4')
 MEASURES = ('mean', 'best size', 'worst size', 'spread', 'macro-F1 under attack', 'left 225-256')
 
 
@@ -75,6 +76,12 @@ def main(argv=None):
     print('\nCollapsed runs of five, ToN-IoT, HSM, sign flip 30 / 20 %')
     for m in r.MIXED:
         print(f'  {m:14}', ' / '.join(str(values(runs, 'ton-iot', 'HSM', m, f'sign_flip-{p}', 'mean').count(None)) for p in (30, 20)))
+    print('\nSign flip 20 %, HSM: mean of the best size, worst size and spread over the finished runs, and spread minus ClusterFedAvg')
+    for d in r.DATASETS:
+        for c, m in (('HS', 'FedAvg'), *(('HSM', m) for m in METHODS)):
+            x = [[v for v in values(runs, d, c, m, 'sign_flip-20', k) if v is not None] for k in ('best size', 'worst size', 'spread')]
+            more = o.minus(values(runs, d, c, m, 'sign_flip-20', 'spread'), values(runs, d, 'HSM', 'ClusterFedAvg', 'sign_flip-20', 'spread'))
+            print(f'  {d:8}{c:4}{m:14}', ' '.join(f'{st.fmean(v):6.1f}' for v in x), f'(n = {len(x[0])})', '' if m.endswith('FedAvg') else r.text(more) + ' ' + f.stays(more))
     print('\nRuns with at least 20 points between the best and the worst size: count of finished runs')
     for cell in f.CELLS:
         out = []

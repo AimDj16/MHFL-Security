@@ -21,7 +21,8 @@ The results are not in the repository. The user attaches them:
 - `ids-deep.zip`: `ids-runs.csv` (attackers, honest clients, DC-FL decisions), `ids-curves.csv` (time course), `ids-classes.csv` (recall and precision per class).
 - `ids-summary.txt`: the registered summary, to check your numbers against.
 - `ids-clients.zip`, made by `tools/ids/ids_clients.py`: `ids-rows.csv` (training rows per client and class), `ids-clients.csv` (every honest client), `ids-rounds.csv` (macro-F1 and evasion in every round). Needed for F3 and F4.
-- Later: the same kind of files for DC-FL without validation and for the images.
+- `ids-dcfl.zip`, made by `tools/ids/ids_dcfl.py`: DC-FL with and without validation (curves, classes, decisions).
+- Later: the same kind of files for the images.
 
 The 12 collapsed runs are listed in `IDS-COLLAPSE-v1.json`. They are absent from these files, except `ids-rounds.csv`, which holds their rounds until they stopped (HeteroFL and FedRolex: Large only).
 If a file is missing, name it and stop. Never guess a number or fill a gap from memory.
@@ -85,13 +86,13 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 ### E. Which method? (H2)
 - E1. FedDF and DC-FL minus ClusterFedAvg. *Done in HM and HSM, section 9 and `REGISTERED_H1_H2.md`. DC-FL is our own method.*
 - E2. Why does server training help on one dataset and hurt on the other? *Done for classes; class counts of 5G-NIDD open.*
-- E3. DC-FL with and without validation. *Runs read by the owner with `tools/ids/ids_dcfl.py`. Not in FINDINGS yet: `ids-dcfl.zip` still has to be checked.* Do not write "validation protects DC-FL" or "DC-FL is better without validation": one ablation at 30 %, IDS only, our own method.
+- E3. DC-FL with and without validation. *Done, section 9.* Do not write "validation protects DC-FL" or "DC-FL is better without validation": one ablation at 30 %, IDS only, our own method.
 - E4. Which method gives the best balance of clean score and damage? Show both axes. Name no "robust" method. *Done, section 3c.*
 
 ### F. Who pays?
 - F1. Small, Medium or Large? *Done.*
 - F2. Which honest clients? Mean, spread and three worst. *Done for sign flip. Other attacks partly.*
-- F3. Is a client hurt because of its size or because of its data? *Partly.*
+- F3. Is a client hurt because of its size or because of its data? *Done, section 6b. In HSM on 5G-NIDD it cannot be answered with our data.*
 - F4. Which classes are lost, and are they the rare ones? *Partly.*
 
 ### G. When?
@@ -131,6 +132,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
