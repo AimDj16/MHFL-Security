@@ -20,9 +20,10 @@ The results are not in the repository. The user attaches them:
 - `ids-values.csv`: macro-F1, evasion, hidden and converted traffic per run and size, in rounds 65-96 (`_impact`) and 225-256 (`_later`). Values are levels in percent, not damage.
 - `ids-deep.zip`: `ids-runs.csv` (attackers, honest clients, DC-FL decisions), `ids-curves.csv` (time course), `ids-classes.csv` (recall and precision per class).
 - `ids-summary.txt`: the registered summary, to check your numbers against.
+- `ids-clients.zip`, made by `tools/ids/ids_clients.py`: `ids-rows.csv` (training rows per client and class), `ids-clients.csv` (every honest client), `ids-rounds.csv` (macro-F1 and evasion in every round). Needed for F3 and F4.
 - Later: the same kind of files for DC-FL without validation and for the images.
 
-The 12 collapsed runs are absent from these files. They are listed in `IDS-COLLAPSE-v1.json`.
+The 12 collapsed runs are listed in `IDS-COLLAPSE-v1.json`. They are absent from these files, except `ids-rounds.csv`, which holds their rounds until they stopped (HeteroFL and FedRolex: Large only).
 If a file is missing, name it and stop. Never guess a number or fill a gap from memory.
 
 ## The study
