@@ -16,7 +16,7 @@ Conditions: **HOM** (HOMO in the code) same data and same size; **HS** data diff
 
 1. Statistical heterogeneity is the main factor that increases poisoning damage, above all for sign flipping.
 2. Model-size heterogeneity adds little when clients have similar data. Combined with non-IID data it can add damage and make training collapse.
-3. The likely reason: dividing clients by size leaves ten contributors per size, so attackers can own almost all of one class inside a group.
+3. When clients are split by size, each model has ten contributors instead of 30. With non-IID data, 20 % sign-flipping attackers are then enough for large damage. Attackers can also own almost all of one class inside a group, which is the likely reason for the collapses.
 4. Poisoning makes clients unequal: with non-IID data a few honest clients lose almost everything while the average hides it.
 5. Server distillation spreads the damage evenly over the sizes, but can erase a class completely.
 
@@ -99,7 +99,34 @@ Damage in pp. HM and HSM average HeteroFL, FedRolex and ClusterFedAvg. Figure: `
 | Flip to Benign | ToN-IoT | 0.1 / 0.2 / 0.3 | 0.2 / 0.6 / 1.1 | 0.4 / 1.0 / 2.4 | 1.1 / 1.9 / 3.6 |
 
 - ToN-IoT, HSM, sign flip misses 3 of 15 runs at 20 % and 6 of 15 at 30 %.
-- On 5G-NIDD the sign flip jumps between 20 and 30 % in HS, but is already at 20.0 with 20 % attackers in HSM. These are means; the contrast still needs its intervals.
+
+**Mixed sizes make fewer attackers enough (sign flip, 20 %, HSM minus HS):**
+
+| | 5G-NIDD | ToN-IoT |
+|---|---|---|
+| ClusterFedAvg | **+25.0 [17.5, 32.5]** | **+20.6 [5.8, 35.4]** |
+| HeteroFL | +16.3 [0.0, 32.7], one seed disagrees | four seeds: 6.9, 5.1, 5.4, 46.2 |
+| FedRolex | +2.3 [-7.8, 12.4] | three seeds: -1.7, -11.1, -9.9 |
+
+- Clear for ClusterFedAvg on both datasets. On 5G-NIDD every seed loses 26 to 43 pp, against -2 to 12 pp with one common size.
+- ClusterFedAvg trains each size as its own FedAvg group of ten clients. The matching FedAvg run has the same model size and 30 clients. So this difference comes from **splitting the federation**, not from the size of the models.
+- With IID data the same split adds nothing clear (section 5). It needs both.
+- FedRolex shows no such increase, but its clean model is weak in HSM.
+
+**Why FedRolex shows -29.3 for the flip to Benign on 5G-NIDD:** HS, HM and HSM all end near 33 to 35 % hidden attack traffic, whereas HOM ends near 12 %. The effects do not add because each alone already reaches that level. It is not protection.
+
+## 4c. Does one seed decide? (exploratory check, `tools/ids/ids_robustness.py`)
+
+Each clear result was repeated five times, each time without one seed. This is strict, because four seeds give wider intervals.
+
+| Strength | Results |
+|---|---|
+| **Strong, 5 of 5** | HS more than HOM: sign flip ToN-IoT (20 and 30 %), flip to Benign 5G-NIDD (10, 20, 30 %). HSM more than HS: sign flip 20 % ClusterFedAvg 5G-NIDD. HM: FedRolex with sign flip and flip to Benign, ToN-IoT. FedDF and DC-FL with random flip, ToN-IoT. DC-FL with random flip, 5G-NIDD |
+| **Moderate, 3 or 4 of 5** | HS more than HOM: sign flip 30 % 5G-NIDD (3). HSM more than HS: HeteroFL sign flip 30 % 5G-NIDD (4), ClusterFedAvg sign flip 20 % ToN-IoT (3). HM: FedRolex sign flip 5G-NIDD (3) |
+| **Weak, 1 or 2 of 5** | HSM more than HS: random flip 30 % ToN-IoT, all three methods (1 each). HM: FedRolex random flip 5G-NIDD (1), HeteroFL sign flip ToN-IoT (1). FedDF random flip (2) and DC-FL sign flip (2), 5G-NIDD. Combined effect: HeteroFL sign flip 5G-NIDD (2) |
+
+Use the strong and moderate results for the main claims. Mention the weak ones with care.
+
 
 ## 5. H1: mixed sizes against the same size (registered)
 

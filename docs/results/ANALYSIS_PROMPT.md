@@ -38,14 +38,14 @@ Repository `AimDj16/MHFL-Security`, branch `feature/unified-attacks`:
 10. Do not claim a cause from a pattern. Say what would test it.
 11. Use development data only. The reserved test set stays closed until the supervisor agrees to open it once.
 12. Never change a measure, window or rule because of a result. If a question cannot be answered with our data, say so and stop.
-13. No new training runs. The design is closed.
+13. No new training runs before the draft. Later runs only from `docs/results/SUPPLEMENTARY_RUNS.md`, after approval, with the prediction written first.
 
 ## Questions
 
 ### A. Can we trust the numbers?
 - A1. Is every planned run present once, or recorded as collapsed? *Done for IDS. Images waiting.*
 - A2. Does a second, independent computation give the same numbers? *Done for IDS.*
-- A3. Do conclusions depend on one seed? Leave each seed out in turn, for every clear result. *Open.*
+- A3. Do conclusions depend on one seed? Leave each seed out in turn, for every clear result. *Done, section 4c.*
 - A4. Do they depend on rounds 65-96? Repeat with rounds 33-64 and 89-96, as a check only. *Open.*
 - A5. How many comparisons were made, and how many clear results could be luck? State the total and the limits of five seeds. *Open.*
 
@@ -57,8 +57,8 @@ Repository `AimDj16/MHFL-Security`, branch `feature/unified-attacks`:
 - C1. Data heterogeneity: HS minus HOM. *Done.*
 - C2. Model sizes: HM minus HOM (H1). *Done.*
 - C3. Model sizes with non-IID data: HSM minus HS. *Done.*
-- C4. **Do the two add up or strengthen each other?** (HSM - HS) - (HM - HOM). *First values in FINDINGS section 4b.*
-- C5. How do results change from 10 to 20 to 30 % attackers? Is there a jump, and does heterogeneity bring it earlier? *First values in section 4b.*
+- C4. **Do the two add up or strengthen each other?** (HSM - HS) - (HM - HOM). *Done, section 4b.*
+- C5. How do results change from 10 to 20 to 30 % attackers? Is there a jump, and does heterogeneity bring it earlier? *Done, section 4b.*
 - C6. Which part comes from separating clients by size, and which from sharing parts between sizes? HeteroFL and FedRolex minus ClusterFedAvg. *Open, exploratory.*
 
 ### D. Which attack, and how?
@@ -116,6 +116,6 @@ Repository `AimDj16/MHFL-Security`, branch `feature/unified-attacks`:
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: C4, C5, A3, A4, B2, E4, G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: A4, B2, E4, G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
