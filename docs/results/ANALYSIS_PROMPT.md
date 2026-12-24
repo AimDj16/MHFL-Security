@@ -51,7 +51,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 10. Do not claim a cause from a pattern. Say what would test it.
 11. Use development data only. The reserved test set stays closed until the supervisor agrees to open it once.
 12. Never change a measure, window or rule because of a result. If a question cannot be answered with our data, say so and stop.
-13. No new training runs before the draft. Later runs only from `docs/results/SUPPLEMENTARY_RUNS.md`, after approval, with the prediction written first.
+13. No new training runs before the draft. Add no run to any plan: we decide only after all findings, images included (owner, 24 December). Later runs only from `docs/results/SUPPLEMENTARY_RUNS.md`, after approval, with the prediction written first.
 
 ## Questions
 
@@ -72,7 +72,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - C3. Model sizes with non-IID data: HSM minus HS. *Done.*
 - C4. **Do the two add up or strengthen each other?** (HSM - HS) - (HM - HOM). *Done, section 4b.*
 - C5. How do results change from 10 to 20 to 30 % attackers? Is there a jump, and does heterogeneity bring it earlier? *Done, section 4b.*
-- C6. Which part comes from separating clients by size, and which from sharing parts between sizes? HeteroFL and FedRolex minus ClusterFedAvg. *Open, exploratory.*
+- C6. Which part comes from separating clients by size, and which from sharing parts between sizes? HeteroFL and FedRolex minus ClusterFedAvg. *Open, exploratory.* ClusterFedAvg is FedAvg on its own for the ten clients of each size (confirmed in the code, section 4e), so ClusterFedAvg minus FedAvg is the separation. It cannot tell fewer clients from which data they hold.
 
 ### D. Which attack, and how?
 - D1. Which attacks work in which condition, and which do nothing? *Done.*
@@ -98,7 +98,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 
 ### G. When?
 - G1. How fast does damage appear, by condition? *Done, section 4e.*
-- G2. How much remains after the attack stops, and does heterogeneity slow recovery? *Partly.*
+- G2. How much remains after the attack stops, and does heterogeneity slow recovery? *Done, section 11.*
 
 ### H. When does training break?
 - H1. Where and how often. *Done.*
@@ -133,6 +133,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
