@@ -26,7 +26,7 @@ Conditions: **HOM** (HOMO in the code) same data and same size; **HS** data diff
 |---|---:|---|
 | IDS main grid | 1,920 | Complete: 1,908 finished, 12 collapsed |
 | IDS boosted flip | 160 | Complete, no collapse |
-| IDS DC-FL without validation | 80 | 79 finished. ToN-IoT, seed 42, HSM, sign flip 30 % stopped with a non-finite loss and is not repeated yet |
+| IDS DC-FL without validation | 80 | 79 finished. ToN-IoT, seed 42, HSM, sign flip 30 %: **stopped once, not confirmed**. It counts as collapsed only if a second attempt with the same settings stops in the same round. To be repeated on PC08 |
 | Images | 1,720 | Running |
 
 ## 3. Clean performance (registered)
@@ -843,10 +843,10 @@ To cross them anyway, the damage is predicted: the share of each class in a clie
 - The size alone explains 9 to 28 % of the variation in four seeds (72 % in seed 211), the client alone 4 to 33 %. The rest, 24 to 61 %, is the combination: each size loses other classes, and a client is hurt if it holds them.
 - **Distillation makes the sizes alike, not the clients.** With FedDF and DC-FL the choice of size matters far less (1.7 to 9.1 points), but two clients still differ by 15 to 27. This fits section 5b.
 
-- What speaks against it: (1) In HSM a size also stands for the ten clients that train together, so "size" is size and group in one. Neither the size alone (HS) nor the split alone (HM, sign flip 20 %: 0.3 points) gives a large effect, which points to the data inside the groups. It does not prove it: only the same three groups with equal sizes could, and we have no such runs. (2) The three sizes are three widths of one architecture. Larger differences are not tested. (3) The HSM numbers are predicted. (4) Accuracy on own rows hides rare classes.
+- What speaks against it: (1) In HSM a size also stands for the ten clients that train together, so "size" is size and group in one. Neither the size alone (HS) nor the split alone (HM, sign flip 20 %: 0.3 points) gives a large effect, which points to the data inside the groups. It does not prove it. The same three groups with equal sizes would be needed, which we did not run. This is a limit of the study and is in no plan (owner, 24 December). (2) The three sizes are three widths of one architecture. Larger differences are not tested. (3) The HSM numbers are predicted. (4) Accuracy on own rows hides rare classes.
 - **5G-NIDD: the clients' own rows underrate the attack.** With flip to Benign 30 % in HS, honest clients that hold at least half UDPFlood lose 18.5 [4.2, 32.8] points on their own rows, while the recall lost on the development set would give 41.5 [20.0, 63.0]. Their UDPFlood rows are easier for the poisoned model than those of the development set. Why is not shown here. Client accuracy on 5G-NIDD must not be read as the missed-attack rate.
 - Safe: "When all clients trained one common model size, the damage of a client depended on its data and hardly on the size: with 20 % sign flipping on ToN-IoT, two clients with the same size differed by 26 points of accuracy, one client with two sizes by 4." Do not write: "size does not matter", or that the data inside the size groups are the proven cause in HSM.
-- Place: one sentence in the main text where we say who pays, figure and tables in the appendix. Tool: `tools/ids/ids_who.py`, `notebooks/ids_figure_who.ipynb`.
+- Place (owner, 24 December): one sentence in the main text where we say who pays, figure and tables in the appendix. Tool: `tools/ids/ids_who.py`, `notebooks/ids_figure_who.ipynb`.
 
 ## 7. Poisoning makes honest clients unequal (exploratory)
 
@@ -862,6 +862,146 @@ Accuracy of the received model on each honest client's own data, sign flip. Mean
 - The drop is clear in HS and HSM on both datasets. Collapsed runs are left out, so HSM on ToN-IoT is optimistic.
 - Part of the inequality is natural: clients with different data cannot all suffer alike.
 - Updates of honest clients spread further apart under sign flip when both differ (relative spread about doubles, clear on both datasets). Label attacks do not show this.
+
+## 7b. Which classes are lost, and are they the rare ones? (F4, exploratory)
+
+**Answer.** With IID data, yes: 38 of 44 lost classes are rare. With non-IID data, no: the fall goes with how much of the class attackers own, not with how rare it is. With sign flipping, though, most lost classes are not owned by attackers.
+
+**Definitions, pushed before the tool was run on the results** (commit 4f1a523). Some class results were known before (ICMPFlood, the attacked classes, the classes behind the collapses), so this stays exploratory.
+- **Rare:** below 2 % of all training rows. The shares are the same in every seed and split, and both datasets have a gap there: 5G-NIDD has five classes up to 1.649 % and then 6.014 %, ToN-IoT has one at 0.504 % and then 9.434 %. So on ToN-IoT "rare" is one class, mitm.
+- **Owned:** attackers hold more than half of the class's rows among the clients that train the model: all 30 for FedAvg, the ten of the size for ClusterFedAvg.
+- **Lost:** recall in rounds 65-96 falls by at least 50 points against the run's own clean model. A class with a clean recall below 50 % counts as not learned and cannot be lost.
+
+Figure: `fig_f4_lost.png`. Recall and precision, clean and attacked, for every class, method, size and seed: `F4_CLASSES.md`.
+
+5G-NIDD. Entries: random flip 30 % / sign flip 20 % / sign flip 30 %, lost size models. In brackets: size models of 15 whose clean model had learned the class.
+
+| Class | Share of the training rows | HOM FedAvg | HM ClusterFedAvg | HS FedAvg | HSM ClusterFedAvg |
+|---|---:|---:|---:|---:|---:|
+| ICMPFlood (rare) | 0.095 % | 7 / 0 / 0 (14) | 8 / 0 / 0 (14) | 3 / 0 / 4 (13) | 2 / 1 / 5 (7) |
+| SYNFlood (rare) | 0.800 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 0 / 2 (15) | 1 / 4 / 6 (12) |
+| UDPScan (rare) | 1.305 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 6 / 0 / 5 (15) | 3 / 7 / 7 (12) |
+| SYNScan (rare) | 1.648 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 0 / 3 (15) | 3 / 4 / 6 (13) |
+| TCPConnectScan (rare) | 1.649 % | 1 / 0 / 1 (11) | 1 / 2 / 2 (8) | 0 / 0 / 0 (0) | 2 / 2 / 3 (3) |
+| SlowrateDoS | 6.014 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 6 / 3 / 9 (15) | 5 / 6 / 8 (11) |
+| HTTPFlood | 11.581 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 0 / 4 (15) | 5 / 4 / 8 (15) |
+| UDPFlood | 37.615 % | 0 / 0 / 0 (14) | 0 / 0 / 0 (14) | 0 / 0 / 3 (15) | 1 / 6 / 7 (14) |
+| Benign | 39.291 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 1 / 0 / 3 (15) | 4 / 5 / 4 (15) |
+
+ToN-IoT. Entries: random flip 30 % / sign flip 20 % / sign flip 30 %, lost size models. In brackets: size models of 15 whose clean model had learned the class.
+
+| Class | Share of the training rows | HOM FedAvg | HM ClusterFedAvg | HS FedAvg | HSM ClusterFedAvg |
+|---|---:|---:|---:|---:|---:|
+| mitm (rare) | 0.504 % | 7 / 0 / 2 (14) | 6 / 0 / 1 (14) | 0 / 0 / 0 (0) | 1 / 1 / 1 (2) |
+| ransomware | 9.434 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 9 / 9 (15) | 3 / 8 / 8 (15) |
+| xss | 9.466 % | 0 / 0 / 0 (15) | 0 / 0 / 1 (15) | 0 / 3 / 9 (15) | 1 / 9 / 5 (15) |
+| password | 9.473 % | 1 / 0 / 0 (15) | 1 / 0 / 1 (15) | 0 / 2 / 3 (13) | 2 / 3 / 4 (10) |
+| scanning | 9.476 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 2 / 6 (15) | 0 / 5 / 2 (14) |
+| backdoor | 9.558 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 6 / 3 (12) | 2 / 6 / 4 (12) |
+| ddos | 9.627 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 7 / 6 (15) | 3 / 8 / 7 (15) |
+| injection | 9.633 % | 1 / 0 / 0 (15) | 1 / 0 / 0 (15) | 6 / 7 / 12 (15) | 3 / 7 / 4 (11) |
+| dos | 9.652 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 0 / 3 (15) | 1 / 8 / 5 (15) |
+| normal | 23.177 % | 0 / 0 / 0 (15) | 0 / 0 / 0 (15) | 0 / 0 / 3 (15) | 0 / 5 / 5 (15) |
+
+- **HOM and HM:** with random flip 30 %, sign flip 20 % and 30 % together, 22 of 22 lost classes on 5G-NIDD and 16 of 22 on ToN-IoT are rare. HOM and HM share seeds, data and attackers and give nearly the same picture, so they are no two proofs.
+- **Non-IID data cost rare classes before any attack.** The clean model learned the rare classes of 5G-NIDD in 70 of 75 cases in HOM, 58 in HS and 47 in HSM (ClusterFedAvg), and mitm in 14, 0 and 2 of 15. A rare class that was never learned cannot be lost, so counting losses alone would make non-IID data look better than they are.
+
+**Two reasons, kept apart.** Mean difference in the fall of recall (points). Rarity: rare minus common classes, both not owned. Ownership: owned minus not owned. HSM is ClusterFedAvg. Second line: the five seeds. "x of 5" as in section 4c.
+
+| Attack | Dataset | Rarity, HOM | Rarity, HSM | Ownership, common classes, HSM | Ownership, rare classes, HSM |
+|---|---|---:|---:|---:|---:|
+| Sign flip 30 % | 5G-NIDD | **+5.8 [4.2, 7.3]** 5 of 5<br>+6.9 +6.0 +6.6 +5.8 +3.7 | -5.8 [-28.9, 17.2]<br>-4.3 +25.3 -21.6 -17.3 -11.4 | **+48.1 [25.8, 70.4]** 5 of 5<br>+62.6 +56.8 +17.9 +45.6 +57.6 | **+33.2 [12.0, 54.4]** 5 of 5<br>+29.8 +12.1 +48.3 +23.3 +52.7 |
+| Sign flip 30 % | ToN-IoT | **+25.0 [12.6, 37.4]** 5 of 5<br>+28.4 +20.3 +18.0 +17.2 +41.0 | -22.6 (n = 3)<br>- - -4.4 -39.1 -24.3 | +29.7 (n = 3)<br>- - +23.8 +15.6 +49.6 | -25.3 (n = 2)<br>- - -45.3 -5.2 - |
+| Sign flip 20 % | 5G-NIDD | **+4.2 [2.3, 6.1]** 5 of 5<br>+5.9 +4.7 +4.0 +4.7 +1.7 | -3.4 [-24.2, 17.3]<br>-10.9 +15.4 -11.8 -22.7 +12.8 | **+53.4 [24.7, 82.2]** 5 of 5<br>+43.0 +89.0 +30.0 +42.2 +63.0 | +34.7 [-1.6, 70.9]<br>+47.7 +74.2 +31.3 +25.3 -5.1 |
+| Sign flip 20 % | ToN-IoT | **+11.7 [8.0, 15.4]** 5 of 5<br>+12.2 +13.2 +6.9 +11.4 +14.9 | **-27.8 [-46.9, -8.7]** 4 of 5<br>-33.3 -7.8 -23.0 -25.1 -49.9 | **+30.0 [8.2, 51.8]** 2 of 5<br>+6.1 +34.8 +49.5 +18.4 +41.2 | -10.8 (n = 3)<br>-1.8 -25.4 - -5.2 - |
+| Random flip 30 % | 5G-NIDD | **+8.7 [3.3, 14.1]** 5 of 5<br>+6.2 +12.5 +7.2 +13.9 +3.7 | +2.0 [-7.6, 11.7]<br>+7.0 +8.2 -9.4 -2.7 +7.0 | **+68.0 [46.0, 90.0]** 5 of 5<br>+82.3 +61.2 +41.8 +68.8 +85.7 | **+43.5 [20.5, 66.5]** 5 of 5<br>+49.1 +14.1 +50.2 +40.0 +64.0 |
+| Random flip 30 % | ToN-IoT | **+31.7 [7.4, 55.9]** 1 of 5<br>+48.4 +50.9 +31.6 +3.1 +24.3 | +4.1 [-8.0, 16.3]<br>-6.2 +11.2 +16.8 -3.6 +2.5 | **+30.7 [15.8, 45.5]** 5 of 5<br>+12.7 +36.9 +28.8 +29.9 +45.1 | -4.5 (n = 4)<br>+15.8 -13.3 -20.6 +0.1 - |
+
+- **Rarity** is clear in HOM in all six cases. There attackers own the same part of every class, so ownership cannot be the reason. In HSM rarity never makes the fall clearly larger.
+- **Ownership** makes the fall larger in HSM in every complete case for the common classes, by 30 to 68 points. On ToN-IoT at 20 % this is weak (2 of 5), and with random flip strong.
+- Check added later, with learned classes only (a class that was never learned cannot fall):
+
+| Attack | Dataset | Rarity, HOM | Ownership, common classes, HSM | Ownership, rare classes, HSM |
+|---|---|---:|---:|---:|
+| Sign flip 30 % | 5G-NIDD | **+5.2 [3.1, 7.3]** 5 of 5 | **+42.9 [23.4, 62.4]** 5 of 5 | **+56.0 [25.9, 86.2]** 5 of 5 |
+| Sign flip 30 % | ToN-IoT | **+25.4 [13.4, 37.3]** 5 of 5 | +34.4 (n = 3) | - |
+| Sign flip 20 % | 5G-NIDD | **+4.0 [2.1, 5.9]** 5 of 5 | **+48.9 [16.4, 81.3]** 4 of 5 | +65.7 (n = 4) |
+| Sign flip 20 % | ToN-IoT | **+12.3 [8.4, 16.2]** 5 of 5 | **+34.9 [12.3, 57.5]** 5 of 5 | - |
+| Random flip 30 % | 5G-NIDD | **+8.6 [4.5, 12.8]** 5 of 5 | **+65.9 [47.5, 84.4]** 5 of 5 | +68.3 [13.7, 122.8] |
+| Random flip 30 % | ToN-IoT | **+33.2 [12.5, 54.0]** 5 of 5 | **+29.0 [17.0, 41.0]** 5 of 5 | - |
+
+**How far does ownership go?**
+
+| Attack | Dataset | Condition | Owned: lost of learned | Not owned: lost of learned | Part of the lost classes that is owned | Rank correlation of the fall with ownership | with the share of the class |
+|---|---|---|---:|---:|---:|---:|---:|
+| Sign flip 30 % | 5G-NIDD | HS | 10 of 12 | 23 of 106 | 30 % of 33 | **+0.45 [0.05, 0.84]** | +0.05 [-0.44, 0.54] |
+| Sign flip 30 % | 5G-NIDD | HSM | 22 of 23 | 32 of 79 | 41 % of 54 | **+0.53 [0.29, 0.76]** | -0.14 [-0.45, 0.18] |
+| Sign flip 30 % | ToN-IoT | HS | 12 of 15 | 42 of 115 | 22 % of 54 | **+0.58 [0.38, 0.78]** | -0.15 [-0.46, 0.15] |
+| Sign flip 30 % | ToN-IoT | HSM | 16 of 16 | 29 of 56 | 36 % of 45 | +0.64 (n = 3) | +0.03 (n = 3) |
+| Sign flip 20 % | 5G-NIDD | HS | 0 of 3 | 3 of 115 | 0 % of 3 | **+0.43 [0.22, 0.65]** | +0.18 [-0.16, 0.52] |
+| Sign flip 20 % | 5G-NIDD | HSM | 10 of 10 | 29 of 92 | 26 % of 39 | **+0.38 [0.20, 0.57]** | -0.05 [-0.37, 0.28] |
+| Sign flip 20 % | ToN-IoT | HS | 0 of 0 | 36 of 130 | 0 % of 36 | **+0.67 [0.46, 0.89]** | -0.18 [-0.48, 0.11] |
+| Sign flip 20 % | ToN-IoT | HSM | 16 of 17 | 44 of 107 | 27 % of 60 | **+0.60 [0.32, 0.88]** | +0.07 [-0.03, 0.16] |
+| Random flip 30 % | 5G-NIDD | HS | 7 of 12 | 9 of 106 | 44 % of 16 | **+0.42 [0.05, 0.79]** | -0.02 [-0.34, 0.31] |
+| Random flip 30 % | 5G-NIDD | HSM | 21 of 23 | 5 of 79 | 81 % of 26 | **+0.52 [0.17, 0.86]** | -0.11 [-0.27, 0.04] |
+| Random flip 30 % | ToN-IoT | HS | 3 of 15 | 3 of 115 | 50 % of 6 | **+0.50 [0.16, 0.84]** | +0.02 [-0.25, 0.29] |
+| Random flip 30 % | ToN-IoT | HSM | 9 of 27 | 7 of 97 | 56 % of 16 | **+0.65 [0.50, 0.80]** | +0.03 [-0.20, 0.27] |
+
+- The rank correlation is taken inside each run over the learned classes. Over sign flip and random flip at 10, 20 and 30 %, in HS and HSM, it is clearly positive with ownership in 21 of 23 complete cases, and never clear with the share of the class. Bold is clear.
+- **Ownership is not needed for a loss.** With sign flip 20 % in HSM 74 % (5G-NIDD) and 73 % (ToN-IoT) of the lost classes are not owned by attackers. With random flip on 5G-NIDD only 19 %. This fits flipped labels that hit the classes attackers own, and sign flipping that also damages the rest of the model.
+- The limits do not change this: with 30 or 70 points for "lost" the pattern stays. With 30 % instead of 50 % ownership more classes count as owned and fewer of them are lost.
+- **Precision:** with sign flipping in HSM most lost classes also have a precision below 10 % (22 of 39 and 37 of 60 at 20 %), so the model hardly names them any more, or names them wrongly. Other classes keep their recall but lose precision, which fits that they take the traffic of the lost ones: at 20 % SYNFlood and Benign on 5G-NIDD, scanning, ransomware, password and ddos on ToN-IoT.
+- **Targeted flips** lose the class they name and almost nothing else. Boosted flip: UDPFlood in 14 of 14 (HOM), 14 of 15 (HS) and 12 of 14 (HSM) size models, ddos in 15, 12 and 8 of 15. The plain flip to Benign: UDPFlood in 2, 6 and 7, ddos in 0, 0 and 4.
+
+**Where the methods differ**
+
+1. **Large can keep a rare class that the method then removes.** ICMPFlood (0.095 %), HM, 5G-NIDD, random flip 30 %. Seeds in brackets:
+
+| Method, HM, 5G-NIDD | Size | Recall clean | Recall attacked | Precision clean | Precision attacked | Fall in recall minus ClusterFedAvg |
+|---|---|---|---|---|---|---:|
+| ClusterFedAvg | Small | **80** (0 100 100 100 100) | **0** (0 0 0 0 0) | **74** (0 79 97 97 97) | **0** (0 0 0 0 0) | - |
+| ClusterFedAvg | Medium | **100** (100 100 100 100 100) | **32** (46 28 64 24 0) | **94** (96 96 91 95 92) | **76** (100 100 79 100 0) | - |
+| ClusterFedAvg | Large | **100** (100 100 100 100 100) | **100** (100 100 100 100 100) | **95** (97 95 92 95 96) | **93** (100 96 93 94 83) | - |
+| HeteroFL | Small | **89** (45 100 100 100 100) | **0** (0 0 0 0 0) | **85** (98 91 98 44 94) | **0** (0 0 0 0 0) | +9.0 [-16.1, 34.1] |
+| HeteroFL | Medium | **100** (100 100 100 100 100) | **31** (0 86 0 0 68) | **96** (94 93 97 96 99) | **59** (0 97 0 100 99) | +1.6 [-73.8, 77.0] |
+| HeteroFL | Large | **100** (100 100 100 100 100) | **93** (100 100 99 68 100) | **94** (95 93 91 96 93) | **85** (99 99 86 45 93) | +6.7 [-11.0, 24.3] |
+| FedRolex | Small | **13** (19 17 13 2 15) | **0** (0 0 0 0 0) | **62** (92 27 91 30 71) | **0** (0 0 0 0 0) | -66.9 [-126.7, -7.1] |
+| FedRolex | Medium | **56** (48 69 65 59 39) | **1** (0 3 0 0 0) | **90** (91 91 94 88 88) | **16** (0 80 0 0 0) | -12.0 [-52.1, 28.1] |
+| FedRolex | Large | **100** (100 100 100 100 100) | **14** (0 57 0 14 0) | **95** (96 96 94 93 97) | **40** (0 100 0 99 0) | **+85.8 [55.1, 116.4]** 5 of 5 |
+| FedDF | Small | **100** (100 100 100 100 100) | **0** (0 0 0 0 0) | **95** (97 93 94 92 97) | **0** (0 0 0 0 0) | +20.0 [-35.5, 75.5] |
+| FedDF | Medium | **100** (100 100 100 100 100) | **0** (0 0 0 0 0) | **93** (94 92 92 93 95) | **0** (0 0 0 0 0) | +32.4 [2.6, 62.3] |
+| FedDF | Large | **100** (100 100 100 100 100) | **0** (0 0 0 0 0) | **84** (43 92 98 93 92) | **0** (0 0 0 0 0) | **+100.0 [100.0, 100.0]** 5 of 5 |
+| DC-FL | Small | **100** (100 100 100 100 100) | **0** (0 0 0 0 0) | **92** (90 77 97 96 98) | **0** (0 0 0 0 0) | +20.0 [-35.5, 75.5] |
+| DC-FL | Medium | **100** (100 100 100 100 100) | **4** (22 0 0 0 0) | **88** (91 56 98 96 99) | **20** (100 0 0 0 0) | +28.0 [-0.3, 56.3] |
+| DC-FL | Large | **100** (100 100 100 100 100) | **7** (36 0 0 0 0) | **88** (91 59 97 96 99) | **20** (100 0 0 0 0) | **+92.7 [72.6, 112.9]** 5 of 5 |
+| DC-FL without validation | Small | **89** (77 66 100 100 100) | **0** (0 0 0 0 0) | **97** (100 100 91 95 100) | **0** (0 0 0 0 0) | +8.5 [-42.3, 59.3] |
+| DC-FL without validation | Medium | **100** (100 100 100 100 100) | **60** (26 70 95 6 100) | **97** (97 99 95 96 97) | **81** (87 99 99 77 41) | -27.1 [-88.6, 34.4] |
+| DC-FL without validation | Large | **100** (100 100 100 100 100) | **100** (100 100 100 100 100) | **95** (97 95 92 95 96) | **93** (100 96 93 94 83) | +0.0 [0.0, 0.0] |
+
+- With separate models (ClusterFedAvg) and with HeteroFL, Large keeps ICMPFlood while Small always loses it. With FedDF and DC-FL Large loses it too, clear and strong. **FedRolex does the same without any distillation** (Large +85.8, strong), so the loss is not special to server training.
+- DC-FL without validation keeps it in Large by construction: Large always teaches and is never taught.
+- **It is not a rule for rare classes.** On ToN-IoT, HM, random flip 30 %, the Medium model loses 37.7 [11.9, 63.6] points less of mitm (0.504 %) with FedDF than with ClusterFedAvg (moderate). This fits H2, where FedDF costs damage on 5G-NIDD and saves it on ToN-IoT.
+- It depends on the attack. With sign flip 30 % in HM, FedDF keeps ICMPFlood in all sizes and seeds (recall 100), while Small falls to 32 with HeteroFL and to 4 with FedRolex (clean 89 and 13).
+- At 20 % random flip FedDF still loses it in all sizes and seeds. At 10 % the seeds disagree.
+
+2. **With distillation a lost class is usually lost by all sizes.** Lost classes in HSM: lost by all three sizes, of those lost by at least one:
+
+| HSM | ClusterFedAvg | HeteroFL | FedRolex | FedDF | DC-FL |
+|---|---:|---:|---:|---:|---:|
+| Sign flip 30 %, 5G-NIDD | 2 of 40 | 9 of 31 | 1 of 13 | 15 of 16 | 12 of 18 |
+| Sign flip 30 %, ToN-IoT | 4 of 26 (2 collapsed) | 7 of 26 (2 collapsed) | 2 of 15 (2 collapsed) | 25 of 32 (1 collapsed) | 9 of 21 (1 collapsed) |
+| Sign flip 20 %, 5G-NIDD | 1 of 29 | 2 of 19 | 0 of 3 | 10 of 11 | 7 of 9 |
+| Sign flip 20 %, ToN-IoT | 1 of 41 | 5 of 28 (1 collapsed) | 1 of 7 (2 collapsed) | 15 of 26 (1 collapsed) | 4 of 12 |
+| Random flip 30 %, 5G-NIDD | 0 of 22 | 0 of 23 | 0 of 5 | 8 of 10 | 11 of 12 |
+| Random flip 30 %, ToN-IoT | 0 of 15 | 0 of 13 | 0 of 7 | 4 of 6 | 3 of 4 |
+
+- Random flip 30 % and sign flip 20 % together: ClusterFedAvg 2 of 107, HeteroFL 7 of 83, FedRolex 1 of 22, FedDF 37 of 53, DC-FL 25 of 37. This is the class view of section 5b: distillation makes the sizes alike.
+- FedRolex loses the fewest classes, but it also learns fewer: its clean model misses the rare ones (section 3b).
+- DC-FL loses fewer classes than ClusterFedAvg with sign flip 20 % on ToN-IoT (7.4 fewer size models per run, clear and strong). On 5G-NIDD there is no clear direction. FedDF did not lose fewer: no clear direction on 5G-NIDD (-1.6 [-13.8, 10.6]), and on ToN-IoT 4 more in the four finished runs.
+
+- What speaks against it: (1) Attackers who own a class also leave few honest rows of it. Among classes with at least 2 % of the rows of their group the ownership effect stays (sign flip 20 % +51.1 and +35.5, random flip 30 % +61.9 and +30.3, all clear), but "wrong rows added" and "right rows missing" are not separated. (2) Ownership follows from the random split and is not set by us, so this is a pattern and no proof. The groups with high ownership are the same in every attack. (3) On ToN-IoT rarity rests on one class. (4) The limits 2, 50 and 50 are choices. (5) 5G-NIDD development records differ from the clients' rows (section 6b). (6) Collapsed runs are missing on ToN-IoT.
+- Safe: "With IID data the lost classes were almost always the rare ones. With non-IID data and one model per size, a class was lost far more often when attackers held most of its rows: with 30 % random label flipping on 5G-NIDD in 21 of 23 cases, against 5 of 79 otherwise. How rare the class was showed no clear direction." Do not write: "poisoning erases rare classes" without the condition, "only classes owned by attackers are lost", or "distillation erases rare classes" (FedRolex does it too, with sign flipping FedDF kept ICMPFlood, and on ToN-IoT it lost less of mitm).
+- Place: one paragraph in the main text beside "who pays", with panels b and c if space allows; the rest and `F4_CLASSES.md` in the appendix. It gives the reason behind H2 on 5G-NIDD. Tool: `tools/ids/ids_lost.py`, `notebooks/ids_figure_lost.ipynb`.
 
 ## 8. Collapses
 
@@ -963,7 +1103,7 @@ Damage minus damage of ClusterFedAvg. Negative: less damage with server training
 - The two methods do not agree, and HM on 5G-NIDD goes the other way: random flip costs more with both.
 - **Do not write** that server training protects in general. Safe: "The effect of server training depended on the method, the dataset and the attack. With both kinds of heterogeneity, our own method DC-FL lost less than ClusterFedAvg in six of 23 complete comparisons, but in none of the three main attacks at the registered 30 %. FedDF did not lose less, but on 5G-NIDD it often kept a higher macro-F1, in line with its higher clean macro-F1."
 
-- **Why 5G-NIDD is worse:** distillation erases ICMPFlood. Recall change under random flip: FedDF -100, DC-FL -96, other methods -44 to -55. TCPConnectScan also falls (-25 and -51). Figure: `fig8_classes.png`.
+- **Why 5G-NIDD is worse:** distillation erases ICMPFlood. Recall change under random flip, mean of the sizes: FedDF -100, DC-FL -96, other methods -44 to -55. The means hide the sizes: with FedRolex, too, Large loses the class (section 7b). TCPConnectScan also falls (-25 and -51). Figure: `fig8_classes.png`.
 - On ToN-IoT nearly every class is better protected.
 - ICMPFlood is the rarest class of 5G-NIDD: 728 of 765,981 client rows (0.1 %). TCPConnectScan has 12,633 (1.6 %).
 - DC-FL picks the Large teacher and accepts every model in only 9 to 59 % of the attacked rounds in HM and HSM with the main attacks, so validation does change its decisions. What that is worth: next part.
@@ -1006,7 +1146,7 @@ With validation, the size with the highest validation accuracy teaches, and a mo
 - HM, 5G-NIDD: clearly less damage **without** validation for random flip (-8.7, strong) and sign flip (-2.5, weak). HM, ToN-IoT: only sign flip is clear (+0.8, weak). HSM: nothing is clear.
 - Random flip, HM, 5G-NIDD, all numbers together: without validation the clean macro-F1 is 2.0 lower ([-3.3, -0.6], 94.3 against 96.2), and the macro-F1 under attack 6.7 higher ([3.3, 10.1], 5 of 5, 86.5 against 79.8). Missed attacks hardly change (-1.3 without, -0.4 with validation). False alarms rise by 8.1 and 8.5 points, with no clear difference between the versions.
 - In rounds 225-256 the random-flip difference is gone (-0.3, no clear direction). For sign flip in HM on 5G-NIDD -1.0 [-1.7, -0.2] is left (weak).
-- One run is missing in each version (ToN-IoT, HSM, sign flip 30 %): seed 211 with validation collapsed, seed 42 without validation stopped with a non-finite loss.
+- One run is missing in each version (ToN-IoT, HSM, sign flip 30 %): seed 211 with validation collapsed (confirmed), seed 42 without validation stopped once and is not confirmed (section 2). It is not counted as collapsed.
 
 **Link to H2.** Damage minus damage of ClusterFedAvg:
 
@@ -1032,7 +1172,7 @@ With validation, the size with the highest validation accuracy teaches, and a mo
 **A hint the other way (exploratory).** Sign flip 30 %, HSM, ToN-IoT: without validation 6 of 12 finished size models still lose at least 50 points of macro-F1 in rounds 225-256, all three sizes in seeds 211 and 701. With validation 0 of 12. The two versions miss different seeds (42 and 211), so only three seeds can be paired: +33.9, +3.7 and +63.6 points more damage left without validation. No verdict.
 - Read with section 5b: distillation makes the sizes alike. Without validation the gap between the sizes is small here too (0.9 to 5.1), and a bad outcome then holds for all of them.
 
-- Safe: "In an ablation of our own method DC-FL at 30 % attackers, validation did not reduce the damage in general. With random label flipping and IID data on 5G-NIDD it increased the damage by 9 points of macro-F1, while the clean score was 2 points higher." Do not write: "validation protects DC-FL", "DC-FL is better without validation", or that the teacher choice is the proven reason.
+- Safe: "In an ablation of our own method DC-FL at 30 % attackers, validation did not reduce the damage in general. With random label flipping and IID data on 5G-NIDD it increased the damage by 9 points of macro-F1. The clean macro-F1 was 2.0 points higher with validation, but the macro-F1 under attack was 6.7 points lower (HM, random flip 30 %)." Do not write: "validation protects DC-FL", "DC-FL is better without validation", or that the teacher choice is the proven reason.
 - Place: two sentences in the H2 section, table in the appendix. Tools: `tools/ids/ids_dcfl.py` reads the runs, `tools/ids/ids_validation.py` checks them against the main files and adds the links.
 
 ## 10. Targeted flips depend on what attackers own (exploratory)
@@ -1215,6 +1355,8 @@ Server training after the attack: see section 9 (H2).
 - A count over five methods in one condition against one method in another.
 - That validation protects DC-FL, or that DC-FL is better without it. One ablation at 30 %, IDS only.
 - That mixed sizes make the damage "mainly unequal": with sign flip 20 % the mean rises clearly too.
+- That poisoning erases rare classes, without naming the condition. With non-IID data ownership counts, not rarity.
+- That distillation alone erases ICMPFlood. FedRolex does it too, and with sign flip FedDF kept it.
 - That server training lowers damage. Where the text says that DC-FL lost less in HSM, the next sentence says: "FedDF did not lose less, but on 5G-NIDD it often kept a higher macro-F1, in line with its higher clean macro-F1." In HM the next sentence gives the FedDF result: with random flip 30 % on ToN-IoT both lost less.
 - That the IDS findings hold for images before those results are read.
 
@@ -1222,7 +1364,7 @@ Server training after the attack: see section 9 (H2).
 
 - [ ] Images: status, collapse prediction, then the same analysis
 - [x] DC-FL without validation: read and checked (section 9)
-- [ ] DC-FL without validation, ToN-IoT, seed 42, HSM, sign flip 30 %: stopped with a non-finite loss. Decide whether it is recorded as collapsed
+- [ ] DC-FL without validation, ToN-IoT, seed 42, HSM, sign flip 30 %: stopped once, not confirmed. Repeat on PC08 with the same settings. Collapsed only if it stops in the same round (registered rule)
 - [ ] Low and high values for the collapsed runs. Known for 5 of 12 (ClusterFedAvg, FedDF, DC-FL) from `ids-rounds.csv`. HeteroFL and FedRolex need a lab PC for Small and Medium
 - [x] Class counts of 5G-NIDD (ICMPFlood)
 - [ ] Decision on opening the reserved test set once at the end (supervisor). All numbers above are development data
@@ -1243,6 +1385,8 @@ Server training after the attack: see section 9 (H2).
 | Separation and sharing, C6 | `tools/ids/ids_sharing.py` |
 | DC-FL with and without validation, E3 | `tools/ids/ids_dcfl.py` writes `ids-dcfl.zip`, `tools/ids/ids_validation.py` |
 | Size or data of a client, F3 | `tools/ids/ids_who.py` |
+| Lost classes, F4 | `tools/ids/ids_lost.py`; `--tables` writes `F4_CLASSES.md` |
+| Candidate claims (not the final table) | `docs/results/CANDIDATE_CLAIMS.md` |
 | Clean score, damage, score under attack and false alarms, B2 and E4 | `tools/ids/ids_score.py` |
-| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_score.ipynb`, `ids_figure_onset.ipynb`, `ids_figure_share_time.ipynb`, `ids_figure_recovery.ipynb`, `ids_figure_failed_sizes.ipynb`, `ids_figure_hidden.ipynb`, `ids_figure_sharing.ipynb`, `ids_figure_who.ipynb`, `ids_figure_all_sizes.ipynb`, `ids_figure_share.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
+| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_score.ipynb`, `ids_figure_onset.ipynb`, `ids_figure_share_time.ipynb`, `ids_figure_recovery.ipynb`, `ids_figure_failed_sizes.ipynb`, `ids_figure_hidden.ipynb`, `ids_figure_sharing.ipynb`, `ids_figure_who.ipynb`, `ids_figure_lost.ipynb`, `ids_figure_all_sizes.ipynb`, `ids_figure_share.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
 | Results on the home computer | `MHFL-IDS-ANALYSIS` in the user folder |

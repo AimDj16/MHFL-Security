@@ -93,7 +93,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - F1. Small, Medium or Large? *Done.*
 - F2. Which honest clients? Mean, spread and three worst. *Done for sign flip. Other attacks partly.*
 - F3. Is a client hurt because of its size or because of its data? *Done, section 6b. In HSM on 5G-NIDD it cannot be answered with our data.*
-- F4. Which classes are lost, and are they the rare ones? *Partly.*
+- F4. Which classes are lost, and are they the rare ones? *Done, section 7b and `F4_CLASSES.md`.*
 
 ### G. When?
 - G1. How fast does damage appear, by condition? *Done, section 4e.*
@@ -132,6 +132,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+All questions that the IDS data can answer now are done, except A5 (how many clear results could be luck). Candidate claims: `docs/results/CANDIDATE_CLAIMS.md`. Write no final claims table before the owner has gone through that list. The image questions follow when their runs finish. Stop after each block and discuss it with me.
 
 ---

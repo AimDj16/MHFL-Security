@@ -46,6 +46,14 @@ class Lost(unittest.TestCase):
         self.assertIsNone(w.records(x, *ASK, 42))
         self.assertEqual(w.lost(x, *ASK), (16, 36))
 
+    def test_checks_added_later(self):
+        x = data()
+        self.assertEqual(w.rank([1, 2, 3], [5, 7, 9]), 1)
+        self.assertIsNone(w.rank([1, 1], [2, 3]))
+        self.assertEqual(w.everywhere(x, *ASK), (5, 10))                  # 'rare' in all sizes, 'mine' in Small only
+        self.assertLess(w.relation(x, *ASK, 'share')[0], 0)                # the rare class falls everywhere
+        self.assertEqual(w.line([1, None]), '1 -')
+
 
 if __name__ == '__main__':
     unittest.main()
