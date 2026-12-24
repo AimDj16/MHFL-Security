@@ -69,7 +69,7 @@ Damage in pp. HM and HSM average HeteroFL, FedRolex and ClusterFedAvg. Figure: `
 - One average hides a difference: flip to Benign on 5G-NIDD in HM is 12.2, but 22.9 for FedRolex, 7.3 for HeteroFL and 6.3 for ClusterFedAvg. Say so under the table.
 - Sign and random flip use the macro-F1 drop, the two flips to Benign use the rise in evasion. Compare conditions within an attack, not heights between attacks.
 - The boosted flip looks small on ToN-IoT because evasion counts all attack traffic. Without heterogeneity it hides 94 % of the DDoS traffic.
-- Gaussian noise does almost nothing. The targeted flip between attack classes costs less than 4 pp on average, but moves about 20 % more DDoS traffic to DoS on ToN-IoT when the data differ.
+- Gaussian noise is weak and has no clear direction in 22 of 24 cells. Clear damage on 5G-NIDD only with server training: FedDF in HSM **+7.6 [1.7, 13.4]** and DC-FL in HM **+2.8 [0.3, 5.3]**. The targeted flip between attack classes costs less than 4 pp on average, but moves about 20 % more DDoS traffic to DoS on ToN-IoT when the data differ.
 
 ## 4b. Do the two kinds add up? (C4, registered secondary)
 
@@ -125,7 +125,11 @@ Figure: `fig_c4_combined.png`. Numbers: `tools/ids/ids_combined.py`.
 - Do not write: "Data and model heterogeneity reinforce each other."
 - Place: sign flip in the main text, the whole figure in the appendix.
 
-### Attacker share (C5, first values)
+### Attacker share (C5, registered secondary; the jump and the 20 pp limit are exploratory)
+
+Figure: `fig_c5_share.png`. Numbers: `tools/ids/ids_share.py`.
+
+**Answer.** Damage grows with the attacker share. A sudden jump is not shown. With sign flipping, non-IID data and models split by size (ClusterFedAvg), large damage is already there at 20 %.
 
 **Damage at 10 / 20 / 30 % attackers:**
 
@@ -140,18 +144,57 @@ Figure: `fig_c4_combined.png`. Numbers: `tools/ids/ids_combined.py`.
 
 - ToN-IoT, HSM, sign flip misses 3 of 15 runs at 20 % and 6 of 15 at 30 %.
 
-**Mixed sizes make fewer attackers enough (sign flip, 20 %, HSM minus HS):**
+**Sign flip, HSM minus HS (30 % first, as registered):**
 
-| | 5G-NIDD | ToN-IoT |
-|---|---|---|
-| ClusterFedAvg | **+25.0 [17.5, 32.5]** | **+20.6 [5.8, 35.4]** |
-| HeteroFL | +16.3 [0.0, 32.7], one seed disagrees | four seeds: 6.9, 5.1, 5.4, 46.2 |
-| FedRolex | +2.3 [-7.8, 12.4] | three seeds: -1.7, -11.1, -9.9 |
+| Share | Dataset | Method | Mean [interval] | Seeds 42, 211, 307, 509, 701 |
+|---|---|---|---|---|
+| 30 % | 5G-NIDD | HeteroFL | **+22.5 [7.2, 37.9]** | 19.2, 38.8, 18.5, 29.9, 6.2 |
+| 30 % | 5G-NIDD | FedRolex | -4.9 [-16.8, 7.1] | -6.6, -7.6, -7.6, 11.5, -14.0 |
+| 30 % | 5G-NIDD | ClusterFedAvg | +13.8 [-10.7, 38.3] | 2.6, 35.9, 15.7, 28.1, -13.4 |
+| 30 % | ToN-IoT | HeteroFL | 3 seeds: 27.0, 9.7, 5.8 | -, 27.0, 9.7, 5.8, - |
+| 30 % | ToN-IoT | FedRolex | 3 seeds: -3.8, -5.2, -12.1 | -, -3.8, -5.2, -12.1, - |
+| 30 % | ToN-IoT | ClusterFedAvg, low | **+13.5 [3.8, 23.2]** | 22.4, 16.3, 15.8, 11.7, 1.3 |
+| 30 % | ToN-IoT | ClusterFedAvg, high | +22.6 [-0.5, 45.7] | 44.6, 39.5, 15.8, 11.7, 1.3 |
+| 20 % | 5G-NIDD | HeteroFL | +16.3 [0.0, 32.7] | 33.0, 21.3, 7.4, 20.6, -0.7 |
+| 20 % | 5G-NIDD | FedRolex | +2.3 [-7.8, 12.4] | 12.5, 6.0, -7.0, 5.0, -5.1 |
+| 20 % | 5G-NIDD | ClusterFedAvg | **+25.0 [17.5, 32.5]** | 29.9, 25.6, 16.3, 31.1, 22.1 |
+| 20 % | ToN-IoT | HeteroFL | 4 seeds: 6.9, 5.1, 5.4, 46.2 | -, 6.9, 5.1, 5.4, 46.2 |
+| 20 % | ToN-IoT | FedRolex | 3 seeds: -1.7, -11.1, -9.9 | -, -1.7, -11.1, -9.9, - |
+| 20 % | ToN-IoT | ClusterFedAvg | **+20.6 [5.8, 35.4]** | 26.8, 22.9, 7.9, 9.4, 36.0 |
+| 10 % | 5G-NIDD | HeteroFL | +5.2 [-7.0, 17.3] | -0.8, -0.1, 1.4, 22.5, 2.7 |
+| 10 % | 5G-NIDD | FedRolex | +0.1 [-5.5, 5.7] | -1.6, 5.6, -1.8, 3.6, -5.4 |
+| 10 % | 5G-NIDD | ClusterFedAvg | +12.9 [-0.9, 26.7] | 2.8, 7.1, 13.9, 31.5, 9.2 |
+| 10 % | ToN-IoT | HeteroFL | +5.3 [-4.0, 14.7] | -2.4, -1.8, 15.5, 6.2, 9.1 |
+| 10 % | ToN-IoT | FedRolex | +0.2 [-10.8, 11.2] | -9.5, -7.6, 5.6, 1.2, 11.5 |
+| 10 % | ToN-IoT | ClusterFedAvg | +7.8 [-0.6, 16.2] | 0.3, 1.3, 15.2, 13.1, 9.2 |
 
-- Clear for ClusterFedAvg on both datasets. On 5G-NIDD every seed loses 26 to 43 pp, against -2 to 12 pp with one common size.
-- ClusterFedAvg trains each size as its own FedAvg group of ten clients. The matching FedAvg run has the same model size and 30 clients. So this difference comes from **splitting the federation**, not from the size of the models.
-- With IID data the same split adds almost nothing at 20 %: -0.7 on 5G-NIDD (no clear direction) and +0.2 on ToN-IoT. It needs both.
-- FedRolex shows no such increase, but its clean model is weak in HSM.
+- 30 %: only HeteroFL on 5G-NIDD is clear with all runs. ClusterFedAvg has no clear direction on 5G-NIDD. On ToN-IoT all its seeds are positive, but it is clear only with the low value.
+- 20 %: ClusterFedAvg is clear on both datasets. Stressing 20 % is **exploratory**.
+- 10 %: nothing is clear.
+
+**Seeds that lose at least 20 pp (a collapsed run counts):**
+
+| | 5G-NIDD, up to 20 % attackers | ToN-IoT, up to 20 % | 5G-NIDD, up to 30 % | ToN-IoT, up to 30 % |
+|---|---:|---:|---:|---:|
+| HS, FedAvg | 0 of 5 | 3 of 5 | 3 of 5 | 5 of 5 |
+| HSM, HeteroFL | 3 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
+| HSM, FedRolex | 0 of 5 | 4 of 5 | 3 of 5 | 5 of 5 |
+| HSM, ClusterFedAvg | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
+
+**Is there a jump?** Jump = (30 minus 20) minus (20 minus 10), per seed. Zero is a straight line.
+- 4 of 45 complete jumps are clear, all in IID federations and at most 1.8 pp. Luck gives 1.4.
+- The step in HS on 5G-NIDD from 5.5 to 29.8 looks like a jump, but the seeds differ: 20 to 30 % adds +24.3 [-0.5, 49.2] (38.9, 23.5, 7.4, 2.5, 49.4). Write "rises steeply on average", not "jumps".
+
+**What speaks against it**
+- Three shares cannot locate a threshold.
+- The 20 pp limit was chosen after the averages were seen. With 10 pp, HS reaches it by 20 % in 6 of 10 seeds and ClusterFedAvg in 10 of 10.
+- ClusterFedAvg and its FedAvg reference have the same model size but 10 against 30 clients per model. So the difference comes with splitting the federation, not with model size as such. The mechanism is not shown.
+- HeteroFL points the same way without being clear at 20 %. FedRolex shows no increase, and its clean model is weak in HSM.
+
+**For the paper**
+- Safe: "With 20 % sign-flipping clients and non-IID data, ClusterFedAvg lost at least 20 percentage points of macro-F1 in all ten dataset-seed pairs, against 3 of ten for FedAvg with one model size."
+- Do not write: "Heterogeneity lowers the poisoning threshold to 20 %."
+- Place: figure in the main text, tables in the appendix.
 
 ## 4c. Does one seed decide? (exploratory check, `tools/ids/ids_robustness.py`)
 
@@ -346,6 +389,6 @@ Boosted flip, non-IID data, ToN-IoT, FedAvg. Figure: `fig9_attacker_data.png`.
 | Registered numbers | `tools/ids/ids_analysis.py` writes `ids-summary.txt`, `ids-values.csv`, `ids-contrasts.csv` |
 | Clients, classes, time course | `tools/ids/ids_deep.py` writes `ids-deep.zip` |
 | Every honest client, every round, rows per class | `tools/ids/ids_clients.py` writes `ids-clients.zip` |
-| Damage from the round-by-round file, C4 | `tools/ids/ids_rounds.py`, `tools/ids/ids_combined.py` |
-| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
+| Damage from the round-by-round file, C4 | `tools/ids/ids_rounds.py`, `tools/ids/ids_combined.py`, C5 `tools/ids/ids_share.py` |
+| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_share.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
 | Results on the home computer | `MHFL-IDS-ANALYSIS` in the user folder |

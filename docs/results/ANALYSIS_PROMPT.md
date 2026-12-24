@@ -42,7 +42,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 3. Report the mean, the 95 % t interval and all five seeds. Say "more" or "less" only if all five agree in sign and the interval excludes zero. Otherwise write "no clear direction". Never write "no effect" for that.
 4. Label every result **registered main**, **registered secondary** or **exploratory**. Never move a result up.
 5. HM against HOM carries H1. HSM against HS is secondary.
-6. FedRolex stays in the averages (owner, 24 December). Separate it only with a stated reason, see section 4b. Its clean score is already low, so small damage is not robustness.
+6. FedRolex stays in the averages, which are only an overview. Conclusions are drawn per method (owner, 24 December). Its clean score is already low, so small damage is not robustness.
 7. A collapsed run is an outcome. Give the number of collapses beside every average that leaves them out, and do not state an interval from fewer than five seeds.
 8. An unstable clean model stays in. Also give the result without that seed.
 9. Do not compare the size of attacks that use different measures.
