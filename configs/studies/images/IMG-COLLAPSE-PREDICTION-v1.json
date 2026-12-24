@@ -17,7 +17,7 @@
   "predictions_sign_flip_30_HSM": {
     "701": "At least one of the ten runs (five methods, two datasets) collapses. Where sizes are separate models, Large explodes first.",
     "307": "No run collapses.",
-    "509": "Open. The value (8.1) lies between the groups that collapsed and those that did not. If a run collapses, Large explodes first.",
+    "509": "Open. Its largest value (8.1) ranks between seed 701 (9.5) and seed 307 (4.6). If a run collapses, Large explodes first.",
     "HS": "No same-size FedAvg run collapses in any seed."
   },
   "what_would_refute_it": "A collapse in seed 307, no collapse in seed 701, or another size exploding first."

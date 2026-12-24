@@ -115,14 +115,14 @@ IID data, clear differences:
 
 ## 7. Poisoning makes honest clients unequal (exploratory)
 
-Accuracy of the received model on each honest client's own data, sign flip. Mean of the three worst of 21 honest clients. Figure: `fig7_honest_clients.png`.
+Accuracy of the received model on each honest client's own data, sign flip. Mean of the three worst of 21 honest clients. HM and HSM average all five methods. Figure: `fig7_honest_clients.png`.
 
 | | 5G-NIDD before | under attack | ToN-IoT before | under attack |
 |---|---:|---:|---:|---:|
 | HOM | 96 | 96 | 97 | 95 |
 | HM | 94 | 93 | 91 | 85 |
 | HS | 92 | **41** | 75 | **16** |
-| HSM | 83 | **27** | about 60 | **11** |
+| HSM | 83 | **27** | 60 | **11** |
 
 - The drop is clear in HS and HSM on both datasets. Collapsed runs are left out, so HSM on ToN-IoT is optimistic.
 - Part of the inequality is natural: clients with different data cannot all suffer alike.
@@ -152,6 +152,7 @@ Accuracy of the received model on each honest client's own data, sign flip. Mean
 | 211 Small | injection | 5,382 | 99 % | 95 % |
 | 701 Large | ransomware | 4,531 | 96 % | 96 % |
 
+- One simpler measure covers both: attacker rows minus honest rows of a class. The three groups that exploded rank first, second and third of the 15 size groups, at 30 % (5,618, 5,274, 4,169; next 3,565) and at 20 % (5,618, 4,844, 4,169; next 2,825). It uses the three classes per group that the check printed, and was also chosen after seeing the data. This is the measure used for the image prediction.
 - Among all 30 clients, attackers never own more than 73 % of a class with at least 1,000 rows on ToN-IoT.
 - First guess "more than 50 %" was wrong: every ToN-IoT group has such a class. The limits 95 % and 4,500 rows were chosen after seeing the data.
 - They do not carry over to 5G-NIDD, where groups meet both and nothing collapsed. The local training differs between the datasets.
@@ -164,7 +165,7 @@ Net push = (attacker rows - honest rows) of a class / all rows of the group.
 | 42 | 12.7 | 5.4 | 9.7 | collapses, already known |
 | 211 | 11.9 | 5.3 | 6.7 | collapses, already known |
 | 307 | 4.3 | 4.6 | 3.4 | none (was running, not a blind prediction) |
-| 509 | 5.4 | 6.3 | 8.1 | open; Large first if any |
+| 509 | 5.4 | 6.3 | 8.1 | open, because it ranks between 701 and 307; Large first if any |
 | 701 | 6.4 | 4.2 | 9.5 | at least one; Large first |
 
 ## 9. H2: server training (registered), and why it differs (exploratory)
