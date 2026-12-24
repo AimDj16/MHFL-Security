@@ -15,6 +15,16 @@ Repository `AimDj16/MHFL-Security`, branch `feature/unified-attacks`:
 4. `configs/studies/images/IMG-GRID-v1.json`, `IMG-COLLAPSE-PREDICTION-v1.json`
 5. `docs/methodology/STUDY_SCOPE_AND_PAPER_PLAN.md`
 
+## Data
+The results are not in the repository. The user attaches them:
+- `ids-values.csv`: macro-F1, evasion, hidden and converted traffic per run and size, in rounds 65-96 (`_impact`) and 225-256 (`_later`). Values are levels in percent, not damage.
+- `ids-deep.zip`: `ids-runs.csv` (attackers, honest clients, DC-FL decisions), `ids-curves.csv` (time course), `ids-classes.csv` (recall and precision per class).
+- `ids-summary.txt`: the registered summary, to check your numbers against.
+- Later: the same kind of files for DC-FL without validation and for the images.
+
+The 12 collapsed runs are absent from these files. They are listed in `IDS-COLLAPSE-v1.json`.
+If a file is missing, name it and stop. Never guess a number or fill a gap from memory.
+
 ## The study
 - **Central question:** how do data heterogeneity and model-size heterogeneity, alone and together, change what poisoning does to a federation?
 - **Data:** 5G-NIDD, ToN-IoT, CIFAR-10, Fashion-MNIST. Each dataset is analysed separately.
