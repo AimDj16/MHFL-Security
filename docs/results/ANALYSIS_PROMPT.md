@@ -42,7 +42,8 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 3. Report the mean, the 95 % t interval and all five seeds. Say "more" or "less" only if all five agree in sign and the interval excludes zero. Otherwise write "no clear direction". Never write "no effect" for that.
 4. Label every result **registered main**, **registered secondary** or **exploratory**. Never move a result up.
 5. HM against HOM carries H1. HSM against HS is secondary.
-6. FedRolex stays in the averages, which are only an overview. Conclusions are drawn per method (owner, 24 December). Its clean score is already low, so small damage is not robustness.
+6. FedRolex stays in the averages, which are only an overview. Conclusions are drawn per method (owner, 24 December). Its clean score is already low, so small damage is not robustness. Show the clean score, the damage and the score under attack together.
+    Where the text says that DC-FL lost less in HSM, the next sentence says that FedDF did not show this. In HM it gives the FedDF result.
 7. A collapsed run is an outcome. Give the number of collapses beside every average that leaves them out, and do not state an interval from fewer than five seeds.
 8. An unstable clean model stays in. Also give the result without that seed.
 9. Do not compare the size of attacks that use different measures.
@@ -62,7 +63,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 
 ### B. What does heterogeneity cost without attack?
 - B1. Clean macro-F1 per condition, method, size and class. *Partly: classes open.*
-- B2. Which clean models are weak or unstable, and does a weak start explain a small damage? Show damage against clean score. *Open.*
+- B2. Which clean models are weak or unstable, and does a weak start explain a small damage? Show damage against clean score. *Done, section 3b.*
 
 ### C. What does heterogeneity do to poisoning? (the core)
 - C1. Data heterogeneity: HS minus HOM. *Done.*
@@ -91,7 +92,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - F4. Which classes are lost, and are they the rare ones? *Partly.*
 
 ### G. When?
-- G1. How fast does damage appear, by condition? *Open.*
+- G1. How fast does damage appear, by condition? *Open.* Start from this (checked): the extra sign-flip damage of mixed sizes, HSM minus HS, is almost absent in rounds 1-32 and then grows. Rounds 1-32, 33-64, 65-96: ClusterFedAvg 20 % +3.1, +16.0, +25.0 (5G-NIDD) and +0.6, +14.2, +20.6 (ToN-IoT); HeteroFL 30 %, 5G-NIDD -2.9, +8.6, +22.5.
 - G2. How much remains after the attack stops, and does heterogeneity slow recovery? *Partly.*
 
 ### H. When does training break?
@@ -127,6 +128,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: B2, E4, G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: E4, G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
