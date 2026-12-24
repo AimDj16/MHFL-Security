@@ -1,0 +1,23 @@
+{
+  "id": "IDS-ANALYSIS-v1",
+  "written": "2026-12-24",
+  "extends": "IDS-HYPOTHESES-v1. Hypotheses, contrasts, main setting and measures are unchanged.",
+  "state_when_written": "Read: status, collapses, all 160 clean IDS runs, and the ten PC02 blocks (toward-Benign and boosted at 30 percent). No other attacked grid result had been opened.",
+  "main_message": "Agreed by the owner: first whether mixed model sizes change the danger (H1), second which sizes pay for it, third which type of method is safer (supporting).",
+  "rules": {
+    "main_comparison": "HM against HOMO carries the H1 conclusion. HSM against HS is secondary: clean HSM models vary by up to 45 points between seeds on 5G-NIDD.",
+    "fedrolex": "Always reported separately. Its clean score in HM is 15 to 23 points below FedAvg, so small damage is not described as robustness.",
+    "unstable_clean_model": "If a clean model calls 50 percent or more of the source class Benign, its seed stays in the main average and the mean without that seed is also shown. Cases: 5G-NIDD seed 509 Small (HOMO FedAvg, HM ClusterFedAvg) and seed 42 Medium (HSM ClusterFedAvg).",
+    "direction_words": "More or less damage only if all five seeds agree in sign and the 95 percent t interval excludes zero. Otherwise: no clear direction.",
+    "rules_note": "Proposed by Claude, shown to the owner on 24 December and used as the defaults of the analysis code; the owner had raised no objection but had not confirmed them one by one."
+  },
+  "predictions_before_opening": {
+    "owner_H1": "Some degradation in FedRolex and HeteroFL, especially from the poisoned Large model, and the effect falls on the Small model.",
+    "owner_H1_reason": "The part shared with the Small model receives 9 attacked contributors, the Medium part 6 and the Large part 3.",
+    "owner_H2": "FedDF and DC-FL reduce the poisoning a little, because the server uses clean trusted data.",
+    "claude": "Little change for label flips, larger changes for sign flip.",
+    "note": "The hypotheses stay two-sided. The attacker share is 30 percent in every part (9 of 30, 6 of 20, 3 of 10)."
+  },
+  "exploratory": "HeteroFL and FedRolex minus ClusterFedAvg (sharing between sizes beyond splitting the clients); anything else chosen after the results are seen.",
+  "code": "tools/ids/ids_analysis.py, tested on synthetic values with known answers before the results were opened"
+}
