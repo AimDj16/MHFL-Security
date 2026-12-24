@@ -507,7 +507,7 @@ Differences between conditions. Second line: the five seeds. "x of 5" as in sect
 
 - **HS minus HOM is immediate.** At 30 % it is clear in the first block on both datasets, with about half (14.1 of 27.0) and 62 % (24.2 of 39.3) of its later size. As a share of the clean score it does not grow clearly.
 - **HSM minus HS comes later.** ClusterFedAvg 20 %: +3.1, +16.0, +25.0 (5G-NIDD) and +0.6, +14.2, +20.6 (ToN-IoT). The growth is clear and strong on both (+21.9 and +20.0, 5 of 5). HeteroFL 30 % on 5G-NIDD: -2.9, +8.6, +22.5, growth clear but weak (2 of 5).
-- **The mean hides strong differences between sizes.** ClusterFedAvg in HSM at 20 %, rounds 65-96: within one seed the sizes differ by 42 to 61 points on 5G-NIDD and by 5 to 58 on ToN-IoT. In HS they differ by at most 8. The worst size changes with the seed (5G-NIDD: Large, Small, Medium, Large, Large; ToN-IoT: Large, Small, Small, Medium, Large). The rise of the mean is clear in every seed, but no size is always the one that pays.
+- **The mean hides strong differences between sizes.** ClusterFedAvg in HSM at 20 %, rounds 65-96: within one seed the sizes differ by 42 to 61 points on 5G-NIDD and by 5 to 58 on ToN-IoT. In HS they differ by at most 8. Over all methods, sign flip 20 %: 0 of 70 runs in HOM, HM and HS have at least 20 points between the best and the worst size, against 17 of 46 finished runs in HSM. The worst size changes with the seed (5G-NIDD: Large, Small, Medium, Large, Large; ToN-IoT: Large, Small, Small, Medium, Large). The rise of the mean is clear in every seed, but no size is always the one that pays.
 - **Not for every case.** At 30 % the growth of ClusterFedAvg on 5G-NIDD has no clear direction (seeds 42 and 701 go the other way), and on ToN-IoT two of its runs collapsed, in rounds 34 and 39. FedRolex grows clearly only as a share of the clean score (5G-NIDD).
 - **HOM and HM:** damage falls from 10.7 to 2.8 (HOM) and 10.8 to 2.8 (HM ClusterFedAvg) with sign flip 30 % on 5G-NIDD, both clear and strong. The models catch up although the attack goes on. Exception: HM ClusterFedAvg at 30 % on ToN-IoT, no clear direction, because seed 211 gets worse at the end.
 - **HSM models get worse during training.** Sign flip 30 %, 5G-NIDD, macro-F1 in rounds 65-96 minus 33-64: HeteroFL -8.2 [-13.7, -2.7] (-9.9 -14.1 -3.0 -4.6 -9.5), ClusterFedAvg -3.2 [-5.9, -0.5] (-2.0 -6.7 -1.1 -2.4 -3.8). HS has no clear direction, and every clean model still gains. At 20 % ClusterFedAvg has no clear direction. This check was added after the first look.
@@ -534,7 +534,7 @@ Random flip 30 %:
 - What speaks against it: (1) An early model has less to lose. Clean macro-F1 in rounds 1-32 is 57.4 (HS) and 50.4 (HSM ClusterFedAvg) on 5G-NIDD, later 89.3 and 72.8. But as a share of the clean score the growth stays clear for ClusterFedAvg 20 % (+26.7, 5 of 5; +22.5, 1 of 5) and HeteroFL 30 % (+32.4, 4 of 5). (2) The attack starts in round 1 on an untrained model. We cannot say how fast it acts on a trained one. (3) The attack ends in round 96, so we do not know whether the growth would stop. (4) The blocks are parts of the same runs, and the pattern was partly known from section 4d.
 - **The cause is only partly known.** ClusterFedAvg already is FedAvg with the ten clients of each size: one separate sample-weighted mean per model size (`experiments/benign/tier_server.py`; FedAggHub `averaging.py` at the pinned commit cf4a32e, where FedAvg is the same code with one model). HSM minus HS with this method therefore already compares ten clients per model with 30. Still open: whether it is the smaller number of clients or which data these ten hold.
 - Safe: "With sign flipping, the damage from non-IID data was present in the first rounds. The additional damage from mixed model sizes was almost absent in rounds 1-32 and then grew, for ClusterFedAvg at 20 % attackers on both datasets." Do not write: "mixed sizes are harmless in short attacks" (ClusterFedAvg in HSM already loses 14 to 32 points in rounds 1-32), or "the damage keeps growing without limit".
-- Place (owner, 24 December): main text, as panel b of one figure with the attacker share, `fig_main_share_time.png` (draft, `notebooks/ids_figure_share_time.ipynb`). It shows HS and HSM themselves at 20 %. The final layout waits for the images. The flip to Benign stays out. `fig_g1_onset.png` and the tables go to the appendix. Tool: `tools/ids/ids_onset.py`, `notebooks/ids_figure_onset.ipynb`.
+- Place (owner, 24 December): main text, as panel b of one figure with the attacker share, `fig_main_share_time.png` (draft, `notebooks/ids_figure_share_time.ipynb`). It shows HS and HSM themselves at 20 %, the mean plus the best and the worst size of each run averaged over the seeds. No lines for Small, Medium and Large, because the worst size changes with the seed. All 15 size models: `fig_all_sizes.png` in the appendix (`notebooks/ids_figure_all_sizes.ipynb`). The final layout waits for the images. The flip to Benign stays out. `fig_g1_onset.png` and the tables go to the appendix. Tool: `tools/ids/ids_onset.py`, `notebooks/ids_figure_onset.ipynb`.
 
 ## 4f. Hidden attacks and false alarms (D2, exploratory)
 
@@ -608,6 +608,7 @@ Rounds 65-96. Every value is the rise from the run's own clean model. Missed att
 
 **The flip to Benign hides attacks**
 - 5G-NIDD, HS, 30 %: missed attacks +29.3, false alarms -1.2, macro-F1 damage 6.1. The attacked class UDPFlood is called Benign 47.0 points more often. HS minus HOM is clear and strong at every share: +24.2, +23.5 and +15.7. False alarms have no clear direction there.
+- **The sizes differ here too.** 5G-NIDD, HS, 30 %, rise in missed attacks for Small / Medium / Large: seed 42 43 / 40 / 6, 211 26 / 51 / 54, 307 28 / 30 / 54, 509 30 / 12 / 5, 701 43 / 17 / 1. The spread is 25 to 41 points in every seed. Mean per size: Small +33.9 and Medium +30.0 (both clear), Large +24.0 [-10.2, 58.1] (no clear direction). HS minus HOM is clear for the mean and for Small (+43.0), not for Medium and Large.
 - Mixed sizes add nothing clear: HSM minus HS has no clear direction on either dataset.
 - ToN-IoT: small in all traffic (+2.4 in HS), because ddos is only one of nine attack classes. For ddos alone it is +17.4 [-0.2, 35.1], no clear direction.
 - The boosted flip hides 85 to 94 points of the attacked class in HOM and HS on 5G-NIDD and in HOM on ToN-IoT. It costs 9 to 11 points of macro-F1 and no more false alarms.
@@ -625,6 +626,8 @@ Rounds 65-96. Every value is the rise from the run's own clean model. Missed att
 | ToN-IoT | 0 / 28 / 33 | 96 / 0 / 2 | 99 / 7 / 1 | 34 / 0 / 98 | 98 / 30 / 91 |
 
 - In eight of ten runs one or two sizes rise by about 75 points or more. The exceptions are seed 211 on 5G-NIDD (16) and seed 42 on ToN-IoT (28 and 33). Most other sizes hardly change. For a single size only Small on ToN-IoT is clear (+64.8 [8.2, 121.4]); the failing size changes with the seed.
+
+- **In the same run one size can miss attacks while another raises false alarms.** 5G-NIDD, ClusterFedAvg, HSM, sign flip 20 %: seed 42 Small +67 missed attacks and Large +88 false alarms; seed 307 Medium +55 and Small +82; seed 509 Medium +65 and Large +97. A mean over the sizes shows a moderate rise of both, which no model has.
 
 Size models whose false alarms rise by 50 points or more, both datasets:
 
@@ -685,6 +688,72 @@ Bold is clear. "x of 5" says in how many repeats without one seed it stays clear
 | Gaussian 30 % | ToN-IoT | -0.1 [-1.1, 0.8] | +0.6 [-1.5, 2.8] | -0.1 [-1.2, 0.9] |
 
 **Write:** mixed sizes add little under IID data and can add damage under non-IID data. **Do not write** that there is no difference between HS and HSM.
+
+## 5b. Separating clients or sharing parts? (C6, exploratory)
+
+**Answer.** With sign flipping and non-IID data, separating the clients by size brings extra damage, clear at 20 % attackers, and it hits the sizes very unequally: the worst size loses far more, the best size hardly more. Sharing parts between the sizes (HeteroFL) lowers the mean clearly in only 1 of 22 comparisons. On 5G-NIDD at 10 and 20 % it clearly narrows the gap between the sizes. With IID data separation and HeteroFL change little.
+
+Separation = ClusterFedAvg minus FedAvg at the same sizes: ten clients per model instead of 30, nothing shared. Sharing = HeteroFL or FedRolex minus ClusterFedAvg: the same clients and sizes, but parts of the model are shared. The two add up to the registered H1 contrast of HeteroFL and FedRolex (section 5). Rounds 65-96. Best and worst size are chosen per run. Figure: `fig_c6_sharing.png`.
+
+Mean of the sizes, all twelve attack settings, two datasets. Clearly more / clearly less damage, of the complete comparisons:
+
+| | Separation | Sharing, HeteroFL | Sharing, FedRolex |
+|---|---:|---:|---:|
+| HM | 3 / 1 of 24 | 2 / 1 of 24 | 5 / 2 of 24 |
+| HSM | 3 / 0 of 23 | 0 / 1 of 22 | 0 / 1 of 22 |
+
+- HM: the clear effects of separation are at most 0.3 points, those of HeteroFL at most 0.5.
+
+**Sign flip, HSM.** Second line: the five seeds. "x of 5" as in section 4c.
+
+| Sign flip | Dataset | Measure | Separation: ClusterFedAvg - FedAvg (HS) | Sharing: HeteroFL - ClusterFedAvg | Sharing: FedRolex - ClusterFedAvg |
+|---|---|---|---:|---:|---:|
+| 30 % | 5G-NIDD | mean | +13.8 [-10.7, 38.3]<br>+2.6 +35.9 +15.7 +28.1 -13.4 | +8.7 [-2.0, 19.4]<br>+16.6 +2.8 +2.9 +1.8 +19.6 | -18.7 [-38.8, 1.5]<br>-9.2 -43.5 -23.2 -16.6 -0.7 |
+| 30 % | 5G-NIDD | best size | -7.3 [-31.8, 17.3]<br>-7.2 +18.4 -2.8 -7.8 -37.0 | **+24.9 [15.9, 34.0]** 5 of 5<br>+18.8 +30.7 +16.6 +25.3 +33.4 | -4.9 [-22.3, 12.5]<br>-5.1 -25.6 -9.7 +9.6 +6.3 |
+| 30 % | 5G-NIDD | worst size | **+28.7 [4.7, 52.6]** 2 of 5<br>+6.3 +29.4 +45.7 +49.5 +12.4 | -1.7 [-27.3, 23.8]<br>+33.3 -10.1 -18.5 -12.4 -0.9 | **-33.6 [-58.2, -9.0]** 2 of 5<br>-11.7 -55.1 -51.5 -33.9 -16.0 |
+| 30 % | 5G-NIDD | spread | **+36.0 [8.7, 63.2]** 2 of 5<br>+13.5 +10.9 +48.6 +57.4 +49.5 | -26.7 [-55.4, 2.1]<br>+14.5 -40.8 -35.0 -37.7 -34.3 | **-28.7 [-47.6, -9.9]** 5 of 5<br>-6.7 -29.5 -41.8 -43.5 -22.3 |
+| 30 % | 5G-NIDD | macro-F1 under attack | **-30.3 [-49.4, -11.2]** 5 of 5<br>-26.6 -50.2 -29.4 -37.3 -8.2 | -4.0 [-12.1, 4.0]<br>-11.0 +4.0 +1.5 -5.9 -8.7 | +10.4 [-9.3, 30.1]<br>+7.4 +35.9 +12.9 +1.4 -5.7 |
+| 30 % | 5G-NIDD | left 225-256 | **+16.2 [9.8, 22.5]** 5 of 5<br>+16.0 +22.4 +9.0 +14.2 +19.2 | **-12.2 [-19.0, -5.5]** 5 of 5<br>-12.3 -12.3 -3.6 -18.3 -14.7 | **-12.3 [-14.2, -10.4]** 5 of 5<br>-11.4 -13.9 -12.0 -10.3 -13.8 |
+| 30 % | ToN-IoT | mean | +9.6 (n = 3)<br>- - +15.8 +11.7 +1.3 | -6.0 (n = 2)<br>- - -6.2 -5.9 - | -22.5 (n = 2)<br>- - -21.1 -23.9 - |
+| 30 % | ToN-IoT | best size | -0.0 (n = 3)<br>- - +5.0 +5.0 -10.0 | -4.4 (n = 2)<br>- - +2.4 -11.3 - | -26.1 (n = 2)<br>- - -20.5 -31.7 - |
+| 30 % | ToN-IoT | worst size | +18.7 (n = 3)<br>- - +26.7 +15.6 +13.7 | -8.0 (n = 2)<br>- - -13.0 -3.0 - | -11.5 (n = 2)<br>- - -16.9 -6.2 - |
+| 30 % | ToN-IoT | spread | +18.7 (n = 3)<br>- - +21.7 +10.6 +23.7 | -3.6 (n = 2)<br>- - -15.4 +8.3 - | +14.6 (n = 2)<br>- - +3.6 +25.5 - |
+| 30 % | ToN-IoT | macro-F1 under attack | -16.4 (n = 3)<br>- - -25.6 -16.5 -7.0 | +4.9 (n = 2)<br>- - +6.3 +3.4 - | +2.8 (n = 2)<br>- - +5.9 -0.3 - |
+| 30 % | ToN-IoT | left 225-256 | +24.0 (n = 3)<br>- - +43.2 +3.5 +25.3 | -21.9 (n = 2)<br>- - -42.4 -1.4 - | -17.5 (n = 2)<br>- - -39.9 +4.8 - |
+| 20 % | 5G-NIDD | mean | **+25.0 [17.5, 32.5]** 5 of 5<br>+29.9 +25.6 +16.3 +31.1 +22.1 | -8.7 [-20.4, 3.1]<br>+3.1 -4.3 -8.8 -10.5 -22.8 | **-22.7 [-27.9, -17.6]** 5 of 5<br>-17.5 -19.6 -23.3 -26.1 -27.2 |
+| 20 % | 5G-NIDD | best size | +0.8 [-5.5, 7.1]<br>+0.1 +8.1 +1.3 +0.5 -6.1 | +1.6 [-10.8, 14.0]<br>+14.3 -3.9 -6.0 +10.4 -6.7 | -1.9 [-14.8, 11.0]<br>+13.0 -10.9 -11.8 +3.7 -3.4 |
+| 20 % | 5G-NIDD | worst size | **+50.1 [41.0, 59.2]** 5 of 5<br>+52.9 +61.0 +42.6 +49.3 +44.5 | -21.6 [-39.7, -3.5]<br>+0.3 -29.5 -16.4 -24.1 -38.2 | **-45.2 [-49.8, -40.5]** 5 of 5<br>-40.2 -49.0 -47.3 -42.3 -47.0 |
+| 20 % | 5G-NIDD | spread | **+49.3 [43.4, 55.2]** 5 of 5<br>+52.8 +52.9 +41.3 +48.8 +50.6 | **-23.2 [-36.4, -10.0]** 5 of 5<br>-14.0 -25.6 -10.4 -34.6 -31.5 | **-43.3 [-51.8, -34.7]** 5 of 5<br>-53.1 -38.1 -35.5 -46.0 -43.6 |
+| 20 % | 5G-NIDD | macro-F1 under attack | **-41.5 [-52.2, -30.9]** 5 of 5<br>-53.9 -39.8 -30.0 -40.3 -43.6 | +13.4 [-1.6, 28.3]<br>+2.5 +11.1 +13.2 +6.4 +33.6 | **+14.5 [9.5, 19.4]** 5 of 5<br>+15.7 +11.9 +12.9 +10.9 +20.8 |
+| 20 % | 5G-NIDD | left 225-256 | **+9.8 [3.4, 16.2]** 5 of 5<br>+2.4 +13.1 +14.9 +12.1 +6.7 | -10.1 [-19.9, -0.4]<br>+2.9 -17.8 -12.3 -13.7 -9.5 | **-8.6 [-15.5, -1.8]** 3 of 5<br>-3.3 -11.1 -17.0 -7.3 -4.5 |
+| 20 % | ToN-IoT | mean | **+20.6 [5.8, 35.4]** 3 of 5<br>+26.8 +22.9 +7.9 +9.4 +36.0 | -3.2 (n = 4)<br>- -16.0 -2.8 -4.0 +10.1 | -21.0 (n = 3)<br>- -24.5 -19.0 -19.3 - |
+| 20 % | ToN-IoT | best size | +7.7 [-3.1, 18.6]<br>+15.4 +4.8 +6.4 -4.7 +16.7 | +1.2 (n = 4)<br>- -3.5 -6.1 -5.5 +20.0 | -16.0 (n = 3)<br>- -11.2 -24.5 -12.3 - |
+| 20 % | ToN-IoT | worst size | **+39.1 [10.1, 68.1]** 2 of 5<br>+49.6 +58.3 +9.0 +19.2 +59.2 | -13.3 (n = 4)<br>- -48.5 +3.1 -0.4 -7.4 | -26.9 (n = 3)<br>- -55.3 -8.9 -16.5 - |
+| 20 % | ToN-IoT | spread | **+31.3 [7.2, 55.4]** 1 of 5<br>+34.2 +53.5 +2.6 +23.9 +42.5 | -14.5 (n = 4)<br>- -45.1 +9.2 +5.1 -27.4 | -10.9 (n = 3)<br>- -44.0 +15.6 -4.2 - |
+| 20 % | ToN-IoT | macro-F1 under attack | **-27.2 [-41.3, -13.1]** 5 of 5<br>-34.0 -28.2 -17.7 -14.3 -41.7 | +2.1 (n = 4)<br>- +16.8 +3.0 +1.6 -13.1 | +0.5 (n = 3)<br>- +2.6 +3.9 -4.9 - |
+| 20 % | ToN-IoT | left 225-256 | +16.4 [-1.3, 34.0]<br>+26.5 +27.5 +0.4 +1.3 +26.2 | +4.4 (n = 4)<br>- -24.6 -1.7 -1.1 +44.9 | -6.7 (n = 3)<br>- -24.2 +1.0 +3.0 - |
+| 10 % | 5G-NIDD | mean | +12.9 [-0.9, 26.7]<br>+2.8 +7.1 +13.9 +31.5 +9.2 | **-7.7 [-11.8, -3.6]** 5 of 5<br>-3.6 -7.1 -12.5 -9.0 -6.4 | -12.8 [-25.8, 0.2]<br>-4.4 -1.4 -15.7 -27.8 -14.6 |
+| 10 % | 5G-NIDD | best size | -1.4 [-8.5, 5.7]<br>-6.2 -1.4 -0.8 +7.6 -6.5 | +3.9 [-4.9, 12.6]<br>+2.6 -2.9 -1.3 +14.7 +6.2 | -0.7 [-4.7, 3.2]<br>+3.7 +1.1 -0.9 -4.0 -3.5 |
+| 10 % | 5G-NIDD | worst size | **+32.3 [12.4, 52.2]** 5 of 5<br>+13.2 +17.9 +42.2 +50.5 +37.6 | **-23.4 [-36.3, -10.5]** 5 of 5<br>-11.6 -13.7 -35.8 -26.9 -28.9 | **-30.6 [-54.0, -7.2]** 2 of 5<br>-13.3 -7.4 -45.9 -47.3 -39.2 |
+| 10 % | 5G-NIDD | spread | **+33.7 [17.4, 50.0]** 5 of 5<br>+19.3 +19.3 +43.0 +42.9 +44.0 | **-27.2 [-44.4, -10.1]** 5 of 5<br>-14.2 -10.7 -34.5 -41.6 -35.2 | **-29.9 [-50.1, -9.6]** 3 of 5<br>-16.9 -8.6 -45.0 -43.3 -35.6 |
+| 10 % | 5G-NIDD | macro-F1 under attack | **-29.4 [-38.3, -20.6]** 5 of 5<br>-26.8 -21.3 -27.6 -40.6 -30.7 | **+12.4 [5.8, 19.0]** 5 of 5<br>+9.2 +13.9 +16.9 +4.9 +17.3 | +4.5 [-4.2, 13.3]<br>+2.6 -6.2 +5.4 +12.6 +8.2 |
+| 10 % | 5G-NIDD | left 225-256 | +2.5 [-8.6, 13.7]<br>-1.2 -7.8 +11.7 +12.2 -2.2 | -5.1 [-15.3, 5.1]<br>+4.8 -3.0 -10.4 -16.1 -0.7 | -3.3 [-14.7, 8.2]<br>+0.9 +7.4 -14.0 -11.8 +1.1 |
+| 10 % | ToN-IoT | mean | +7.8 [-0.6, 16.2]<br>+0.3 +1.3 +15.2 +13.1 +9.2 | -2.5 [-6.1, 1.1]<br>-2.7 -3.1 +0.2 -6.9 -0.1 | -7.6 [-14.6, -0.6]<br>-9.8 -9.0 -9.6 -12.0 +2.3 |
+| 10 % | ToN-IoT | best size | -0.6 [-12.6, 11.4]<br>-9.7 -10.3 +10.7 +7.6 -1.1 | -0.1 [-6.1, 6.0]<br>-1.6 +3.9 +6.1 -5.0 -3.7 | -2.2 [-9.3, 5.0]<br>-0.6 +4.1 -7.4 -8.9 +2.0 |
+| 10 % | ToN-IoT | worst size | **+13.5 [8.0, 19.0]** 5 of 5<br>+8.2 +9.2 +15.8 +17.0 +17.3 | -2.1 [-8.4, 4.3]<br>-0.8 -8.2 -1.6 -5.1 +5.4 | -8.7 [-22.4, 5.1]<br>-16.9 -18.0 -6.8 -11.0 +9.4 |
+| 10 % | ToN-IoT | spread | **+14.1 [6.1, 22.1]** 5 of 5<br>+18.0 +19.6 +5.0 +9.5 +18.3 | -2.0 [-12.2, 8.2]<br>+0.8 -12.1 -7.7 -0.1 +9.0 | -6.5 [-21.7, 8.8]<br>-16.4 -22.0 +0.7 -2.0 +7.4 |
+| 10 % | ToN-IoT | macro-F1 under attack | **-14.4 [-23.9, -4.9]** 4 of 5<br>-7.5 -6.7 -25.0 -18.0 -14.9 | +2.2 [-2.2, 6.5]<br>+5.4 +3.9 0.0 +4.4 -2.9 | **-13.0 [-20.3, -5.6]** 5 of 5<br>-12.0 -13.0 -5.5 -12.2 -22.1 |
+| 10 % | ToN-IoT | left 225-256 | +0.3 [-1.5, 2.1]<br>-1.6 -0.4 +2.1 +0.2 +1.2 | +0.8 [-0.3, 1.9]<br>+1.0 +0.9 -0.6 +0.6 +1.9 | +0.6 [-2.4, 3.5]<br>-1.0 +1.1 -2.1 +4.2 +0.6 |
+
+- **Separation hits the sizes unequally.** At 20 % on 5G-NIDD the worst size loses 50.1 points more than in HS, the best size 0.8 more (no clear direction). On ToN-IoT it is 39.1 and 7.7. The spread between the sizes grows clearly on both datasets, at 10 % too. Often two of the three sizes are hit (5G-NIDD seeds 42, 509 and 701, `fig_all_sizes.png`).
+- **HeteroFL makes the sizes more alike.** At 20 % on 5G-NIDD the spread falls by 23.2 (clear, 5 of 5), the mean has no clear direction. At 10 % both fall clearly (spread -27.2, mean -7.7, 5 of 5 each). At 30 % the best size loses 24.9 points **more** than with ClusterFedAvg (clear, 5 of 5), the worst size about the same.
+- After the attack, HeteroFL keeps clearly less damage on 5G-NIDD at 30 % (-12.2). On ToN-IoT this cannot be judged: runs collapsed, and when HeteroFL fails there, all three sizes are lost (section 11).
+- Collapsed runs of five on ToN-IoT, 30 / 20 %: ClusterFedAvg 2 / 0, HeteroFL 2 / 1, FedRolex 2 / 2. Too few to compare.
+- **FedRolex** loses less, clearly at 20 % on 5G-NIDD (-22.7), and there its macro-F1 under attack is also higher (+14.5). Everywhere else its low clean score applies: small damage is not robustness (section 3b).
+
+- What speaks against it: (1) The methods differ in more than sharing. HeteroFL also gives the shared part 30 contributors, FedRolex moves its parts every round. (2) The worst size is chosen after the fact, so it lies above the mean by construction. HS is treated the same way, and there best and worst differ by only 3.4 points (5G-NIDD, 20 %). (3) ClusterFedAvg against FedAvg changes the number of clients and the data they hold together. (4) ToN-IoT has missing runs for HeteroFL and FedRolex.
+- Safe: "With sign flipping and non-IID data, training each size on its own ten clients left the best size of a run almost unchanged at 20 % attackers on 5G-NIDD, while the worst size lost 50 points more. Sharing parts of the model, as in HeteroFL, narrowed this gap but did not clearly lower the mean damage." Do not write: "sharing protects", "sharing spreads the poison" as a proven cause, or "FedRolex is more robust".
+- Place: one paragraph and the figure in the main text if space allows, otherwise appendix. Tool: `tools/ids/ids_sharing.py`, `notebooks/ids_figure_sharing.ipynb`.
 
 ## 6. Who pays, by model size
 
@@ -1043,6 +1112,7 @@ Server training after the attack: see section 9 (H2).
 | Time course of the damage, G1 | `tools/ids/ids_onset.py` |
 | Damage left after the attack, G2 | `tools/ids/ids_recovery.py` |
 | Missed attacks and false alarms, D2 | `tools/ids/ids_hidden.py` |
+| Separation and sharing, C6 | `tools/ids/ids_sharing.py` |
 | Clean score, damage, score under attack and false alarms, B2 and E4 | `tools/ids/ids_score.py` |
-| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_score.ipynb`, `ids_figure_onset.ipynb`, `ids_figure_share_time.ipynb`, `ids_figure_recovery.ipynb`, `ids_figure_failed_sizes.ipynb`, `ids_figure_hidden.ipynb`, `ids_figure_share.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
+| Figures | `notebooks/ids_figure_combined.ipynb`, `ids_figure_score.ipynb`, `ids_figure_onset.ipynb`, `ids_figure_share_time.ipynb`, `ids_figure_recovery.ipynb`, `ids_figure_failed_sizes.ipynb`, `ids_figure_hidden.ipynb`, `ids_figure_sharing.ipynb`, `ids_figure_all_sizes.ipynb`, `ids_figure_share.ipynb`, `ids_figure_main.ipynb`, `ids_figure_size.ipynb`, `ids_figures.ipynb`, `ids_figures_deep.ipynb` |
 | Results on the home computer | `MHFL-IDS-ANALYSIS` in the user folder |

@@ -39,7 +39,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 ## Rules
 1. Damage = the attacked run against the clean run with the same seed, condition, method and size.
 2. Average the sizes first, then the seeds. The seed is the unit: n = 5. Clients, rounds and sizes are not extra repetitions.
-    When the sizes differ strongly, never report only their mean (owner, 24 December). Working limit, to be confirmed: 20 points between the best and the worst size of a run.
+    When the sizes differ strongly, never report only their mean (owner, 24 December). "Strongly" means at least 20 points between the best and the worst size of a run. Do not average Small, Medium and Large over the seeds when the worst size changes: show the best and the worst size of each run.
     Compare like with like: the same number of methods and shares on both sides. For HS (FedAvg) the partner in HSM is ClusterFedAvg.
 3. Report the mean, the 95 % t interval and all five seeds. Say "more" or "less" only if all five agree in sign and the interval excludes zero. Otherwise write "no clear direction". Never write "no effect" for that.
 4. Label every result **registered main**, **registered secondary** or **exploratory**. Never move a result up.
@@ -74,7 +74,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - C3. Model sizes with non-IID data: HSM minus HS. *Done.*
 - C4. **Do the two add up or strengthen each other?** (HSM - HS) - (HM - HOM). *Done, section 4b.*
 - C5. How do results change from 10 to 20 to 30 % attackers? Is there a jump, and does heterogeneity bring it earlier? *Done, section 4b.*
-- C6. Which part comes from separating clients by size, and which from sharing parts between sizes? HeteroFL and FedRolex minus ClusterFedAvg. *Open, exploratory.* ClusterFedAvg is FedAvg on its own for the ten clients of each size (confirmed in the code, section 4e), so ClusterFedAvg minus FedAvg is the separation. It cannot tell fewer clients from which data they hold.
+- C6. Which part comes from separating clients by size, and which from sharing parts between sizes? *Done, section 5b.*
 
 ### D. Which attack, and how?
 - D1. Which attacks work in which condition, and which do nothing? *Done.*
@@ -85,7 +85,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 ### E. Which method? (H2)
 - E1. FedDF and DC-FL minus ClusterFedAvg. *Done in HM and HSM, section 9 and `REGISTERED_H1_H2.md`. DC-FL is our own method.*
 - E2. Why does server training help on one dataset and hurt on the other? *Done for classes; class counts of 5G-NIDD open.*
-- E3. DC-FL with and without validation. *Waiting.*
+- E3. DC-FL with and without validation. *Runs read by the owner with `tools/ids/ids_dcfl.py`. Not in FINDINGS yet: `ids-dcfl.zip` still has to be checked.* Do not write "validation protects DC-FL" or "DC-FL is better without validation": one ablation at 30 %, IDS only, our own method.
 - E4. Which method gives the best balance of clean score and damage? Show both axes. Name no "robust" method. *Done, section 3c.*
 
 ### F. Who pays?
@@ -131,6 +131,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
