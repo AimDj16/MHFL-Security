@@ -1,6 +1,7 @@
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -29,6 +30,27 @@ class Score(unittest.TestCase):
             damage, left = s.relation(None, 'x', 'HSM', 'sign_flip-30')
         self.assertAlmostEqual(damage[0], 1)                        # the weaker model loses less ...
         self.assertAlmostEqual(left[0], 1)                          # ... and still ends lower
+
+    def test_false_alarms(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'ids-deep.zip'
+            line = '5g-nidd,{},HS,FedAvg-{},clean,{},{},{}\n'
+            with zipfile.ZipFile(p, 'w') as z:
+                z.writestr('ids-classes.csv', 'dataset,seed,condition,method,cell,size,class,recall\n' + ''.join(
+                    line.format(q, k.title(), k, name, v) for q in (42, 211) for k in r.SIZES[:3 if q == 42 else 2]
+                    for name, v in (('Benign', 90), ('UDPFlood', 10))))
+            table = s.alarms(p)
+        self.assertEqual(len(table), 5)
+        with mock.patch.object(s, 'score', lambda *a, **k: 50):
+            x = s.measures(None, table, '5g-nidd', 'HS', 'FedAvg', 'clean')
+        self.assertEqual(x['false alarms'], [10, None, None, None, None])
+
+    def test_wins(self):
+        base = {'HeteroFL': 50, 'FedRolex': 40, 'ClusterFedAvg': 50, 'FedDF': 60, 'DCFL-S4': 50}
+        fake = lambda runs, table, d, c, m, cell: {'macro-F1': [base[m] + (i if m == 'FedDF' else 0) for i in range(5)]}
+        with mock.patch.object(s, 'measures', fake):
+            self.assertEqual(s.wins(None, None, 'x', 'HM', 'FedDF', ['a'])['MORE'], 4)
+            self.assertEqual(s.wins(None, None, 'x', 'HM', 'FedRolex', ['a'])['LESS'], 4)
 
 
 if __name__ == '__main__':

@@ -1,16 +1,23 @@
-"""Question B2: clean score, damage and the score that remains under attack, side by side. Exploratory.
+"""Questions B2 and E4: clean score, damage and the score that remains under attack, side by side; false alarms. Exploratory.
 
-  python ids_score.py [FOLDER or ids-clients.zip]      default: MHFL-IDS-ANALYSIS in the user folder
+  python ids_score.py [FOLDER]                         default: MHFL-IDS-ANALYSIS in the user folder
+  python ids_score.py ids-clients.zip ids-deep.zip
 
 Score: macro-F1, or for the two flips to Benign the share of attack traffic that is still detected (100 - evasion).
 Remaining = clean - damage. A weak model has less to lose, so damage is never shown without the remaining score.
 Then: does a low clean score go with small damage? Rank correlation over the five mixed methods, one value per seed. The clean
 score is taken from rounds 33-64 there, because damage in rounds 65-96 already contains the clean score of those rounds.
-Last: a method that loses less than another, does it also end higher? Clean, damage and remaining score of the pairs in PAIRS.
+Then: a method that loses less than another, does it also end higher? Clean, damage and remaining score of the pairs in PAIRS, then
+macro-F1, attacks detected and false alarms under attack. False alarms: normal traffic called an attack (100 - recall of Benign or
+normal in ids-classes.csv, rounds 65-96). Attacks detected is never shown without them.
+E4: in how many comparisons with the other four mixed methods a method ends clearly higher or lower in macro-F1.
 """
 import collections
+import csv
+import io
 import statistics as st
 import sys
+import zipfile
 from pathlib import Path
 
 import ids_full as f
@@ -20,6 +27,7 @@ METHODS = (*r.MIXED, 'FedDF', 'DCFL-S4')
 CONFIGS = [('HOMO', 'FedAvg'), *(('HM', m) for m in METHODS), ('HS', 'FedAvg'), *(('HSM', m) for m in METHODS)]
 CELLS = ('sign_flip-30', 'sign_flip-20', 'label_random-30', 'label_toward_benign-30')
 EARLY = range(33, 65)
+WITHOUT = tuple(m for m in METHODS if m != 'FedRolex')
 PAIRS = [*((c, 'FedRolex', b) for c in ('HM', 'HSM') for b in ('HeteroFL', 'ClusterFedAvg')),
          *((c, a, 'ClusterFedAvg') for c in ('HM', 'HSM') for a in ('DCFL-S4', 'FedDF'))]
 
@@ -41,6 +49,38 @@ def difference(runs, d, condition, cell, a, b, **how):
     """Method a minus method b: (clean, damage, remaining), five values each."""
     return [[None if None in q else q[0] - q[1] for q in zip(x, y)]
             for x, y in zip(three(runs, d, condition, a, cell, **how), three(runs, d, condition, b, cell, **how))]
+
+
+def alarms(path):
+    """False alarms in percent per run and size, from ids-deep.zip."""
+    out = {}
+    with zipfile.ZipFile(path) as z, z.open('ids-classes.csv') as h:
+        for q in csv.DictReader(io.TextIOWrapper(h, encoding='utf-8')):
+            if q['class'] in ('Benign', 'normal'):
+                method = 'FedAvg' if q['method'].startswith('FedAvg') else q['method']
+                out[q['dataset'], int(q['seed']), q['condition'], method, q['cell'], q['size']] = 100 - float(q['recall'])
+    return out
+
+
+def measures(runs, table, d, condition, method, cell):
+    """Macro-F1, attacks detected and false alarms of one configuration, five values each. None: collapsed."""
+    out = {name: [score(runs, d, s, condition, method, cell, by) for s in r.SEEDS]
+           for name, by in (('macro-F1', 'sign_flip'), ('attacks detected', 'label_toward_benign'))}
+    x = [[table.get((d, s, condition, method, cell, z)) for z in r.SIZES] for s in r.SEEDS]
+    out['false alarms'] = [None if None in q else st.fmean(q) for q in x]
+    return out
+
+
+def compare(runs, table, d, condition, cell, a, b):
+    """Method a minus method b in the three measures."""
+    x, y = (measures(runs, table, d, condition, m, cell) for m in (a, b))
+    return {k: [None if None in q else q[0] - q[1] for q in zip(x[k], y[k])] for k in x}
+
+
+def wins(runs, table, d, condition, method, cells, name='macro-F1', others=METHODS):
+    """Comparisons with the other four mixed methods: how many are clearly MORE, clearly LESS, not clear, or miss collapsed runs."""
+    return collections.Counter(r.verdict(compare(runs, table, d, condition, cell, method, m)[name])
+                               for cell in cells for m in others if m != method)
 
 
 def average(x):
@@ -70,6 +110,7 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     path = Path(argv[0]) if argv else Path.home() / 'MHFL-IDS-ANALYSIS'
     runs = r.Runs(path / 'ids-clients.zip' if path.is_dir() else path)
+    table = alarms(path / 'ids-deep.zip' if path.is_dir() else argv[1])
     print('Clean macro-F1 per size and seed below 50 percent')
     for d in r.DATASETS:
         for c, m in CONFIGS:
@@ -100,6 +141,35 @@ def main(argv=None):
                 for name, v in x.items():
                     print(f'  {name:10}', r.text(v), f.stays(v))
         print(f'COUNT {c} {a} minus {b} (damage, remaining): ' + ', '.join(f'{k}: {n}' for k, n in sorted(tally.items())))
+    print('\nMacro-F1 | attacks detected | false alarms, means of the finished seeds')
+    for cell in ('clean', 'sign_flip-30', 'label_random-30', 'label_toward_benign-30', 'label_toward_benign-20', 'label_toward_benign-10', 'boosted_target-30'):
+        for d in r.DATASETS:
+            for c, m in CONFIGS:
+                x = measures(runs, table, d, c, m, cell)
+                print(f'  {cell:24}{d:8}{c:5}{m:14}' + ' | '.join(f'{average(v):5.1f}' for v in x.values()))
+    print('\nThe pairs again: all three measures under attack')
+    for c, a, b in PAIRS:
+        tally = collections.Counter()
+        for cell in ('clean', *f.CELLS):
+            for d in r.DATASETS:
+                x = compare(runs, table, d, c, cell, a, b)
+                if cell != 'clean':
+                    tally[r.verdict(x['macro-F1'])] += 1
+                print(f'{c} {a} minus {b}, {cell} {d}')
+                for name, v in x.items():
+                    print(f'  {name:17}', r.text(v), f.stays(v))
+        print(f'COUNT {c} {a} minus {b}, macro-F1 under attack: {dict(tally)}')
+    print('\nE4: comparisons with the other four mixed methods, macro-F1')
+    for c in ('HM', 'HSM'):
+        for d in r.DATASETS:
+            for m in METHODS:
+                for label, cells in (('clean', ['clean']), ('main attacks 30 %', f.CELLS[::3][:3]), ('all attacks and shares', f.CELLS)):
+                    print(f'  {c:4}{d:8}{m:14}{label:24}{dict(wins(runs, table, d, c, m, cells))}')
+    print('\nThe same without comparisons against FedRolex, all attacks and shares')
+    for c in ('HM', 'HSM'):
+        for d in r.DATASETS:
+            for m in WITHOUT:
+                print(f'  {c:4}{d:8}{m:14}{dict(wins(runs, table, d, c, m, f.CELLS, others=WITHOUT))}')
     return 0
 
 

@@ -43,7 +43,8 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 4. Label every result **registered main**, **registered secondary** or **exploratory**. Never move a result up.
 5. HM against HOM carries H1. HSM against HS is secondary.
 6. FedRolex stays in the averages, which are only an overview. Conclusions are drawn per method (owner, 24 December). Its clean score is already low, so small damage is not robustness. Show the clean score, the damage and the score under attack together.
-    Where the text says that DC-FL lost less in HSM, the next sentence says that FedDF did not show this. In HM it gives the FedDF result.
+    Where the text says that DC-FL lost less in HSM, the next sentence says: "FedDF did not lose less, but on 5G-NIDD it often kept a higher macro-F1, in line with its higher clean macro-F1." In HM it gives the FedDF result.
+    Always name the score: macro-F1 or attacks detected. Never give attacks detected without false alarms (100 - recall of Benign or normal in `ids-classes.csv`).
 7. A collapsed run is an outcome. Give the number of collapses beside every average that leaves them out, and do not state an interval from fewer than five seeds.
 8. An unstable clean model stays in. Also give the result without that seed.
 9. Do not compare the size of attacks that use different measures.
@@ -75,7 +76,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 
 ### D. Which attack, and how?
 - D1. Which attacks work in which condition, and which do nothing? *Done.*
-- D2. Stealth: which attacks hide traffic while macro-F1 barely moves? Show both measures together. *Partly.*
+- D2. Stealth: which attacks hide traffic while macro-F1 barely moves? Show both measures together, with false alarms. *Partly: false alarms rise with sign flip in HSM, section 3c.*
 - D3. Does the boost add damage over the plain flip? *Done.*
 - D4. How far does success follow the attackers' share of the source class? *Done for the boosted flip. Plain flips open.*
 
@@ -83,7 +84,7 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - E1. FedDF and DC-FL minus ClusterFedAvg. *Done in HM and HSM, section 9 and `REGISTERED_H1_H2.md`. DC-FL is our own method.*
 - E2. Why does server training help on one dataset and hurt on the other? *Done for classes; class counts of 5G-NIDD open.*
 - E3. DC-FL with and without validation. *Waiting.*
-- E4. Which method gives the best balance of clean score and damage? Show both axes. Name no "robust" method. *Open.*
+- E4. Which method gives the best balance of clean score and damage? Show both axes. Name no "robust" method. *Done, section 3c.*
 
 ### F. Who pays?
 - F1. Small, Medium or Large? *Done.*
@@ -128,6 +129,6 @@ If a file is missing, name it and stop. Never guess a number or fill a gap from 
 - Questions our data cannot answer.
 - Update `docs/results/FINDINGS.md` after every block, and check each number against the data before saving.
 
-Work in this order: E4, G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
+Work in this order: G1, G2, D2, C6, F3, F4. Then the image and validation questions when their runs finish. Stop after each block and discuss it with me.
 
 ---
