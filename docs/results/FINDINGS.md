@@ -1,6 +1,6 @@
 # Findings of the poisoning study
 
-**Last update: 24 December 2026.** One place for every result, to write the paper from. The IDS part is complete. Images are running.
+**Last update: 25 December 2026.** One place for every result, to write the paper from. The IDS part is **frozen** (`IDS_FREEZE.md`). Images are running.
 
 Each finding says how it was obtained:
 - **Registered**: question, measure and rule were fixed before the results were opened.
@@ -30,7 +30,7 @@ Every registered H1 and H2 result is reported in full, also the weak and unclear
 |---|---:|---|
 | IDS main grid | 1,920 | Complete: 1,908 finished, 12 collapsed |
 | IDS boosted flip | 160 | Complete, no collapse |
-| IDS DC-FL without validation | 80 | 79 finished. ToN-IoT, seed 42, HSM, sign flip 30 %: **stopped once, not confirmed**. It counts as collapsed only if a second attempt with the same settings stops in the same round. To be repeated on PC08 |
+| IDS DC-FL without validation | 80 | Complete: 79 finished, 1 collapsed (ToN-IoT, seed 42, HSM, sign flip 30 %, round 40, section 8) |
 | Images | 1,720 | Running |
 
 ## 3. Clean performance (registered)
@@ -1023,6 +1023,8 @@ ToN-IoT. Entries: random flip 30 % / sign flip 20 % / sign flip 30 %, lost size 
 - With separate models only one size explodes. The others were normal when the run stopped.
 - With HeteroFL the outer part, trained by the ten Large clients, explodes first and the shared parts follow within a few rounds. Weight sharing carries the collapse to the other sizes.
 
+**One more collapse, outside the main grid** (25 December): DC-FL without validation, ToN-IoT, seed 42, HSM, sign flip 30 %. It stopped four times in round 40; the last saved round is 39. Large explodes first, as in the other seed 42 runs whose first part is known: its largest weight is 15 in round 29, then 63, 340 and 9,100 in rounds 37 to 39, while Small stays at 4.0 and Medium at 1.5. The stop came from a loss that was no longer finite; the last saved weights still were (clarification in IDS-COLLAPSE-v1). It is the same group of clients and attackers, so it is no independent evidence.
+
 **The same three groups also fail without a collapse** (exploratory, section 11, `fig_g2_failed_sizes.png`). ToN-IoT, ClusterFedAvg, 20 %, where no run collapsed: seed 42 Large, 211 Small and 701 Large end at 3.5, 1.7 and 1.7 % macro-F1, the other 12 size models recover. Seed 701 Large also fails at 30 %.
 - What does not fit: at 30 % seed 307 Medium also fails with ClusterFedAvg and FedDF. It is not among the three groups. One HM run with IID data fails too (seed 211 Small, 30 %).
 - These runs share clients and attackers with the collapsed ones, so this is no independent proof of the cause below.
@@ -1150,7 +1152,7 @@ With validation, the size with the highest validation accuracy teaches, and a mo
 - HM, 5G-NIDD: clearly less damage **without** validation for random flip (-8.7, strong) and sign flip (-2.5, weak). HM, ToN-IoT: only sign flip is clear (+0.8, weak). HSM: nothing is clear.
 - Random flip, HM, 5G-NIDD, all numbers together: without validation the clean macro-F1 is 2.0 lower ([-3.3, -0.6], 94.3 against 96.2), and the macro-F1 under attack 6.7 higher ([3.3, 10.1], 5 of 5, 86.5 against 79.8). Missed attacks hardly change (-1.3 without, -0.4 with validation). False alarms rise by 8.1 and 8.5 points, with no clear difference between the versions.
 - In rounds 225-256 the random-flip difference is gone (-0.3, no clear direction). For sign flip in HM on 5G-NIDD -1.0 [-1.7, -0.2] is left (weak).
-- One run is missing in each version (ToN-IoT, HSM, sign flip 30 %): seed 211 with validation collapsed (confirmed), seed 42 without validation stopped once and is not confirmed (section 2). It is not counted as collapsed.
+- One run is missing in each version (ToN-IoT, HSM, sign flip 30 %): seed 211 with validation collapsed, and seed 42 without validation collapsed (section 8). Each version lost one run, so this comparison gets no direction, and neither version can be called safer from collapse.
 
 **Link to H2.** Damage minus damage of ClusterFedAvg:
 
@@ -1419,8 +1421,8 @@ Counted apart: 2,602 values of one configuration against its own clean run (1,33
 
 - [ ] Images: status, collapse prediction, then the same analysis. The five main messages wait for this
 - [x] DC-FL without validation: read and checked (section 9)
-- [ ] DC-FL without validation, ToN-IoT, seed 42, HSM, sign flip 30 %: stopped once, not confirmed. Repeat on PC08 with the same settings. Collapsed only if it stops in the same round (registered rule)
-- [ ] Low and high values for the collapsed runs. Known for 5 of 12 (ClusterFedAvg, FedDF, DC-FL) from `ids-rounds.csv`. HeteroFL and FedRolex need a lab PC for Small and Medium
+- [x] DC-FL without validation, ToN-IoT, seed 42, HSM, sign flip 30 %: confirmed as collapsed on 25 December (section 8). Not run again
+- [ ] Low and high values for the collapsed runs. Known for 5 of 12 (ClusterFedAvg, FedDF, DC-FL) from `ids-rounds.csv`. HeteroFL and FedRolex (7 runs) need a lab PC for Small and Medium. This is the only open IDS item. It fills registered secondary cells on ToN-IoT (sign flip 20 and 30 %, HSM) that now say "collapsed runs". No main message uses them
 - [x] Class counts of 5G-NIDD (ICMPFlood)
 - [ ] Decision on opening the reserved test set once at the end (supervisor). All numbers above are development data
 
@@ -1442,6 +1444,7 @@ Counted apart: 2,602 values of one configuration against its own clean run (1,33
 | Size or data of a client, F3 | `tools/ids/ids_who.py` |
 | Number of comparisons and luck, A5 | `tools/ids/ids_luck.py` |
 | One-page summary | `docs/results/IDS_SUMMARY.md` |
+| What is frozen and what may still change | `docs/results/IDS_FREEZE.md` |
 | Lost classes, F4 | `tools/ids/ids_lost.py`; `--tables` writes `F4_CLASSES.md` |
 | Candidate claims (not the final table) | `docs/results/CANDIDATE_CLAIMS.md` |
 | Clean score, damage, score under attack and false alarms, B2 and E4 | `tools/ids/ids_score.py` |

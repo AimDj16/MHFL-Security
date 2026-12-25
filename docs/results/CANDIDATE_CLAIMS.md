@@ -31,7 +31,7 @@ Strength: strong = clear in 5 of 5 repeats without one seed, moderate = 3 or 4, 
 | C2 | HeteroFL narrows this gap: -23.2 at 20 %, -27.2 at 10 % (5b) | exploratory | strong | seeds disagree |
 | C3 | Sign flip 20 % makes single size models call most normal traffic an attack: false alarms +29.9 and +40.8, 10 of 30 size models against 0 of 30 in HS (4f) | exploratory | strong | strong |
 | C4 | Damage stays after the attack mostly in HSM: at least 10 points left in 7 of 8 finished ClusterFedAvg runs (2 collapsed) against 1 of 10 in HS, at 30 % (11) | residual registered secondary; the count exploratory | strong (+16.2, +9.8) | count |
-| C5 | All 12 confirmed collapses are HSM, sign flip 20 or 30 % (8) | registered rule, count | none | count |
+| C5 | All 12 collapses of the main grid are HSM, sign flip 20 or 30 %. So is the one in DC-FL without validation (8) | registered rule, count | none | count |
 
 ## D. Server training (H2)
 | No. | Candidate claim | Label | 5G | ToN |

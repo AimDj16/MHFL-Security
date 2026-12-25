@@ -27,5 +27,12 @@
     "stopped_runs_note": "ToN-IoT, HSM, sign_flip; value is the last saved round. Seed 42 ClusterFedAvg 30 had stopped once; its second attempt on PC06 was pending.",
     "state_when_written": "No sign_flip damage had been opened. The only attacked grid results seen were label_toward_benign at 30 percent in the ten PC02 blocks (see TARGETED-MODEL-POISONING-v1).",
     "copies": "All 12 stopped runs are in OneDrive E6-IDS/Collapsed-v1"
+  },
+  "clarification_2026-12-25": {
+    "text": "A run that stops at least twice in the same round because the loss is no longer finite counts as collapsed when the server weights were growing without bound in the rounds before. The last saved weights may still be finite.",
+    "applies_to": "ToN-IoT seed 42 HSM DC-FL without validation (DCFL-V0, IDS-DCFL-V0-v1), sign_flip at 30 percent (PC08). It is outside the main grid, whose count stays 12 of 1,920.",
+    "evidence": "Four stops with 'Nonfinite loss', all in round 40; last saved round 39. Largest absolute server weight of the Large model: 1.5e1 in round 29, 6.3e1 in round 37, 3.4e2 in round 38, 9.1e3 in round 39. Small 4.0 and Medium 1.5 in round 39. Tools: collapse_check.py and collapse_origin.py.",
+    "state_when_written": "All IDS results had been read, including the other 79 runs of DC-FL without validation.",
+    "copies": "OneDrive E6-IDS/Collapsed-DCFL-V0-v1"
   }
 }

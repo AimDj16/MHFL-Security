@@ -1,0 +1,28 @@
+# IDS part: frozen on 25 December 2026
+
+The owner froze the IDS part so that the work can move to the images.
+
+## Frozen
+
+- **Runs.** Main grid 1,920 (1,908 finished, 12 collapsed). Boosted flip 160 (all finished). DC-FL without validation 80 (79 finished, 1 collapsed). No IDS run is added, repeated or dropped.
+- **Numbers.** Every IDS number in `FINDINGS.md`, `REGISTERED_H1_H2.md`, `F4_CLASSES.md`, `CANDIDATE_CLAIMS.md` and `IDS_SUMMARY.md`.
+- **Labels.** Registered or exploratory, strong, moderate or weak, and the list of what we must not claim.
+- **Questions.** No new IDS analysis. The limits chosen after seeing the data (20, 50 and 10 points) stay as they are.
+
+## May still change
+
+1. **An error.** It is corrected, and the change is written in the list below with its reason.
+2. **The five main messages.** Their IDS numbers are fixed. Their wording and order wait for the images, because the paper covers both.
+3. **One open item.** The registered low values of the seven collapsed HeteroFL and FedRolex runs need a lab PC. They fill registered secondary cells on ToN-IoT, sign flip 20 and 30 %, HSM. No main message uses them. If they are not computed, the paper says so.
+4. **Extra runs.** Decided only after the image results are read (`SUPPLEMENTARY_RUNS.md`). They would be labelled supplementary and would not replace any frozen number.
+5. **The reserved test set.** Closed. To be discussed with the supervisor.
+
+## For the images
+
+The same measures, windows, limits and rules are used as for IDS, so that nothing is chosen to fit the image results. Differences that were registered before (for example 192 rounds, or the source-to-target rate for the targeted flip) stay.
+
+## Changes after the freeze
+
+| Date | What | Why |
+|---|---|---|
+| - | - | - |

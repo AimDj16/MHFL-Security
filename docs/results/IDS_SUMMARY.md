@@ -1,6 +1,6 @@
 # IDS findings on one page
 
-*Provisional, 24 December 2026. To be confirmed with the images.* Two intrusion detection datasets, 30 clients, five seeds, no defence, development data only. Damage is the loss of macro-F1 in points, attacked against clean run, rounds 65 to 96. **Clear** means that all five seeds agree and the 95 % interval excludes zero. Strong, moderate and weak say how well a clear result survives leaving one seed out.
+*Numbers frozen on 25 December 2026. The messages stay provisional until the images are read.* Two intrusion detection datasets, 30 clients, five seeds, no defence, development data only. Damage is the loss of macro-F1 in points, attacked against clean run, rounds 65 to 96. **Clear** means that all five seeds agree and the 95 % interval excludes zero. Strong, moderate and weak say how well a clear result survives leaving one seed out.
 
 | Message | The number (points, + is more damage) | Label |
 |:-------------------|:---------------------------------------|:-----------|
