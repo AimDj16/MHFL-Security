@@ -10,8 +10,9 @@ $map = @{
 }
 # Runs confirmed as collapsed (IDS-COLLAPSE-v1.json). They never finish and are not tried again.
 $collapsed = @{ PC01=3; PC02=2; PC03=1; PC04=2; PC05=2; PC16=1 }
-# DC-FL without validation (IDS-DCFL-V0-v1): runs per PC.
-$dcfl = @{ PC01=8; PC03=8; PC04=8; PC06=8; PC07=4; PC08=4; PC09=8; PC11=8; PC12=8; PC14=8; PC15=4; PC16=4 }
+# DC-FL without validation (IDS-DCFL-V0-v1): runs per PC. PC08 has one run fewer: ToN-IoT, seed 42, HSM, sign flip 30
+# stopped four times in round 40 (weights out of control, evidence in E6-IDS/Collapsed-DCFL-V0-v1). It is not tried again.
+$dcfl = @{ PC01=8; PC03=8; PC04=8; PC06=8; PC07=4; PC08=3; PC09=8; PC11=8; PC12=8; PC14=8; PC15=4; PC16=4 }
 $pc = $map[$env:COMPUTERNAME]
 $name = if ($pc) { $pc } else { $env:COMPUTERNAME }
 $results = Join-Path $HOME 'MHFL-results'
