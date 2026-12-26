@@ -25,6 +25,8 @@ Which size? (owner, 26 December: never name a size without the method and the da
    loses least and most in points, loses least and most in percent of its clean score, keeps the highest and the lowest macro-F1. Counted over the finished seeds.
 Is the second scale a test? (correction to Block 4) Percent is the mean over the sizes of damage / clean. It is forced by the points only if, in every seed
    and for every size, the arm has more damage and no higher clean score. A lower mean clean score alone is not enough. Counted again with this strict condition.
+Added after the first run: what is left with FedRolex over a whole rotation, rounds 129-192 (asked for in the brief and forgotten here); macro-F1 under
+   attack of every single size against ClusterFedAvg; the IDS values for best and worst size and for the two methods with server training.
 """
 import statistics as st
 import sys
@@ -46,6 +48,7 @@ PARTS = ('separation', *SHARING)
 MEASURES = ('mean', 'best size', 'worst size', 'gap', 'macro-F1 under attack', 'gap of macro-F1 under attack', 'left 161-192')
 SCALED = MEASURES[:4] + MEASURES[6:]
 SIGN = tuple(f'sign_flip-{p}' for p in (30, 20, 10))
+ROTATION = range(129, 193)                                                 # one FedRolex rotation at the end, as the brief asks
 
 
 def terms(condition, part):
@@ -57,7 +60,7 @@ def terms(condition, part):
 
 def sizes(runs, d, q, condition, method, cell, measure='mean', relative=False, window=r.IMPACT):
     """Small, Medium, Large of one run. None: collapsed."""
-    if measure.startswith('left'):
+    if measure.startswith('left') and window == r.IMPACT:
         window = b.RESIDUAL
     if 'macro-F1' in measure:
         x = [runs.level(d, q, condition, method, cell, z, window, by_evasion=False) for z in r.SIZES]
@@ -89,15 +92,15 @@ def claim(points, percent=None, whole=None):
         return 'collapsed runs'
     if r.verdict(points) not in f.CLEAR:
         return '-'
-    why = (['percent'] if percent is not None and not h.holds(points, percent) else []) + (['33-96'] if whole is not None and not c.carries(points, whole) else [])
+    why = (['percent'] if percent is not None and not h.holds(points, percent) else []) + (['rotation'] if whole is not None and not c.carries(points, whole) else [])
     return 'no: ' + ' and '.join(why) if why else 'yes'
 
 
 def full(runs, d, condition, name, cell, measure):
-    """(points, percent or None, 33-96 or None, claim). No percent for a rate and for macro-F1 itself."""
+    """(points, percent or None, whole rotation or None, claim). No percent for a rate and for macro-F1 itself. Rotation: 33-96, for what is left 129-192."""
     x = part(runs, d, condition, name, cell, measure)
     y = part(runs, d, condition, name, cell, measure, relative=True) if measure in SCALED and not b.targeted(cell) else None
-    z = part(runs, d, condition, name, cell, measure, window=c.WHOLE) if name == 'FedRolex' and not measure.startswith('left') else None
+    z = part(runs, d, condition, name, cell, measure, window=ROTATION if measure.startswith('left') else c.WHOLE) if name == 'FedRolex' else None
     return x, y, z, claim(x, y, z)
 
 
@@ -159,12 +162,12 @@ def bounds(runs, d, condition, name, cell, measure):
     return '<br>' + ', '.join(f'{w} {k.cellof(k.damage(runs, d, cell, terms(condition, name), fill=q))}' for w, q in (('smallest', 'low'), ('largest', 'high')))
 
 
-def cell_text(x, y, z, word):
+def cell_text(x, y, z, word, rounds='33-96'):
     """points, strength<br>seeds<br>percent and claim"""
     if None in x:
         got = [v for v in x if v is not None]
         return (f'{st.fmean(got):+.1f} (n = {len(got)})' if got else '-') + f'<br>{k.seeds(x)}'
-    out = k.cellof(x) + (f'; 33-96: {c.bold(z)}' if z is not None else '') + f'<br>{k.seeds(x)}'
+    out = k.cellof(x) + (f'; {rounds}: {c.bold(z)}' if z is not None else '') + f'<br>{k.seeds(x)}'
     if y is not None:
         out += f'<br>{c.bold(y)} in %'
     return out + (f'; claim {word}' if word != '-' else '')
@@ -187,7 +190,7 @@ def page(runs):
     for cell in SIGN:
         for d in r.DATASETS:
             for m in MEASURES:
-                lines.append(f"| {cell[10:]} % | {b.NAMES[d]} | {m} | " + ' | '.join(cell_text(*full(runs, d, 'HSM', q, cell, m)) + bounds(runs, d, 'HSM', q, cell, m) for q in PARTS) + ' |')
+                lines.append(f"| {cell[10:]} % | {b.NAMES[d]} | {m} | " + ' | '.join(cell_text(*full(runs, d, 'HSM', q, cell, m), '129-192' if m.startswith('left') else '33-96') + bounds(runs, d, 'HSM', q, cell, m) for q in PARTS) + ' |')
     out['sign HSM'] = lines
     lines = ['| Condition | Attack | Dataset ' + head, '|---|---|---|---|---|---|']
     for condition in c6.PAIRS:
@@ -241,6 +244,12 @@ def page(runs):
     return out
 
 
+def per_size(runs, d, method, cell, z):
+    """Macro-F1 under attack of one size, method minus ClusterFedAvg in HSM, five seeds."""
+    x = [[runs.level(d, q, 'HSM', m, cell, z, by_evasion=False) for q in r.SEEDS] for m in (method, 'ClusterFedAvg')]
+    return [None if None in q else q[0] - q[1] for q in zip(*x)]
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     path = Path(argv[0]) if argv else Path.home() / 'MHFL-IMAGE-ANALYSIS/img-results.zip'
@@ -255,6 +264,12 @@ def main(argv=None):
             for label, cells in (('macro-F1', [q for q in b.CELLS if not b.targeted(q)]), ('rate', [q for q in b.CELLS if b.targeted(q)])):
                 for measure in ('mean', 'gap'):
                     print(f'{condition} {label} {measure}: (complete, more, less, more with claim, less with claim)', tally(runs, condition, cells, measure))
+        print('\nMacro-F1 under attack of every size, minus ClusterFedAvg, HSM, sign flip')
+        for cell in SIGN[::-1]:
+            for d in r.DATASETS:
+                for m in METHODS[1:]:
+                    for z in r.SIZES:
+                        print(f'  {cell:14}{d:14}{m:10}{z:7}', r.text(per_size(runs, d, m, cell, z)))
         for name, lines in page(runs).items():
             print(f'\n## {name}')
             print('\n'.join(lines))
@@ -262,8 +277,8 @@ def main(argv=None):
     print('\nIDS, for the comparison only (points are the frozen numbers, percent is new and changes none): HSM, sign flip')
     for cell in SIGN:
         for d in r.DATASETS:
-            for name in ('separation', 'HeteroFL'):
-                for measure in ('mean', 'gap'):
+            for name in ('separation', *METHODS[1:]):
+                for measure in ('mean', 'best size', 'worst size', 'gap'):
                     x, y = (part(got, d, 'HSM', name, cell, measure, relative=q) for q in (False, True))
                     print(f'  {cell:14}{d:9}{name:12}{measure:6}', r.text(x), '| percent', r.text(y), '|', claim(x, y))
     return 0

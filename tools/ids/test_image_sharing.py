@@ -45,6 +45,10 @@ class Sharing(unittest.TestCase):
                 self.assertAlmostEqual(u + v, w, 9)
             left = g.values(runs, 'cifar10', 'HM', 'HeteroFL', 'sign_flip-20', 'left 161-192')
             self.assertAlmostEqual(left[0], runs.damage('cifar10', 42, 'HM', 'HeteroFL', 'sign_flip-20', range(161, 193)))
+            whole = g.full(runs, 'cifar10', 'HM', 'FedRolex', 'sign_flip-20', 'left 161-192')[2]
+            self.assertAlmostEqual(whole[0], *(runs.damage('cifar10', 42, 'HM', 'FedRolex', 'sign_flip-20', range(129, 193)) - runs.damage('cifar10', 42, 'HM', 'ClusterFedAvg', 'sign_flip-20', range(129, 193)),))
+            one = g.per_size(runs, 'cifar10', 'FedDF', 'sign_flip-20', 'small')
+            self.assertAlmostEqual(one[0], runs.level('cifar10', 42, 'HSM', 'FedDF', 'sign_flip-20', 'small') - runs.level('cifar10', 42, 'HSM', 'ClusterFedAvg', 'sign_flip-20', 'small'))
 
     def test_gap_at_the_bottom_is_the_gap_of_the_clean_score(self):
         runs = Fake({('HSM', 'ClusterFedAvg', 'clean'): (30, 60, 80), ('HSM', 'ClusterFedAvg', 'x'): (3, 6, 8), ('HSM', 'HeteroFL', 'clean'): (60, 60, 60), ('HSM', 'HeteroFL', 'x'): (30, 54, 6)})
@@ -60,7 +64,7 @@ class Sharing(unittest.TestCase):
     def test_claim_and_forced(self):
         up, down, none = [5, 5.1, 5.2, 4.9, 5], [-5, -5.1, -5.2, -4.9, -5], [1, 1, 1, 1, -1]
         self.assertEqual([g.claim(*q) for q in ((up,), (up, up), (up, none), (none, up), (up, up, down), (up, down, none), ([1, None, 1, 1, 1], up), (down, down, down))],
-                         ['yes', 'yes', 'no: percent', '-', 'no: 33-96', 'no: percent and 33-96', 'collapsed runs', 'yes'])
+                         ['yes', 'yes', 'no: percent', '-', 'no: rotation', 'no: percent and rotation', 'collapsed runs', 'yes'])
         same = {('HOMO', 'FedAvg', 'clean'): (50, 60, 70), ('HOMO', 'FedAvg', 'x'): (45, 55, 65)}
         for clean, hit, want in (((50, 60, 70), (40, 50, 60), (True, True)), ((50, 65, 60), (40, 50, 50), (True, False)), ((60, 60, 70), (40, 50, 60), (False, False)), ((50, 60, 70), (46, 40, 50), (True, False))):
             runs = Fake({**same, ('HM', 'HeteroFL', 'clean'): clean, ('HM', 'HeteroFL', 'x'): hit})
