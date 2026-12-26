@@ -5,12 +5,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import image_messages as w  # noqa: E402
 import paper_figures as p  # noqa: E402
-from test_image_messages import Messages  # noqa: E402
+import test_image_messages as made_up  # noqa: E402
 
 
 class Figures(unittest.TestCase):
     def setUp(self):
-        Messages.setUp(self)
+        made_up.Messages.setUp(self)
 
     def test_course(self):
         for d, last in (('ton-iot', 256), ('fashion-mnist', 192)):
@@ -28,8 +28,6 @@ class Figures(unittest.TestCase):
         self.assertTrue(p.forest([1, 1.1, 1, 1.1, 1], [2, 2.1, 2, 2.1, 2])[3])
         self.assertFalse(p.forest([1, 1.1, 1, 1.1, 1], [2, -2.1, 2, 2.1, 2])[3])
 
-
-del Messages                                                                                   # its own tests run in its own file
 
 if __name__ == '__main__':
     unittest.main()
