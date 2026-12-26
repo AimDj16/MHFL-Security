@@ -44,6 +44,8 @@ class Who(unittest.TestCase):
         self.assertAlmostEqual(own, (50 + 100 + 100 + 50) / 10)
         self.assertEqual(n, 2)
         self.assertEqual(w.ownership(self.data, 'cifar10', 42, 'small', 10), (10, 0))
+        low, high, inside = w.room(self.data, 'cifar10', 10)
+        self.assertEqual((low, high, inside), (10, 10, 0))                                        # every client holds half of two classes in its group
         with b.images(self.path) as runs:
             x = w.groups(runs, self.data, 'cifar10', 'sign_flip-10')
             self.assertEqual((len(x), {v['size'] for v in x}), (15, set(r.SIZES)))
@@ -56,6 +58,8 @@ class Who(unittest.TestCase):
         self.assertAlmostEqual(w.follows(rows, 'tie')[0], 5 / 3)
         self.assertEqual((w.inside(rows, 'ownership'), w.inside(rows, 'tie')), ([1] * 5, [None] * 5))
         self.assertEqual(w.follows(rows[:-1], 'ownership'), (4, 4))
+        other = [{**v, 'points': v['points'] * (1 if v['seed'] < 400 else -1)} for v in rows]
+        self.assertEqual((w.agree(rows, other), w.agree(rows, other[:-1]), w.agree(rows, other, 'left')), ((3, 5), (3, 4), (5, 5)))
         self.assertEqual((w.shown({1: 5, 2: 4}), w.shown({1: 5, 2: 3})), (True, False))
 
     def test_lost_classes_use_the_ids_code(self):
@@ -76,9 +80,10 @@ class Who(unittest.TestCase):
             old = b.Images(self.path)
             old.v = {('5g-nidd' if key[0] == 'cifar10' else 'ton-iot', *key[1:]): v for key, v in old.v.items()}
             page = w.page(runs, self.tables, old, fake)
+        self.assertEqual(len(page.pop('claims')) - 2, sum(line.count('**') // 2 for line in page['small minus large']))
         self.assertEqual({q: len(v) - 2 for q, v in page.items()},
                          {'small minus large': 16, 'size counts': 5, 'gap': 14, 'worst': 36, 'group test': 42, 'group test IDS': 42, 'groups sign_flip-10': 10, 'groups label_random-30': 10,
-                          'rule': 3, 'ownership': 3, 'lost': 14, 'ownership effect': 28, 'everywhere': 14})
+                          'rule': 5, 'agree': 7, 'room': 3, 'ownership': 3, 'lost': 14, 'ownership effect': 28, 'everywhere': 14})
         for name, lines in page.items():
             self.assertEqual({q.count('|') for q in lines[1:]}, {lines[0].count('|')}, name)
         self.assertEqual(r.DATASETS, ('5g-nidd', 'ton-iot'))

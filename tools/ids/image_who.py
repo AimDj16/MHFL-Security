@@ -31,6 +31,11 @@ F4. IDS definitions (ids_lost.py) with the same code. No class is rare, so only 
    left out, and then there is no interval. Rank correlation of the fall with ownership inside each run. Lost by all three sizes: per method.
    Where almost every learned class is lost, ownership cannot show anything. The counts stand beside every value.
    The targeted flip names its class and is not used here.
+Added after the first run (exploratory): how far the mean ownership of the groups varies on every dataset, because a reason that hardly varies cannot show itself.
+   The rule applied to IDS.
+   Whether both image datasets name the same group as the worst one. They share the split, so if the split decided, they should agree. Luck gives 1.7 of 5.
+   Every Small minus Large result with a claim, with interval, seeds and strength.
+   Gaussian noise as a check: it uses no label of the attackers, so ownership should not matter there (not written down before the run).
 """
 import statistics as st
 import sys
@@ -80,7 +85,7 @@ def small_large(runs, d, arm, cell):
 
 
 def verdict(x, y, whole):
-    """'small', 'large' (pays more, with a claim), 'one scale', '-' or 'collapsed runs'"""
+    """'small', 'large' (pays more, with a claim), 'one scale', '-' or 'collapsed runs'. One scale: clear in points, but not in percent or, for FedRolex, not over a whole rotation"""
     word = g.claim(x, y, whole)
     return {'yes': 'small' if r.verdict(x) == 'MORE' else 'large', '-': '-', 'collapsed runs': word}.get(word, 'one scale')
 
@@ -148,6 +153,19 @@ def inside(rows, reason, outcome='points'):
     return out
 
 
+def room(data, d, percent):
+    """(lowest and highest mean ownership of the 15 groups, mean over the seeds of highest minus lowest group)"""
+    x = {(q, z): ownership(data, d, q, z, percent)[0] for q in r.SEEDS for z in r.SIZES}
+    return min(x.values()), max(x.values()), st.fmean(max(x[q, z] for z in r.SIZES) - min(x[q, z] for z in r.SIZES) for q in r.SEEDS)
+
+
+def agree(one, two, outcome='points'):
+    """(seeds in which both datasets have the same worst size, seeds complete on both). One and two: results of groups()."""
+    pick = lambda rows, q: [v for v in rows if v['seed'] == q]
+    both = [q for q in r.SEEDS if len(pick(one, q)) == len(pick(two, q)) == 3]
+    return sum(bool(first(pick(one, q), outcome, low=outcome == 'left') & first(pick(two, q), outcome, low=outcome == 'left')) for q in both), len(both)
+
+
 def shown(found):
     """The rule: found = {(dataset, cell, scale): seeds}. True only if every count of the rule is at least 4."""
     return all(v >= 4 for v in found.values())
@@ -201,7 +219,7 @@ def page(runs, tables, old, ids):
     """Tables for docs/results/IMAGES.md: {name: lines}. old: ids_rounds.Runs of IDS, ids: ids_lost.Classes of IDS"""
     out, data = {}, Images(tables)
     lines = ['| Attack | Dataset | ' + ' | '.join(a.label(q) for q in ARMS) + ' |', '|---|---|' + '---:|' * len(ARMS)]
-    total = {}
+    total, claims = {}, ['| Attack | Dataset | Method | Small minus Large, points | Seeds 42, 211, 307, 509, 701 | In % of the clean score |', '|---|---|---|---|---|---|']
     for cell in b.CELLS:
         for d in r.DATASETS:
             row = f"| {t.named(cell)}{', rate' if b.targeted(cell) else ''} | {b.NAMES[d]} |"
@@ -210,11 +228,13 @@ def page(runs, tables, old, ids):
                 word = verdict(x, y, whole)
                 got = [v for v in x if v is not None]
                 total.setdefault((arm, b.targeted(cell)), Counter())[word] += 1
-                row += f" {'**' if word in r.SIZES else ''}{st.fmean(got):+.1f}{'**' if word in r.SIZES else ''}{f' (n = {len(got)})' if len(got) < 5 else ''}{' one scale' if word == 'one scale' else ''} |"
+                row += f" {'**' if word in r.SIZES else ''}{st.fmean(got):+.1f}{'**' if word in r.SIZES else ''}{f' (n = {len(got)})' if len(got) < 5 else ''}{' no claim' if word == 'one scale' else ''} |"
+                if word in r.SIZES:
+                    claims.append(f'| {t.named(cell)} | {b.NAMES[d]} | {a.label(arm)} | {k.cellof(x, whole)} | {k.seeds(x)} | ' + ('rate' if y is None else k.cellof(y)) + ' |')
             lines.append(row)
-    out['small minus large'] = lines
+    out['small minus large'], out['claims'] = lines, claims
     lines = ['| Macro-F1 attacks, both datasets, of 14 | ' + ' | '.join(a.label(q) for q in ARMS) + ' |', '|---|' + '---:|' * len(ARMS)]
-    for word, title in (('small', 'Small pays more, with a claim'), ('large', 'Large pays more, with a claim'), ('one scale', 'Clear in points only'), ('-', 'No clear direction'), ('collapsed runs', 'Collapsed runs')):
+    for word, title in (('small', 'Small pays more, with a claim'), ('large', 'Large pays more, with a claim'), ('one scale', 'Clear in points, but no claim'), ('-', 'No clear direction'), ('collapsed runs', 'Collapsed runs')):
         lines.append(f'| {title} | ' + ' | '.join(str(total[arm, False][word]) for arm in ARMS) + ' |')
     out['size counts'] = lines
     lines = ['| Attack | Dataset | HOM FedAvg: size alone | HM ClusterFedAvg: ten clients, IID | HS FedAvg: size alone, non-IID | HSM ClusterFedAvg: ten clients, non-IID |', '|---|---|---:|---:|---:|---:|']
@@ -240,11 +260,23 @@ def page(runs, tables, old, ids):
     out['group test'], out['group test IDS'] = group_table(images), group_table(other)
     for cell in COUNTS:
         out[f'groups {cell}'] = group_list(images, cell)
-    found = {(d, cell, w): follows(groups(runs, data, d, cell), 'ownership', w)[0] for d in b.DATASETS for cell in COUNTS for w in ('points', 'percent')}
+    test = lambda sources: {(d, cell, w): follows(groups(v, u, d, cell), 'ownership', w)[0] for v, u, d, _ in sources for cell in COUNTS for w in ('points', 'percent')}
+    found, found_ids = test(images), test(other)
     lines = ['| Rule: the most owned group is the worst size, seeds of 5 | ' + ' | '.join(f'{t.named(cell)}, {w}' for cell in COUNTS for w in ('points', 'percent')) + ' |', '|---|' + '---:|' * 4]
     lines += [f'| {b.NAMES[d]} | ' + ' | '.join(count(found[d, cell, w]) for cell in COUNTS for w in ('points', 'percent')) + ' |' for d in b.DATASETS]
     lines.append(f"| Shown (every count at least 4)? | {'yes' if shown(found) else 'no'} | | | |")
+    for _, _, d, title in other:
+        lines.append(f'| {title} (new values, own splits) | ' + ' | '.join(count(found_ids[d, cell, w]) for cell in COUNTS for w in ('points', 'percent')) + ' |')
     out['rule'] = lines
+    lines = ['| Both image datasets have the same worst size, seeds | Points | Percent | Lowest macro-F1 |', '|---|---:|---:|---:|']
+    for cell in TESTED:
+        x, y = (groups(runs, data, d, cell) for d in b.DATASETS)
+        lines.append(f'| {t.named(cell)} | ' + ' | '.join('{} of {}'.format(*agree(x, y, w)) for w in ('points', 'percent', 'left')) + ' |')
+    out['agree'] = lines
+    lines = ['| Mean ownership of the 15 groups | ' + ' | '.join(f'{p} % attackers: lowest to highest; mean gap inside a seed' for p in (10, 30)) + ' |', '|---|---:|---:|']
+    for title, u, d in (('CIFAR-10 and Fashion-MNIST (same splits)', data, 'cifar10'), ('5G-NIDD', ids, '5g-nidd'), ('ToN-IoT', ids, 'ton-iot')):
+        lines.append(f'| {title} | ' + ' | '.join('{:.0f} to {:.0f} %; {:.0f} points'.format(*room(u, d, p)) for p in (10, 30)) + ' |')
+    out['room'] = lines
     lines = ['| Mean ownership of the groups, five seeds | Small | Medium | Large | Seeds in which it is the highest: Small / Medium / Large |', '|---|---:|---:|---:|---:|']
     for p in (10, 20, 30):
         x = {(q, z): ownership(data, 'cifar10', q, z, p)[0] for q in r.SEEDS for z in r.SIZES}

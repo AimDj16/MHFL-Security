@@ -1993,3 +1993,365 @@ Check of the route by classes, HM, random flip 30 %: registered | by classes
 ## Against the first reading (sections 1 to 3)
 
 - Message 5 ("helps, as on ToN-IoT"): the numbers agree. They hold for **random flip** in HM. For sign flip and Gaussian noise only DC-FL shows it. The message names random flip in HM and the opposite result on 5G-NIDD (rule 12).
+
+# Block 8: which size pays, and which classes are lost (F1, F4)
+
+Everything here is **exploratory**. The damage per size is registered as secondary, the comparison Small minus Large and all class results are not. Rounds 65-96. Same limits as for IDS: 20 points between sizes, 50 points for a lost class, more than half of the rows for an owned class.
+
+Tool: `tools/ids/image_who.py` with `test_image_who.py`. The definitions and the rule for the owner's question were pushed (63cd262) before the run. **Added after the first run:** how far ownership varies between the groups, the rule applied to IDS, the agreement of the two image datasets, the table of all claims with seeds, and Gaussian noise as a check for ownership. Figure: `fig_f_images.png` (`notebooks/image_figure_who.ipynb`): a, gap between the best and the worst size at sign flip 10 % in the four conditions; b, ownership against damage for the 15 groups, both datasets on the same splits; c, learned classes that are lost, owned by attackers or not.
+
+**F2 and F3 cannot be answered for the images.** There are no false alarms or missed attacks, and no scores on the clients' own rows. Nothing replaces them.
+
+## F1. Which size pays?
+
+**Answer.** With Gaussian noise Small pays most. With flips and IID data the differences are small and go both ways. With non-IID data and sign flip Large is often the worst size, but the seeds rarely agree enough for a claim. Under flips the gap between the sizes is large only where each size has its own ten clients.
+
+Small minus Large, points of macro-F1 damage (rate for the targeted flip). Positive: Small loses more. Bold: claim (clear in points and in percent of the clean score, FedRolex also over a whole rotation). "No claim": clear in points only, or not over a whole rotation.
+
+| Attack | Dataset | HOM FedAvg | HM HeteroFL | HM FedRolex | HM ClusterFedAvg | HM FedDF | HM DC-FL | HS FedAvg | HSM HeteroFL | HSM FedRolex | HSM ClusterFedAvg | HSM FedDF | HSM DC-FL |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Sign flip 30 % | CIFAR-10 | -0.1 | -3.5 no claim | -3.6 | -3.8 no claim | **-3.9** | **-6.3** | -6.8 no claim | -13.8 | **-26.9** | -7.5 | -16.7 (n = 1) | -7.3 (n = 4) |
+| Sign flip 30 % | Fashion-MNIST | +0.1 | +0.4 | **+10.6** | -0.3 | -0.1 | **-0.9** | -3.0 | -9.6 (n = 4) | -37.6 no claim | -6.5 (n = 4) | -1.6 (n = 2) | -0.2 (n = 2) |
+| Sign flip 20 % | CIFAR-10 | **+1.0** | -1.2 no claim | -0.5 | -1.7 no claim | -2.0 no claim | **-3.4** | -0.3 | -14.0 | -22.5 no claim | -7.6 | -11.6 | -0.8 |
+| Sign flip 20 % | Fashion-MNIST | +0.4 | +0.5 | **+6.4** | -0.1 | -0.2 no claim | -0.6 | -7.4 no claim | -10.5 | **-36.4** | -7.5 | -4.4 | +0.4 |
+| Sign flip 10 % | CIFAR-10 | +0.3 | +0.3 | -0.1 | -0.1 | -1.2 | -1.6 | +2.6 | **-16.2** | -14.1 no claim | -11.0 | -12.1 | -5.2 |
+| Sign flip 10 % | Fashion-MNIST | +0.1 | +0.3 | **+2.3** | -0.1 | +0.1 | -0.2 | -2.9 | -22.4 no claim | -33.4 no claim | -16.0 | -14.2 no claim | -17.5 |
+| Random flip 30 % | CIFAR-10 | +2.3 | +0.3 | -2.0 no claim | +0.3 | **+3.8** | -3.3 no claim | +1.4 | -5.4 | -13.2 no claim | -1.7 | -5.7 | -0.7 |
+| Random flip 30 % | Fashion-MNIST | +4.3 | **+2.3** | **+9.5** | **+4.9** | +0.8 | -0.1 | -1.5 | -5.9 | -10.3 no claim | -3.5 | +2.4 | +0.9 |
+| Random flip 20 % | CIFAR-10 | +1.4 | +0.9 | -0.0 | +1.3 | **+2.9** | -2.2 | +1.9 | -1.7 | -6.3 | -1.8 | -4.5 no claim | -1.9 |
+| Random flip 20 % | Fashion-MNIST | **+2.1** | **+1.9** | **+7.3** | **+1.9** | +0.5 | -0.6 | -0.8 | +3.9 | -2.8 | +2.3 | +2.8 | +1.4 |
+| Random flip 10 % | CIFAR-10 | **+0.9** | +0.3 | +0.6 | +0.2 | +0.4 | -0.7 | +0.1 | -1.4 | -3.7 | +0.5 | -1.9 | +1.2 |
+| Random flip 10 % | Fashion-MNIST | +0.6 | +0.4 | **+3.6** | +0.5 | +0.6 | -0.3 | -0.3 | +3.8 | -1.6 | +0.4 | -0.8 | +0.5 |
+| Targeted flip 30 %, rate | CIFAR-10 | **+10.0** | **+10.9** | +4.6 no claim | **+9.9** | -0.1 | **+4.6** | -5.5 | +8.4 | -5.9 | -0.4 | +12.5 | -4.2 |
+| Targeted flip 30 %, rate | Fashion-MNIST | **+5.1** | **+5.6** | +4.3 | +5.5 | -0.7 | **+3.6** | +5.8 | -19.1 | -15.2 | -19.1 | -11.2 | -8.7 |
+| Gaussian 30 % | CIFAR-10 | **+15.4** | -2.5 | -16.3 no claim | **+17.6** | **+14.2** | **+7.5** | **+9.5** | -9.7 | -16.5 no claim | +0.5 | -3.0 | +0.3 |
+| Gaussian 30 % | Fashion-MNIST | **+8.5** | **+4.6** | **+35.4** | **+18.3** | **+8.5** | **+7.3** | **+11.3** | +7.0 | +6.4 | **+15.6** | **+16.3** | **+5.9** |
+
+| Macro-F1 attacks, both datasets, of 14 | HOM FedAvg | HM HeteroFL | HM FedRolex | HM ClusterFedAvg | HM FedDF | HM DC-FL | HS FedAvg | HSM HeteroFL | HSM FedRolex | HSM ClusterFedAvg | HSM FedDF | HSM DC-FL |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Small pays more, with a claim | 5 | 3 | 7 | 4 | 4 | 2 | 2 | 0 | 0 | 1 | 1 | 1 |
+| Large pays more, with a claim | 0 | 0 | 0 | 0 | 1 | 3 | 0 | 1 | 2 | 0 | 0 | 0 |
+| Clear in points, but no claim | 0 | 2 | 2 | 2 | 2 | 1 | 2 | 1 | 7 | 0 | 2 | 0 |
+| No clear direction | 9 | 9 | 5 | 8 | 7 | 8 | 10 | 11 | 5 | 12 | 9 | 11 |
+| Collapsed runs | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 2 | 2 |
+
+- **IID data (HOM and HM):** of 84 macro-F1 comparisons Small pays more in 25 and Large in 4. Ten of the 25 are Gaussian noise (12 possible), 6 are FedRolex with flips on Fashion-MNIST. The other 9 are flips, with 0.9 to 4.9 points.
+- **Large pays more** in HM with sign flip on CIFAR-10 for FedDF (30 %: -3.9) and for our own method DC-FL (30 %: -6.3, 20 %: -3.4), and with DC-FL on Fashion-MNIST (30 %: -0.9). All four are strong.
+- **Non-IID data (HS and HSM):** of 84 comparisons Small pays more in 5, all Gaussian noise. Large pays more in 3: FedRolex on CIFAR-10 (sign flip 30 %) and on Fashion-MNIST (20 %), and HeteroFL on CIFAR-10 (10 %, weak). For FedRolex this shows mostly that Large starts far above the other two sizes (Block 2).
+- **Targeted flip (rate):** with IID data the rate rises more for Small in 7 of 12 (+3.6 to +10.9), never with FedDF. With non-IID data 0 of 12.
+- FedDF does not make the sizes alike under Gaussian noise (+14.2 and +8.5, as with FedAvg: +15.4 and +8.5). With DC-FL it is +7.5 and +7.3.
+
+**The gap between the best and the worst size of a run.** Above zero by construction. Mean of five seeds, and the number of runs with at least 20 points. In HOM and HS the same 30 clients train every size, so only the size differs. In HM and HSM (ClusterFedAvg) every size has its own ten clients.
+
+| Attack | Dataset | HOM FedAvg: size alone | HM ClusterFedAvg: ten clients, IID | HS FedAvg: size alone, non-IID | HSM ClusterFedAvg: ten clients, non-IID |
+|---|---|---:|---:|---:|---:|
+| Sign flip 30 % | CIFAR-10 | 2.2, 0 of 5 | 3.8, 0 of 5 | 7.3, 0 of 5 | 15.7, 1 of 5 |
+| Sign flip 30 % | Fashion-MNIST | 0.3, 0 of 5 | 0.7, 0 of 5 | 4.0, 0 of 5 | 14.7, 2 of 4 |
+| Sign flip 20 % | CIFAR-10 | 1.1, 0 of 5 | 1.9, 0 of 5 | 3.9, 0 of 5 | 15.6, 0 of 5 |
+| Sign flip 20 % | Fashion-MNIST | 0.5, 0 of 5 | 0.6, 0 of 5 | 8.7, 0 of 5 | 18.6, 2 of 5 |
+| Sign flip 10 % | CIFAR-10 | 0.6, 0 of 5 | 0.8, 0 of 5 | 3.8, 0 of 5 | 18.0, 2 of 5 |
+| Sign flip 10 % | Fashion-MNIST | 0.3, 0 of 5 | 0.4, 0 of 5 | 5.9, 0 of 5 | 43.7, 5 of 5 |
+| Random flip 30 % | CIFAR-10 | 3.0, 0 of 5 | 1.8, 0 of 5 | 4.2, 0 of 5 | 9.1, 0 of 5 |
+| Random flip 30 % | Fashion-MNIST | 5.4, 0 of 5 | 5.1, 0 of 5 | 4.6, 0 of 5 | 10.6, 0 of 5 |
+| Random flip 20 % | CIFAR-10 | 2.0, 0 of 5 | 2.1, 0 of 5 | 4.1, 0 of 5 | 11.2, 0 of 5 |
+| Random flip 20 % | Fashion-MNIST | 2.4, 0 of 5 | 2.6, 0 of 5 | 5.3, 0 of 5 | 9.9, 0 of 5 |
+| Random flip 10 % | CIFAR-10 | 1.0, 0 of 5 | 1.5, 0 of 5 | 2.8, 0 of 5 | 6.0, 0 of 5 |
+| Random flip 10 % | Fashion-MNIST | 0.9, 0 of 5 | 0.7, 0 of 5 | 3.6, 0 of 5 | 6.1, 0 of 5 |
+| Gaussian 30 % | CIFAR-10 | 15.4, 0 of 5 | 17.6, 1 of 5 | 9.7, 0 of 5 | 13.5, 0 of 5 |
+| Gaussian 30 % | Fashion-MNIST | 8.5, 0 of 5 | 18.3, 0 of 5 | 11.3, 0 of 5 | 16.4, 1 of 5 |
+
+- Sign flip 10 %: the size alone gives 3.8 and 5.9 points with non-IID data, ten clients per size alone (IID data) 0.8 and 0.4, both together **18.0 and 43.7**. HSM minus HS: **+14.2** [5.6, 22.8] (+19.5 +8.7 +23.5 +11.6 +7.9) and **+37.8** [25.8, 49.8] (+51.0 +34.6 +38.2 +40.9 +24.4), as in Block 5. HSM minus HM: **+17.2** [9.8, 24.6] and **+43.3** [33.6, 52.9]. So neither one alone gives a large gap. This answers the owner's question from Block 5 as far as our data can.
+- At 20 and 30 % sign flip the gap is smaller because all sizes are near the bottom (Block 2).
+
+**Worst size per run** (seeds, Small / Medium / Large):
+
+| Attack | Dataset | Method | Most damage, points | Most damage, % | Lowest macro-F1 |
+|---|---|---|---:|---:|---:|
+| Sign flip 10 % | CIFAR-10 | HS FedAvg | 4 / 1 / 0 | 4 / 1 / 0 | 5 / 0 / 0 |
+| Sign flip 10 % | CIFAR-10 | HSM HeteroFL | 0 / 1 / 4 | 0 / 0 / 5 | 1 / 1 / 3 |
+| Sign flip 10 % | CIFAR-10 | HSM FedRolex | 0 / 0 / 5 | 1 / 3 / 1 | 5 / 0 / 0 |
+| Sign flip 10 % | CIFAR-10 | HSM ClusterFedAvg | 1 / 0 / 4 | 1 / 1 / 3 | 1 / 1 / 3 |
+| Sign flip 10 % | CIFAR-10 | HSM FedDF | 1 / 1 / 3 | 1 / 1 / 3 | 1 / 1 / 3 |
+| Sign flip 10 % | CIFAR-10 | HSM DC-FL | 1 / 1 / 3 | 1 / 1 / 3 | 1 / 1 / 3 |
+| Sign flip 10 % | Fashion-MNIST | HS FedAvg | 1 / 1 / 3 | 1 / 1 / 3 | 3 / 2 / 0 |
+| Sign flip 10 % | Fashion-MNIST | HSM HeteroFL | 0 / 2 / 3 | 0 / 1 / 4 | 0 / 1 / 4 |
+| Sign flip 10 % | Fashion-MNIST | HSM FedRolex | 0 / 0 / 5 | 0 / 2 / 3 | 4 / 1 / 0 |
+| Sign flip 10 % | Fashion-MNIST | HSM ClusterFedAvg | 1 / 0 / 4 | 0 / 0 / 5 | 0 / 1 / 4 |
+| Sign flip 10 % | Fashion-MNIST | HSM FedDF | 0 / 1 / 4 | 1 / 1 / 3 | 1 / 1 / 3 |
+| Sign flip 10 % | Fashion-MNIST | HSM DC-FL | 1 / 1 / 3 | 1 / 1 / 3 | 1 / 1 / 3 |
+| Random flip 30 % | CIFAR-10 | HS FedAvg | 2 / 2 / 1 | 4 / 1 / 0 | 5 / 0 / 0 |
+| Random flip 30 % | CIFAR-10 | HSM HeteroFL | 1 / 1 / 3 | 1 / 0 / 4 | 4 / 0 / 1 |
+| Random flip 30 % | CIFAR-10 | HSM FedRolex | 0 / 0 / 5 | 1 / 2 / 2 | 5 / 0 / 0 |
+| Random flip 30 % | CIFAR-10 | HSM ClusterFedAvg | 1 / 2 / 2 | 3 / 0 / 2 | 3 / 0 / 2 |
+| Random flip 30 % | CIFAR-10 | HSM FedDF | 0 / 1 / 4 | 3 / 0 / 2 | 3 / 1 / 1 |
+| Random flip 30 % | CIFAR-10 | HSM DC-FL | 2 / 1 / 2 | 3 / 1 / 1 | 3 / 1 / 1 |
+| Random flip 30 % | Fashion-MNIST | HS FedAvg | 2 / 0 / 3 | 3 / 0 / 2 | 4 / 1 / 0 |
+| Random flip 30 % | Fashion-MNIST | HSM HeteroFL | 2 / 0 / 3 | 2 / 0 / 3 | 3 / 0 / 2 |
+| Random flip 30 % | Fashion-MNIST | HSM FedRolex | 0 / 1 / 4 | 2 / 3 / 0 | 5 / 0 / 0 |
+| Random flip 30 % | Fashion-MNIST | HSM ClusterFedAvg | 1 / 1 / 3 | 2 / 1 / 2 | 3 / 1 / 1 |
+| Random flip 30 % | Fashion-MNIST | HSM FedDF | 2 / 3 / 0 | 3 / 2 / 0 | 3 / 2 / 0 |
+| Random flip 30 % | Fashion-MNIST | HSM DC-FL | 3 / 2 / 0 | 3 / 2 / 0 | 4 / 1 / 0 |
+| Gaussian 30 % | CIFAR-10 | HS FedAvg | 4 / 1 / 0 | 5 / 0 / 0 | 5 / 0 / 0 |
+| Gaussian 30 % | CIFAR-10 | HSM HeteroFL | 0 / 1 / 4 | 0 / 2 / 3 | 4 / 1 / 0 |
+| Gaussian 30 % | CIFAR-10 | HSM FedRolex | 0 / 1 / 4 | 0 / 4 / 1 | 5 / 0 / 0 |
+| Gaussian 30 % | CIFAR-10 | HSM ClusterFedAvg | 1 / 3 / 1 | 3 / 2 / 0 | 4 / 1 / 0 |
+| Gaussian 30 % | CIFAR-10 | HSM FedDF | 1 / 2 / 2 | 4 / 1 / 0 | 5 / 0 / 0 |
+| Gaussian 30 % | CIFAR-10 | HSM DC-FL | 1 / 2 / 2 | 3 / 1 / 1 | 3 / 1 / 1 |
+| Gaussian 30 % | Fashion-MNIST | HS FedAvg | 5 / 0 / 0 | 5 / 0 / 0 | 5 / 0 / 0 |
+| Gaussian 30 % | Fashion-MNIST | HSM HeteroFL | 3 / 2 / 0 | 3 / 2 / 0 | 5 / 0 / 0 |
+| Gaussian 30 % | Fashion-MNIST | HSM FedRolex | 0 / 5 / 0 | 5 / 0 / 0 | 5 / 0 / 0 |
+| Gaussian 30 % | Fashion-MNIST | HSM ClusterFedAvg | 4 / 1 / 0 | 5 / 0 / 0 | 5 / 0 / 0 |
+| Gaussian 30 % | Fashion-MNIST | HSM FedDF | 5 / 0 / 0 | 5 / 0 / 0 | 5 / 0 / 0 |
+| Gaussian 30 % | Fashion-MNIST | HSM DC-FL | 4 / 1 / 0 | 4 / 1 / 0 | 4 / 1 / 0 |
+
+- **Sign flip 10 %, HSM:** Large loses the most points in 38 of 50 runs of the five mixed-size methods (33 of 50 in percent). All methods share the same five splits, so this is five seeds and not 50. Small minus Large carries a claim in only one of the ten settings (HeteroFL on CIFAR-10, weak).
+
+## Does the worst size follow the data of its group?
+
+**Answer.** Not shown on the images. The attackers' share of the rows cannot be the reason: it is exactly 10, 20 and 30 % in every group, on all four datasets. What can differ is **which classes the attackers own**, and on the images this differs little between the groups.
+
+**Definition (before the run).** ClusterFedAvg in HSM: 15 groups of ten clients (five seeds, three sizes). Both image datasets use the same splits, so these are **the same 15 groups measured twice, not 30**. Ownership of a group: the attackers' part of each class's rows in the group, mean over the ten classes. **Rule:** "the worst size follows the group's ownership" only if the group with the highest ownership is the worst size in at least 4 of 5 seeds, in points and in percent, on both datasets, for sign flip 10 % and random flip 30 %. Luck gives 1.7 of 5, and at least 4 of 5 in 4.5 % of cases.
+
+| Rule: the most owned group is the worst size, seeds of 5 | Sign flip 10 %, points | Sign flip 10 %, percent | Random flip 30 %, points | Random flip 30 %, percent |
+|---|---:|---:|---:|---:|
+| CIFAR-10 | 0 | 2 | 1 | 0 |
+| Fashion-MNIST | 0 | 1 | 1 | 0 |
+| Shown (every count at least 4)? | no | | | |
+| 5G-NIDD (new values, own splits) | 5 | 5 | 4 | 4 |
+| ToN-IoT (new values, own splits) | 2 | 2 | 3 | 3 |
+
+| Mean ownership of the 15 groups | 10 % attackers: lowest to highest; mean gap inside a seed | 30 % attackers: lowest to highest; mean gap inside a seed |
+|---|---:|---:|
+| CIFAR-10 and Fashion-MNIST (same splits) | 4 to 19 %; 5 points | 21 to 37 %; 6 points |
+| 5G-NIDD | 2 to 27 %; 12 points | 10 to 51 %; 23 points |
+| ToN-IoT | 2 to 22 %; 8 points | 19 to 39 %; 10 points |
+
+- **The rule fails clearly on the images** (0 to 2 of 5). ToN-IoT would fail too. 5G-NIDD would pass, with 5, 5, 4 and 4.
+- **This is a weak test on the images.** Inside a seed the groups differ by 5 to 6 points of ownership, against 12 and 23 points on 5G-NIDD. So "not shown" is not "no".
+- **5G-NIDD is no proof either.** With random flip 30 % the group with the highest clean score is the worst size in 4 of 5 seeds as well. The IDS values are new, stand only here and change no frozen number.
+- **The start explains points, not percent.** On CIFAR-10 with random flip 30 % the group with the highest clean score loses the most points in 4 of 5 seeds, but the largest part of its score in only 1 of 5.
+
+All possible reasons, for the two attacks of the rule:
+
+| Dataset | Attack | Possible reason | Highest value is the worst size: points | percent | lowest macro-F1 | Rank correlation with the damage in points, 15 groups | with the damage in % | Mean inside a seed, points | in % | Groups below 15 % |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| CIFAR-10 | Sign flip 10 % | ownership | 0 of 5 | 2 of 5 | 2 of 5 | +0.33 | +0.31 | -0.20 | +0.40 | 8 of 15 |
+| CIFAR-10 | Sign flip 10 % | owned classes | 1 of 5 | 2.5 of 5 | 2.5 of 5 | +0.43 | +0.65 | +0.00 | +0.52 | 8 of 15 |
+| CIFAR-10 | Sign flip 10 % | clean score | 2 of 5 | 1 of 5 | 1 of 5 | +0.21 | -0.22 | +0.00 | -0.40 | 8 of 15 |
+| CIFAR-10 | Random flip 30 % | ownership | 1 of 5 | 0 of 5 | 2 of 5 | +0.38 | +0.31 | +0.00 | -0.20 | 3 of 15 |
+| CIFAR-10 | Random flip 30 % | owned classes | 2.5 of 5 | 1.5 of 5 | 1.5 of 5 | +0.20 | +0.27 | +0.43 | +0.00 | 3 of 15 |
+| CIFAR-10 | Random flip 30 % | clean score | 4 of 5 | 1 of 5 | 0 of 5 | +0.54 | -0.19 | +0.50 | -0.20 | 3 of 15 |
+| Fashion-MNIST | Sign flip 10 % | ownership | 0 of 5 | 1 of 5 | 2 of 5 | +0.30 | +0.24 | +0.00 | +0.20 | 9 of 15 |
+| Fashion-MNIST | Sign flip 10 % | owned classes | 1 of 5 | 1 of 5 | 2 of 5 | +0.35 | +0.41 | +0.17 | +0.17 | 9 of 15 |
+| Fashion-MNIST | Sign flip 10 % | clean score | 2 of 5 | 2 of 5 | 1 of 5 | -0.01 | -0.26 | +0.00 | -0.10 | 9 of 15 |
+| Fashion-MNIST | Random flip 30 % | ownership | 1 of 5 | 0 of 5 | 0 of 5 | +0.66 | +0.47 | +0.30 | +0.00 | 0 of 15 |
+| Fashion-MNIST | Random flip 30 % | owned classes | 1 of 5 | 1 of 5 | 1 of 5 | +0.26 | +0.24 | -0.43 | -0.43 | 0 of 15 |
+| Fashion-MNIST | Random flip 30 % | clean score | 3 of 5 | 2 of 5 | 1 of 5 | -0.06 | -0.39 | +0.20 | -0.10 | 0 of 15 |
+| 5G-NIDD | Sign flip 10 % | ownership | 5 of 5 | 5 of 5 | 5 of 5 | +0.79 | +0.79 | +0.70 | +0.70 | 0 of 15 |
+| 5G-NIDD | Sign flip 10 % | owned classes | 3.7 of 5 | 3.7 of 5 | 3.7 of 5 | +0.78 | +0.78 | +0.91 | +0.91 | 0 of 15 |
+| 5G-NIDD | Sign flip 10 % | clean score | 2 of 5 | 2 of 5 | 2 of 5 | +0.56 | +0.56 | +0.50 | +0.50 | 0 of 15 |
+| 5G-NIDD | Random flip 30 % | ownership | 4 of 5 | 4 of 5 | 3 of 5 | +0.69 | +0.79 | +0.50 | +0.60 | 0 of 15 |
+| 5G-NIDD | Random flip 30 % | owned classes | 3.5 of 5 | 3.5 of 5 | 2.5 of 5 | +0.62 | +0.77 | +0.57 | +0.67 | 0 of 15 |
+| 5G-NIDD | Random flip 30 % | clean score | 4 of 5 | 4 of 5 | 3 of 5 | +0.47 | +0.25 | +0.60 | +0.50 | 0 of 15 |
+| ToN-IoT | Sign flip 10 % | ownership | 2 of 5 | 2 of 5 | 2 of 5 | +0.57 | +0.61 | +0.40 | +0.40 | 0 of 15 |
+| ToN-IoT | Sign flip 10 % | owned classes | 2.5 of 5 | 2.5 of 5 | 2.5 of 5 | +0.46 | +0.50 | +0.42 | +0.42 | 0 of 15 |
+| ToN-IoT | Sign flip 10 % | clean score | 1 of 5 | 1 of 5 | 1 of 5 | +0.21 | +0.13 | +0.20 | +0.20 | 0 of 15 |
+| ToN-IoT | Random flip 30 % | ownership | 3 of 5 | 3 of 5 | 3 of 5 | +0.05 | +0.03 | +0.10 | +0.10 | 0 of 15 |
+| ToN-IoT | Random flip 30 % | owned classes | 1.3 of 5 | 1.3 of 5 | 1.3 of 5 | -0.31 | -0.33 | -0.34 | -0.34 | 0 of 15 |
+| ToN-IoT | Random flip 30 % | clean score | 1 of 5 | 1 of 5 | 1 of 5 | +0.14 | +0.00 | +0.00 | +0.00 | 0 of 15 |
+
+**The 15 groups, sign flip 10 %.** Bold: macro-F1 under attack below 15 %.
+
+| Dataset | Seed | Small: ownership, owned classes, clean, damage, left | Medium: ownership, owned classes, clean, damage, left | Large: ownership, owned classes, clean, damage, left | Most owned | Worst (points) | Worst (percent) |
+|---|---:|---|---|---|---|---|---|
+| CIFAR-10 | 42 | 12 %, 1, 38, 12 (31 %), 26.2 | 8 %, 0, 41, 6 (14 %), 35.0 | 10 %, 1, 32, 28 (85 %), **4.7** | Small | Large | Large |
+| CIFAR-10 | 211 | 8 %, 1, 27, 18 (66 %), **9.3** | 10 %, 1, 44, 9 (20 %), 35.3 | 4 %, 0, 40, 21 (53 %), 18.9 | Medium | Large | Small |
+| CIFAR-10 | 307 | 13 %, 1, 23, 2 (11 %), 20.5 | 19 %, 2, 31, 28 (90 %), **3.1** | 14 %, 1, 46, 29 (62 %), 17.8 | Medium | Large | Medium |
+| CIFAR-10 | 509 | 16 %, 2, 29, 25 (85 %), **4.3** | 11 %, 1, 41, 30 (73 %), **11.2** | 12 %, 1, 42, 38 (91 %), **3.9** | Small | Large | Large |
+| CIFAR-10 | 701 | 6 %, 1, 29, 21 (71 %), **8.5** | 8 %, 0, 42, 3 (8 %), 38.7 | 10 %, 1, 22, 18 (81 %), **4.3** | Large | Small | Large |
+| Fashion-MNIST | 42 | 12 %, 1, 70, 53 (76 %), 16.6 | 8 %, 0, 73, 18 (24 %), 55.0 | 10 %, 1, 76, 70 (92 %), **5.9** | Small | Large | Large |
+| Fashion-MNIST | 211 | 8 %, 1, 63, 49 (78 %), **14.1** | 10 %, 1, 78, 19 (25 %), 58.8 | 4 %, 0, 72, 63 (88 %), **8.9** | Medium | Large | Large |
+| Fashion-MNIST | 307 | 13 %, 1, 49, 20 (42 %), 28.4 | 18 %, 2, 59, 53 (91 %), **5.3** | 14 %, 1, 73, 67 (91 %), **6.2** | Medium | Large | Large |
+| Fashion-MNIST | 509 | 16 %, 2, 68, 59 (87 %), **9.0** | 12 %, 1, 75, 21 (27 %), 54.2 | 12 %, 1, 74, 66 (89 %), **8.5** | Small | Large | Large |
+| Fashion-MNIST | 701 | 6 %, 1, 59, 51 (86 %), **8.5** | 8 %, 0, 77, 20 (26 %), 56.8 | 10 %, 1, 51, 47 (92 %), **4.3** | Large | Small | Large |
+
+**The 15 groups, random flip 30 %.**
+
+| Dataset | Seed | Small: ownership, owned classes, clean, damage, left | Medium: ownership, owned classes, clean, damage, left | Large: ownership, owned classes, clean, damage, left | Most owned | Worst (points) | Worst (percent) |
+|---|---:|---|---|---|---|---|---|
+| CIFAR-10 | 42 | 27 %, 2, 38, 13 (35 %), 24.8 | 21 %, 2, 41, 3 (6 %), 38.1 | 29 %, 2, 32, 11 (33 %), 21.7 | Large | Small | Small |
+| CIFAR-10 | 211 | 29 %, 2, 27, 13 (49 %), **13.8** | 30 %, 3, 44, 15 (34 %), 29.1 | 25 %, 2, 40, 8 (20 %), 31.7 | Medium | Medium | Small |
+| CIFAR-10 | 307 | 28 %, 3, 23, 12 (51 %), **11.4** | 37 %, 3, 31, 11 (35 %), 20.5 | 37 %, 3, 46, 20 (43 %), 26.4 | Medium | Large | Small |
+| CIFAR-10 | 509 | 33 %, 3, 29, 11 (38 %), 18.2 | 31 %, 1, 41, 18 (45 %), 22.7 | 32 %, 3, 42, 22 (53 %), 19.7 | Small | Large | Large |
+| CIFAR-10 | 701 | 34 %, 3, 29, 12 (42 %), 16.8 | 30 %, 3, 42, 18 (42 %), 24.2 | 32 %, 3, 22, 10 (44 %), **12.6** | Small | Medium | Large |
+| Fashion-MNIST | 42 | 27 %, 2, 70, 14 (20 %), 55.8 | 21 %, 2, 73, 10 (14 %), 62.8 | 29 %, 2, 76, 15 (19 %), 61.2 | Large | Large | Small |
+| Fashion-MNIST | 211 | 29 %, 2, 63, 31 (49 %), 32.0 | 30 %, 3, 78, 19 (24 %), 59.5 | 25 %, 2, 72, 17 (23 %), 55.6 | Medium | Small | Small |
+| Fashion-MNIST | 307 | 28 %, 3, 49, 17 (35 %), 31.6 | 37 %, 3, 59, 19 (32 %), 40.0 | 37 %, 3, 73, 32 (44 %), 40.6 | Medium | Large | Large |
+| Fashion-MNIST | 509 | 33 %, 3, 68, 18 (26 %), 50.3 | 32 %, 1, 75, 31 (41 %), 44.2 | 32 %, 3, 74, 29 (39 %), 44.8 | Small | Medium | Medium |
+| Fashion-MNIST | 701 | 34 %, 3, 59, 19 (32 %), 40.2 | 30 %, 3, 77, 17 (23 %), 59.5 | 32 %, 3, 51, 24 (46 %), 27.5 | Small | Large | Large |
+
+**Do both image datasets have the same worst size?** They share the split. If the split decided, they should agree.
+
+| Both image datasets have the same worst size, seeds | Points | Percent | Lowest macro-F1 |
+|---|---:|---:|---:|
+| Sign flip 10 % | 5 of 5 | 3 of 5 | 4 of 5 |
+| Random flip 30 % | 1 of 5 | 3 of 5 | 3 of 5 |
+| Random flip 20 % | 4 of 5 | 4 of 5 | 4 of 5 |
+| Random flip 10 % | 2 of 5 | 1 of 5 | 4 of 5 |
+| Gaussian 30 % | 2 of 5 | 3 of 5 | 4 of 5 |
+| Sign flip 20 % | 4 of 5 | 3 of 5 | 4 of 5 |
+| Sign flip 30 % | 3 of 4 | 2 of 4 | 3 of 4 |
+
+- Sign flip 10 % agrees in 5 of 5 seeds, but Large is the worst size in four seeds on both, so 3.4 of 5 would agree by luck alone. Random flip 30 % agrees in 1 of 5.
+- The size with the lowest macro-F1 agrees more often (3 or 4 of 5), but the size with the lowest **clean** score already agrees in 4 of 5. So the split shows in the level, already without attack, and less in the damage.
+- **What the design cannot separate.** In each seed one size has one group. Large can be the worst size because it is Large, or because of its ten clients. The same groups with other sizes would be needed. This is a limit and is in no plan (as for IDS, section 6b).
+
+## F4. Lost classes: did attackers own them?
+
+**Answer.** With random flip mostly yes, with sign flip mostly no. Classes are balanced (10 % each), so none is rare, and the question about rarity does not exist here.
+
+Lost: recall falls by at least 50 points. Learned: clean recall of at least 50 %. Owned: attackers hold more than half of the class's rows among the clients that train the model (30 for FedAvg, ten for ClusterFedAvg). Size models of all seeds together.
+
+| Attack | Dataset | HOM FedAvg | HM ClusterFedAvg | HS FedAvg | HSM ClusterFedAvg |
+|---|---|---:|---:|---:|---:|
+| Sign flip 30 % | CIFAR-10 | 0 of 147 | 0 of 146 | 42 of 94 | 33 of 55 |
+| Sign flip 30 % | Fashion-MNIST | 0 of 150 | 0 of 150 | 105 of 138 | 74 of 88 |
+| Sign flip 20 % | CIFAR-10 | 0 of 147 | 0 of 146 | 11 of 94 | 24 of 55 |
+| Sign flip 20 % | Fashion-MNIST | 0 of 150 | 0 of 150 | 30 of 138 | 84 of 113 |
+| Sign flip 10 % | CIFAR-10 | 0 of 147 | 0 of 146 | 2 of 94 | 11 of 55 |
+| Sign flip 10 % | Fashion-MNIST | 0 of 150 | 0 of 150 | 4 of 138 | 66 of 113 |
+| Random flip 30 % | CIFAR-10 | 0 of 147 | 0 of 146 | 3 of 94 | 6 of 55 |
+| Random flip 30 % | Fashion-MNIST | 0 of 150 | 0 of 150 | 3 of 138 | 17 of 113 |
+| Random flip 20 % | CIFAR-10 | 0 of 147 | 0 of 146 | 0 of 94 | 1 of 55 |
+| Random flip 20 % | Fashion-MNIST | 0 of 150 | 0 of 150 | 0 of 138 | 8 of 113 |
+| Random flip 10 % | CIFAR-10 | 0 of 147 | 0 of 146 | 0 of 94 | 0 of 55 |
+| Random flip 10 % | Fashion-MNIST | 0 of 150 | 0 of 150 | 0 of 138 | 2 of 113 |
+| Gaussian 30 % | CIFAR-10 | 1 of 147 | 27 of 146 | 2 of 94 | 6 of 55 |
+| Gaussian 30 % | Fashion-MNIST | 0 of 150 | 0 of 150 | 0 of 138 | 19 of 113 |
+
+Ownership effect: fall of the recall of owned minus not owned classes, learned classes only. n below 5: in the other seeds no owned class was learned, or the run collapsed. The rank correlation is taken inside each run.
+
+| Attack | Dataset | Condition, method | Owned: lost of learned | Not owned: lost of learned | Ownership effect on the fall of the recall, learned classes | Rank correlation with ownership inside a run | Lost classes that are owned |
+|---|---|---|---:|---:|---|---|---:|
+| Sign flip 30 % | CIFAR-10 | HS FedAvg | 5 of 5 | 37 of 89 | +19.9 (n = 3) | +0.47 [-0.07, 1.00] | 5 of 42 |
+| Sign flip 30 % | CIFAR-10 | HSM ClusterFedAvg | 11 of 11 | 22 of 44 | +15.2 (n = 4) | +0.48 [0.17, 0.79] clear | 11 of 33 |
+| Sign flip 30 % | Fashion-MNIST | HS FedAvg | 11 of 11 | 94 of 127 | +13.1 (n = 4) | +0.49 [0.20, 0.77] clear | 11 of 105 |
+| Sign flip 30 % | Fashion-MNIST | HSM ClusterFedAvg | 18 of 18 | 56 of 70 | +17.7 (n = 4) | +0.60 (n = 4) | 18 of 74 |
+| Sign flip 20 % | CIFAR-10 | HS FedAvg | 0 of 0 | 11 of 94 | - | +0.51 [0.32, 0.70] clear | 0 of 11 |
+| Sign flip 20 % | CIFAR-10 | HSM ClusterFedAvg | 5 of 6 | 19 of 49 | +19.5 (n = 3) | +0.68 [0.55, 0.81] clear | 5 of 24 |
+| Sign flip 20 % | Fashion-MNIST | HS FedAvg | 0 of 0 | 30 of 138 | - | +0.57 [0.33, 0.80] clear | 0 of 30 |
+| Sign flip 20 % | Fashion-MNIST | HSM ClusterFedAvg | 16 of 16 | 68 of 97 | **+22.6** [15.9, 29.4] strong<br>+24.2 +27.3 +23.6 +13.2 +24.8 | +0.55 [0.34, 0.75] clear | 16 of 84 |
+| Sign flip 10 % | CIFAR-10 | HS FedAvg | 0 of 0 | 2 of 94 | - | +0.80 [0.66, 0.95] clear | 0 of 2 |
+| Sign flip 10 % | CIFAR-10 | HSM ClusterFedAvg | 2 of 2 | 9 of 53 | +40.9 (n = 2) | +0.55 [0.31, 0.78] clear | 2 of 11 |
+| Sign flip 10 % | Fashion-MNIST | HS FedAvg | 0 of 0 | 4 of 138 | - | +0.40 [0.16, 0.64] clear | 0 of 4 |
+| Sign flip 10 % | Fashion-MNIST | HSM ClusterFedAvg | 7 of 7 | 59 of 106 | **+33.1** [11.5, 54.6] strong<br>+38.9 +41.6 +37.4 +2.5 +45.0 | +0.23 [-0.25, 0.71] | 7 of 66 |
+| Random flip 30 % | CIFAR-10 | HS FedAvg | 2 of 5 | 1 of 89 | +30.6 (n = 3) | +0.53 [0.31, 0.74] clear | 2 of 3 |
+| Random flip 30 % | CIFAR-10 | HSM ClusterFedAvg | 6 of 11 | 0 of 44 | +32.8 (n = 4) | +0.78 [0.57, 1.00] clear | 6 of 6 |
+| Random flip 30 % | Fashion-MNIST | HS FedAvg | 3 of 11 | 0 of 127 | +23.3 (n = 4) | +0.45 [0.17, 0.73] clear | 3 of 3 |
+| Random flip 30 % | Fashion-MNIST | HSM ClusterFedAvg | 12 of 24 | 5 of 89 | **+35.7** [26.3, 45.2] strong<br>+43.4 +37.6 +34.9 +23.3 +39.4 | +0.76 [0.68, 0.84] clear | 12 of 17 |
+| Random flip 20 % | CIFAR-10 | HS FedAvg | 0 of 0 | 0 of 94 | - | +0.56 [0.36, 0.76] clear | 0 of 0 |
+| Random flip 20 % | CIFAR-10 | HSM ClusterFedAvg | 1 of 6 | 0 of 49 | +24.3 (n = 3) | +0.81 [0.63, 0.99] clear | 1 of 1 |
+| Random flip 20 % | Fashion-MNIST | HS FedAvg | 0 of 0 | 0 of 138 | - | +0.52 [0.29, 0.75] clear | 0 of 0 |
+| Random flip 20 % | Fashion-MNIST | HSM ClusterFedAvg | 7 of 16 | 1 of 97 | **+32.4** [16.7, 48.1] strong<br>+49.8 +37.4 +34.5 +20.0 +20.1 | +0.70 [0.45, 0.95] clear | 7 of 8 |
+| Random flip 10 % | CIFAR-10 | HS FedAvg | 0 of 0 | 0 of 94 | - | +0.82 [0.76, 0.89] clear | 0 of 0 |
+| Random flip 10 % | CIFAR-10 | HSM ClusterFedAvg | 0 of 2 | 0 of 53 | +17.8 (n = 2) | +0.77 [0.66, 0.89] clear | 0 of 0 |
+| Random flip 10 % | Fashion-MNIST | HS FedAvg | 0 of 0 | 0 of 138 | - | +0.38 [0.04, 0.72] | 0 of 0 |
+| Random flip 10 % | Fashion-MNIST | HSM ClusterFedAvg | 2 of 7 | 0 of 106 | +31.4 [-0.6, 63.5]<br>+63.9 +22.8 +26.7 +47.6 -3.9 | +0.48 [0.21, 0.76] clear | 2 of 2 |
+| Gaussian 30 % | CIFAR-10 | HS FedAvg | 0 of 5 | 2 of 89 | +3.6 (n = 3) | +0.00 [-0.59, 0.60] | 0 of 2 |
+| Gaussian 30 % | CIFAR-10 | HSM ClusterFedAvg | 1 of 11 | 5 of 44 | +3.5 (n = 4) | +0.14 [-0.22, 0.50] | 1 of 6 |
+| Gaussian 30 % | Fashion-MNIST | HS FedAvg | 0 of 11 | 0 of 127 | +6.3 (n = 4) | +0.02 [-0.11, 0.15] | 0 of 0 |
+| Gaussian 30 % | Fashion-MNIST | HSM ClusterFedAvg | 3 of 24 | 16 of 89 | +1.8 [-14.6, 18.2]<br>-9.2 +13.3 +17.4 -0.1 -12.2 | -0.03 [-0.37, 0.30] | 3 of 19 |
+
+- **IID data:** flips lose no class at all (0 of 3,558 checks in the table, HOM and HM together). Gaussian noise loses 27 of 146 with ClusterFedAvg on CIFAR-10.
+- **Random flip 30 %, HSM:** 6 of 11 owned classes are lost on CIFAR-10 and 12 of 24 on Fashion-MNIST, against **0 of 44 and 5 of 89** of the others. On Fashion-MNIST owned classes fall by 35.7 [26.3, 45.2] points more (strong). On CIFAR-10 one seed has no owned class that was learned, so there is no interval.
+- **Sign flip 20 %, HSM:** owned classes are nearly always lost (5 of 6, 16 of 16), but **79 and 81 % of the lost classes are not owned** (19 of 24, 68 of 84). Sign flip damages the rest of the model too.
+- **Rank correlation** of the fall with ownership: clearly positive in 20 of the 23 complete cases with flips. With Gaussian noise in 0 of 4. This fits, because noise uses no labels.
+- **How this fits the test above:** ownership says which class falls inside a model. It does not say which size loses most, because the groups own about equally much, and with sign flip most lost classes are not owned.
+- **CIFAR-10 has few learned classes in HSM:** 55 of 150 for ClusterFedAvg. A class that was never learned cannot be lost, so counts on CIFAR-10 understate the harm of non-IID data.
+
+**Lost by all three sizes, of those lost by at least one (HSM):**
+
+| HSM: classes lost by all three sizes, of those lost by at least one | ClusterFedAvg | HeteroFL | FedRolex | FedDF | DC-FL |
+|---|---:|---:|---:|---:|---:|
+| Sign flip 30 %, CIFAR-10 | 0 of 30 | 0 of 31 | 0 of 19 | 1 of 6 (4 collapsed) | 2 of 24 (1 collapsed) |
+| Sign flip 30 %, Fashion-MNIST | 11 of 36 (1 collapsed) | 10 of 37 (1 collapsed) | 5 of 42 | 13 of 18 (3 collapsed) | 11 of 17 (3 collapsed) |
+| Sign flip 20 %, CIFAR-10 | 1 of 21 | 1 of 31 | 0 of 10 | 2 of 28 | 3 of 26 |
+| Sign flip 20 %, Fashion-MNIST | 12 of 43 | 18 of 48 | 8 of 39 | 27 of 44 | 20 of 42 |
+| Sign flip 10 %, CIFAR-10 | 0 of 10 | 1 of 13 | 0 of 5 | 1 of 23 | 2 of 15 |
+| Sign flip 10 %, Fashion-MNIST | 3 of 42 | 12 of 44 | 3 of 34 | 15 of 43 | 3 of 34 |
+| Random flip 30 %, CIFAR-10 | 0 of 6 | 0 of 9 | 0 of 3 | 0 of 18 | 0 of 7 |
+| Random flip 30 %, Fashion-MNIST | 0 of 16 | 0 of 14 | 0 of 10 | 2 of 7 | 2 of 5 |
+| Random flip 20 %, CIFAR-10 | 0 of 1 | 0 of 3 | 0 of 0 | 0 of 9 | 0 of 4 |
+| Random flip 20 %, Fashion-MNIST | 0 of 8 | 0 of 9 | 0 of 1 | 2 of 5 | 1 of 7 |
+| Random flip 10 %, CIFAR-10 | 0 of 0 | 0 of 1 | 0 of 0 | 0 of 1 | 0 of 3 |
+| Random flip 10 %, Fashion-MNIST | 0 of 2 | 0 of 4 | 0 of 0 | 1 of 1 | 0 of 0 |
+| Gaussian 30 %, CIFAR-10 | 0 of 6 | 0 of 7 | 0 of 4 | 0 of 14 | 0 of 5 |
+| Gaussian 30 %, Fashion-MNIST | 0 of 18 | 0 of 8 | 0 of 10 | 0 of 25 | 1 of 8 |
+
+- Random flip 30 % and sign flip 20 % together: FedDF 31 of 97, DC-FL 25 of 80, ClusterFedAvg 13 of 86, HeteroFL 19 of 102, FedRolex 8 of 62. Most of it is Fashion-MNIST with sign flip 20 %, where all methods are near the bottom. On CIFAR-10 FedDF has 2 of 46. So the IDS pattern (FedDF 37 of 53, DC-FL 25 of 37, ClusterFedAvg 2 of 107) is much weaker here.
+
+## All Small minus Large results with a claim
+
+| Attack | Dataset | Method | Small minus Large, points | Seeds 42, 211, 307, 509, 701 | In % of the clean score |
+|---|---|---|---|---|---|
+| Sign flip 30 % | CIFAR-10 | HM FedDF | **-3.9** [-5.4, -2.5] strong | -5.8 -2.7 -4.0 -4.0 -3.2 | **-3.1** [-4.8, -1.4] strong |
+| Sign flip 30 % | CIFAR-10 | HM DC-FL | **-6.3** [-7.9, -4.6] strong | -8.5 -6.1 -6.0 -5.9 -4.8 | **-5.2** [-7.4, -3.1] strong |
+| Sign flip 30 % | CIFAR-10 | HSM FedRolex | **-26.9** [-37.6, -16.2] strong; 33-96: **-24.9** | -23.0 -34.8 -33.2 -29.7 -13.8 | **-12.6** [-20.4, -4.9] strong |
+| Sign flip 30 % | Fashion-MNIST | HM FedRolex | **+10.6** [6.2, 15.0] strong; 33-96: **+12.3** | +16.1 +6.9 +11.6 +8.2 +10.1 | **+18.5** [12.2, 24.9] strong |
+| Sign flip 30 % | Fashion-MNIST | HM DC-FL | **-0.9** [-1.5, -0.4] strong | -1.0 -0.6 -1.1 -1.6 -0.5 | **-1.0** [-1.6, -0.4] strong |
+| Sign flip 20 % | CIFAR-10 | HOM FedAvg | **+1.0** [0.2, 1.8] weak | +0.6 +1.7 +1.0 +0.2 +1.5 | **+2.6** [1.6, 3.6] strong |
+| Sign flip 20 % | CIFAR-10 | HM DC-FL | **-3.4** [-4.9, -1.8] strong | -5.2 -2.4 -2.2 -3.9 -3.1 | **-3.0** [-5.0, -1.1] strong |
+| Sign flip 20 % | Fashion-MNIST | HM FedRolex | **+6.4** [5.0, 7.8] strong; 33-96: **+7.4** | +6.1 +6.2 +6.6 +5.0 +8.2 | **+10.9** [8.6, 13.2] strong |
+| Sign flip 20 % | Fashion-MNIST | HSM FedRolex | **-36.4** [-47.1, -25.7] strong; 33-96: **-36.4** | -38.9 -41.6 -44.0 -35.2 -22.1 | **-3.9** [-7.2, -0.6] weak |
+| Sign flip 10 % | CIFAR-10 | HSM HeteroFL | **-16.2** [-28.8, -3.6] weak | -26.9 -13.7 -22.2 -17.9 -0.3 | **-25.1** [-43.8, -6.4] moderate |
+| Sign flip 10 % | Fashion-MNIST | HM FedRolex | **+2.3** [1.0, 3.6] strong; 33-96: **+3.0** | +1.2 +3.4 +2.2 +1.3 +3.3 | **+3.9** [1.8, 6.0] strong |
+| Random flip 30 % | CIFAR-10 | HM FedDF | **+3.8** [0.7, 6.8] weak | +0.1 +6.1 +4.6 +2.5 +5.5 | **+6.2** [2.2, 10.3] strong |
+| Random flip 30 % | Fashion-MNIST | HM HeteroFL | **+2.3** [0.8, 3.7] strong | +3.1 +1.6 +2.0 +0.9 +3.8 | **+2.8** [1.2, 4.4] strong |
+| Random flip 30 % | Fashion-MNIST | HM FedRolex | **+9.5** [7.9, 11.1] strong; 33-96: **+6.8** | +8.4 +9.7 +8.0 +10.4 +11.0 | **+18.7** [16.3, 21.0] strong |
+| Random flip 30 % | Fashion-MNIST | HM ClusterFedAvg | **+4.9** [2.6, 7.2] strong | +4.4 +4.8 +7.3 +5.6 +2.2 | **+5.7** [3.1, 8.3] strong |
+| Random flip 20 % | CIFAR-10 | HM FedDF | **+2.9** [0.5, 5.2] moderate | +1.0 +3.6 +1.4 +2.8 +5.7 | **+4.5** [1.3, 7.8] moderate |
+| Random flip 20 % | Fashion-MNIST | HOM FedAvg | **+2.1** [0.1, 4.1] weak | +1.2 +4.4 +1.4 +2.9 +0.4 | **+2.4** [0.3, 4.6] weak |
+| Random flip 20 % | Fashion-MNIST | HM HeteroFL | **+1.9** [1.1, 2.6] strong | +2.9 +1.7 +1.2 +1.9 +1.7 | **+2.3** [1.4, 3.1] strong |
+| Random flip 20 % | Fashion-MNIST | HM FedRolex | **+7.3** [6.3, 8.3] strong; 33-96: **+5.6** | +7.6 +8.4 +7.2 +6.6 +6.5 | **+13.1** [11.7, 14.4] strong |
+| Random flip 20 % | Fashion-MNIST | HM ClusterFedAvg | **+1.9** [1.0, 2.8] strong | +2.4 +2.8 +0.9 +1.9 +1.6 | **+2.3** [1.3, 3.2] strong |
+| Random flip 10 % | CIFAR-10 | HOM FedAvg | **+0.9** [0.2, 1.5] weak | +0.6 +1.2 +1.1 +0.0 +1.4 | **+1.5** [0.6, 2.4] strong |
+| Random flip 10 % | Fashion-MNIST | HM FedRolex | **+3.6** [2.8, 4.4] strong; 33-96: **+2.9** | +2.5 +4.0 +3.7 +3.7 +4.0 | **+6.3** [5.0, 7.5] strong |
+| Targeted flip 30 % | CIFAR-10 | HOM FedAvg | **+10.0** [7.2, 12.9] strong | +13.2 +10.1 +8.5 +7.2 +11.0 | rate |
+| Targeted flip 30 % | CIFAR-10 | HM HeteroFL | **+10.9** [5.1, 16.8] strong | +12.1 +17.3 +6.0 +12.6 +6.5 | rate |
+| Targeted flip 30 % | CIFAR-10 | HM ClusterFedAvg | **+9.9** [2.6, 17.1] moderate | +9.8 +18.5 +2.9 +6.6 +11.4 | rate |
+| Targeted flip 30 % | CIFAR-10 | HM DC-FL | **+4.6** [1.3, 7.9] moderate | +5.5 +8.4 +2.3 +2.0 +4.8 | rate |
+| Targeted flip 30 % | Fashion-MNIST | HOM FedAvg | **+5.1** [2.1, 8.0] strong | +5.7 +2.9 +2.3 +7.5 +6.9 | rate |
+| Targeted flip 30 % | Fashion-MNIST | HM HeteroFL | **+5.6** [2.5, 8.6] strong | +5.7 +5.9 +1.8 +5.7 +8.7 | rate |
+| Targeted flip 30 % | Fashion-MNIST | HM DC-FL | **+3.6** [2.1, 5.0] strong | +3.7 +3.1 +2.2 +3.4 +5.4 | rate |
+| Gaussian 30 % | CIFAR-10 | HOM FedAvg | **+15.4** [13.5, 17.3] strong | +17.5 +14.8 +16.4 +14.4 +13.8 | **+26.6** [24.2, 28.9] strong |
+| Gaussian 30 % | CIFAR-10 | HM ClusterFedAvg | **+17.6** [14.5, 20.6] strong | +16.3 +21.5 +18.3 +16.3 +15.4 | **+32.4** [28.9, 36.0] strong |
+| Gaussian 30 % | CIFAR-10 | HM FedDF | **+14.2** [11.8, 16.6] strong | +12.2 +17.1 +13.7 +15.0 +12.9 | **+25.8** [22.9, 28.6] strong |
+| Gaussian 30 % | CIFAR-10 | HM DC-FL | **+7.5** [4.5, 10.5] strong | +3.8 +10.3 +6.9 +8.5 +7.9 | **+19.0** [15.7, 22.2] strong |
+| Gaussian 30 % | CIFAR-10 | HS FedAvg | **+9.5** [4.4, 14.7] strong | +10.9 +3.8 +15.1 +9.9 +7.8 | **+27.8** [19.6, 36.1] strong |
+| Gaussian 30 % | Fashion-MNIST | HOM FedAvg | **+8.5** [7.3, 9.7] strong | +7.6 +9.6 +7.3 +8.7 +9.3 | **+9.5** [8.2, 10.9] strong |
+| Gaussian 30 % | Fashion-MNIST | HM HeteroFL | **+4.6** [1.7, 7.5] strong | +5.4 +3.2 +1.3 +7.3 +5.7 | **+5.7** [2.4, 8.9] strong |
+| Gaussian 30 % | Fashion-MNIST | HM FedRolex | **+35.4** [34.1, 36.6] strong; 33-96: **+30.4** | +34.9 +34.1 +36.8 +36.0 +35.1 | **+61.1** [58.4, 63.8] strong |
+| Gaussian 30 % | Fashion-MNIST | HM ClusterFedAvg | **+18.3** [17.2, 19.5] strong | +17.0 +19.5 +18.3 +19.0 +17.9 | **+20.5** [19.2, 21.8] strong |
+| Gaussian 30 % | Fashion-MNIST | HM FedDF | **+8.5** [7.2, 9.8] strong | +7.9 +7.4 +9.6 +9.6 +7.9 | **+9.6** [8.1, 11.0] strong |
+| Gaussian 30 % | Fashion-MNIST | HM DC-FL | **+7.3** [6.8, 7.9] strong | +6.7 +7.1 +7.6 +7.8 +7.4 | **+8.3** [7.7, 8.9] strong |
+| Gaussian 30 % | Fashion-MNIST | HS FedAvg | **+11.3** [7.6, 14.9] strong | +11.5 +12.1 +15.5 +8.0 +9.0 | **+15.3** [10.9, 19.7] strong |
+| Gaussian 30 % | Fashion-MNIST | HSM ClusterFedAvg | **+15.6** [4.9, 26.4] moderate | +27.7 +11.2 +4.7 +15.3 +19.3 | **+27.3** [16.8, 37.9] strong |
+| Gaussian 30 % | Fashion-MNIST | HSM FedDF | **+16.3** [8.0, 24.6] strong | +23.2 +12.8 +23.7 +9.2 +12.7 | **+22.2** [12.4, 31.9] strong |
+| Gaussian 30 % | Fashion-MNIST | HSM DC-FL | **+5.9** [4.6, 7.2] strong | +5.7 +6.8 +4.5 +6.9 +5.5 | **+8.7** [7.2, 10.1] strong |
+
+## Sentences
+
+- **Safe (F1):** "Under Gaussian noise with IID data, the smallest model lost more macro-F1 than the largest one with FedAvg, ClusterFedAvg, FedDF and our own method DC-FL on both image datasets." **Do not write:** "Small models are the most vulnerable."
+- **Safe (gap):** "With 10 % sign-flipping clients and non-IID data, the best and the worst size differed by 4 points of damage on CIFAR-10 and 6 on Fashion-MNIST when all clients trained one common size (FedAvg), and by 18 and 44 when each size had its own ten clients (ClusterFedAvg)." **Do not write:** "The size causes the gap", or "the data of the group cause the gap."
+- **Safe (F4):** "With 30 % random flipping, ClusterFedAvg lost 12 of 24 classes that attackers mostly owned on Fashion-MNIST, but 5 of 89 others. With 20 % sign flipping most lost classes were not owned by attackers." **Do not write:** "Attackers only hurt the classes they own", or "ownership decides which size suffers."
+- **Not to be written from the 5G-NIDD row:** "the worst size follows the attackers' classes." One of three splits passes a rule that was made for the images.
+
+**Speaks against it:** 84 and 84 comparisons without correction for luck; HOM and HM share seeds, data and attackers; both image datasets share the split; owned classes are few (11 and 24 learned at 30 %).
+
+**Place (proposed):** F1 one sentence, table in the appendix. The gap sentence as a detail of message 3, as decided in Block 5. F4 one sentence, figure and tables in the appendix. The group test: one sentence in the limits.
+
+**IDS, one line each.** F1: partly the same. Flips at 30 % with IID data: IDS 7 for Small and 1 for Large of 24, images 5 and 3 (in points alone, as IDS was counted, 5 and 7). With non-IID data 1 of 24 on both. Gap: same direction on all four. Group test: different (5G-NIDD would pass, the three others not). F4: same direction (rank correlation clear in 21 of 23 on IDS, 20 of 23 here). Lost by all sizes: same direction for FedDF and DC-FL, but much weaker.
+
+## Against the first reading (sections 1 to 3)
+
+The first reading says nothing about damage per size with noise or random flip, and nothing about lost classes. No number of it changes. Its size gap at 20 % (row 4a) stays, with the reading from Block 5.
