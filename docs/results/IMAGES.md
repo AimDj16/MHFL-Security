@@ -19,6 +19,7 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 9. **No size is named as the most vulnerable without its method, its dataset and its measure.** Which size keeps the most differs between methods and datasets, and the size that keeps the most can also lose the most points (Block 5).
 10. **"89 of 116"** (rule 6) is not cited as a sign of robustness.
 11. **Message 4 (gap between the sizes)** uses 10 % sign flip for all four datasets. The table shows 10, 20 and 30 %, the frozen IDS numbers at 20 % stay, and for 5G-NIDD the value without the pair stands beside it. The paper says that 10 % was chosen **after** seeing the results, because the gap can be read there on all four. The larger gap is a gap in **damage**, not in the final score.
+12. **Message 5 (server training)** names random flip in HM, names the opposite result on 5G-NIDD, and gives the collapses in HSM beside it: sign flip 30 %, of ten runs each FedDF 8, DC-FL 5, ClusterFedAvg 1.
 
 ## Limits for all blocks
 
@@ -1766,7 +1767,8 @@ Small / Medium / Large under attack:
 
 - **DC-FL (our method), registered main at 30 %:** less damage in all six macro-F1 contrasts, all with a claim (five strong, sign flip on CIFAR-10 moderate). In all six it also ends higher, by 1.4 to 5.7 points. Over all shares: 13 of 14 with a claim.
 - **FedDF, registered main at 30 %:** a claim for random flip only (-3.5 and -8.5, both strong). Sign flip: weak and in one scale only on CIFAR-10, no clear direction on Fashion-MNIST. Gaussian noise: no clear direction. Over all shares: 4 of 14 with a claim, all random flip.
-- **Targeted flip (rate):** FedDF moves less to the target (-2.5 weak, -4.4 moderate). DC-FL shows no clear direction.
+- **FedDF also ends lower in HM (owner).** Its macro-F1 under attack is clearly lower than that of ClusterFedAvg in 6 of 14 settings: on CIFAR-10 Gaussian noise, random flip 10 %, sign flip 20 and 10 %, on Fashion-MNIST sign flip 20 and 10 %. The difference is at most 1.3 points. It is clearly higher in 3 of 14 (random flip 30 % on both, 20 % on Fashion-MNIST). DC-FL is clearly higher in 11 and never lower.
+- **Targeted flip (rate), HM and HSM together (owner).** FedDF moves less to the target in HM (-2.5 weak on CIFAR-10, -4.4 moderate on Fashion-MNIST), but **more in HSM on CIFAR-10 (+15.2 strong)**. On Fashion-MNIST in HSM it is +28.6 and not clear. DC-FL shows no clear direction in either condition.
 - **Size of the effect:** under flips it is small on CIFAR-10 (at most 3.5 points). Without attack FedDF starts 1.3 and 0.4 points lower than ClusterFedAvg, DC-FL 0.5 lower and 0.2 higher.
 - **Under Gaussian noise the gain of DC-FL lies in Small and Medium.** On CIFAR-10 they keep 27.4 and 39.9 instead of 18.8 and 31.9, Large about the same (48.4 and 49.1). There the sizes of ClusterFedAvg differ by 30 points, so the mean alone would mislead.
 
@@ -1832,11 +1834,11 @@ Small / Medium / Large under attack:
 
 - **Higher score, but not less damage.** Under random flip on Fashion-MNIST both end clearly higher than ClusterFedAvg at every share (FedDF by 12.2 to 18.0, DC-FL by 7.7 to 11.2 points). They were already 11.6 and 6.6 higher without attack. The difference in damage is not clear.
 - **Four results of FedDF and one of DC-FL are clear in points as more damage.** Four of these five are not clear in percent. In all of them the method starts higher than ClusterFedAvg.
-- **Sign flip 30 %:** both methods have collapsed runs, and what is left is at the bottom (2.3 to 3.7 %). No conclusion.
+- **Collapses (owner):** sign flip 30 %, of ten runs each (two datasets, five seeds): **FedDF 8, DC-FL 5, ClusterFedAvg 1**. The two methods that help with IID data collapse more often here. The reason belongs to Block 10. What is left is at the bottom (2.3 to 3.7 %), so the finished runs allow no conclusion.
 
 ## E2. Why does it help here and hurt on 5G-NIDD?
 
-**Answer.** On 5G-NIDD the extra damage lies in the five rare classes. In the common classes server training makes no clear difference there. On the images, which have no rare class, the smaller damage is spread over nearly all classes. This shows where the difference lies, not why.
+**Answer.** On 5G-NIDD the extra damage lies in two of the five rare classes, ICMPFlood and TCPConnectScan. In the common classes server training makes no clear difference there. On the images, which have no rare class, the smaller damage is spread over nearly all classes. This shows where the difference lies, not why.
 
 IDS found that distillation erases ICMPFlood (0.1 % of the rows). Three predictions were written down before the run:
 
@@ -1883,7 +1885,17 @@ Lost class models (recall falls by at least 50 points and was at least 50 before
 | Gaussian 30 % | Fashion-MNIST | DC-FL | 10 / 0 of 10 | 2 and 0 |
 | Gaussian 30 % | Fashion-MNIST | FedDF | 3 / 0 of 10 | 0 and 0 |
 
-- **Rarity explains where the harm is, not why the help is missing.** On ToN-IoT and the images the common classes gain 2.2 to 8.3 points. On 5G-NIDD they gain nothing clear (-0.6 and +0.9). So something else must differ too. Our data cannot say what.
+- **Two of the five rare classes carry it (owner, confirmed).** Fall of F1, random flip 30 %, HM, minus ClusterFedAvg:
+
+| Class | FedDF | DC-FL |
+|---|---:|---:|
+| ICMPFlood (5G-NIDD) | **+50.5** [30.2, 70.8] strong | **+43.8** [28.3, 59.4] strong |
+| TCPConnectScan (5G-NIDD) | +16.5 [-6.4, 39.3], seeds -5.2 +36.9 +27.3 +24.0 -0.7 | **+36.5** [15.7, 57.4] strong |
+| SYNFlood, UDPScan, SYNScan (5G-NIDD) | +1.1, -2.7, -0.2 | **+3.5** weak, -2.9, -0.9 |
+| mitm (ToN-IoT) | **-16.9** [-26.6, -7.1] strong | -1.3 [-6.7, 4.1] |
+
+- **Rarity is not the reason by itself.** Three rare classes of 5G-NIDD hardly change, and the rare class of ToN-IoT loses less with FedDF. Without UDPFlood and Benign the common classes of 5G-NIDD still show no clear difference (-0.2 and +0.2).
+- **Where the harm is does not explain why the help is missing.** On ToN-IoT and the images the common classes gain 2.2 to 8.3 points. On 5G-NIDD they gain nothing clear (-0.6 and +0.9). So something else must differ too. Our data cannot say what.
 - **What speaks against more:** the datasets differ in much more than rare classes (kind of data, model, number of classes, server data). For DC-FL the extra damage on 5G-NIDD was seen only in the version with validation (IDS, E3). A test would need one dataset with and without a rare class. No such run exists, and none is planned.
 
 **What does the DC-FL server do?** Rounds 65-96, mean and range over the finished seeds:
@@ -1966,16 +1978,18 @@ Check of the route by classes, HM, random flip 30 %: registered | by classes
 
 **Safe (H2, main):** "With IID data and mixed model sizes, 30 % randomly flipping clients cost less macro-F1 with server training on trusted data than with ClusterFedAvg: 3.5 (CIFAR-10) and 8.5 points (Fashion-MNIST) less with FedDF, 2.2 and 5.5 points less with our own method DC-FL. Both methods also ended higher under attack."
 
-**Safe (E2):** "On 5G-NIDD the extra damage of server training under random flipping lay in the five rare classes (7.2 points with FedDF, 8.9 with our own method DC-FL). In the common classes there was no clear difference."
+**Safe (E2):** "On 5G-NIDD the extra damage of server training under random flipping lay in two rare classes. The F1 of ICMPFlood fell by 51 points more than with ClusterFedAvg with FedDF and by 44 with our own method DC-FL. For TCPConnectScan it was 37 points more with DC-FL, while FedDF showed no clear direction. In the common classes there was no clear difference." (The owner's wording named both classes for both methods. TCPConnectScan with FedDF is +16.5, but two of five seeds point the other way.)
 
 **Safe (E4):** "No method gave the best balance in all settings. With IID data our own method DC-FL, which also uses trusted server data, most often kept the highest macro-F1 under attack."
 
-**Do not write:** "Server training protects in general", "DC-FL is the most robust method", "DC-FL is better than FedDF" (H2 compares each with ClusterFedAvg, not with each other), "rare classes are the reason" (we show where, not why), or anything on HSM from the HM numbers.
+**Do not write:** "Server training protects in general", "DC-FL is the most robust method", "DC-FL is better than FedDF" (H2 compares each with ClusterFedAvg, not with each other), "rare classes are the reason" (rarity is not the reason by itself, and we show where, not why), or anything on HSM from the HM numbers.
 
-**Place (proposed):** the HM table and one sentence on HSM in the H2 section. The E2 sentence beside it. HSM table, sizes, server decisions and the counts of E4 in the appendix. `fig_h2_images.png` and `fig_e2_classes.png` are candidates for Block 12.
+**Captions (owner):** `fig_e2_classes.png` says that the parts add up to the difference in macro-F1 and that ToN-IoT has only one rare class. `fig_h2_images.png` says "no claim" for open marks.
+
+**Place (proposed):** the HM table and one sentence on HSM, with the collapses, in the H2 section. The E2 sentence beside it. HSM table, sizes, server decisions and the counts of E4 in the appendix. `fig_h2_images.png` and `fig_e2_classes.png` are candidates for Block 12.
 
 - **IDS:** HM, random flip: same direction as ToN-IoT, opposite to 5G-NIDD. HSM: different for DC-FL (less damage in 6 of 23 comparisons on IDS, in none of 12 here). E4: same direction, no method is best and FedRolex is behind.
 
 ## Against the first reading (sections 1 to 3)
 
-- Message 5 ("helps, as on ToN-IoT"): the numbers agree. They hold for **random flip** in HM. For sign flip and Gaussian noise only DC-FL shows it. The message should name the attack.
+- Message 5 ("helps, as on ToN-IoT"): the numbers agree. They hold for **random flip** in HM. For sign flip and Gaussian noise only DC-FL shows it. The message names random flip in HM and the opposite result on 5G-NIDD (rule 12).
