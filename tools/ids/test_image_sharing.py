@@ -82,6 +82,9 @@ class Sharing(unittest.TestCase):
         for lines in page.values():
             self.assertEqual({q.count('|') for q in lines[1:]}, {lines[0].count('|')})
         self.assertIn('IDS, for the comparison only', said.getvalue())
+        with b.images(self.path) as runs:
+            lines = g.four(runs, r.Runs(self.ids))
+        self.assertEqual((len(lines), sum('31.5' in q for q in lines), sum('5G-NIDD |' in q for q in lines[2:])), (14, 1, 3))
         self.assertEqual(r.DATASETS, ('5g-nidd', 'ton-iot'))
 
 

@@ -16,8 +16,9 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 6. **Two scales.** For every macro-F1 comparison, H2 included, "more" or "less" carries a claim only if it is clear in the same direction in points and in percent of the clean score. The registered points always stay in the table. This rule was made **after** the results of Block 3 had been seen, and the paper must say so. The FedRolex rule applies on top. Source-to-target rates have one scale only.
 7. **Message 2 names its attacks:** random and sign flips. Gaussian noise is reported beside it as the exception.
 8. **Sizes beside the mean.** The mean of 22.7 (ClusterFedAvg, Fashion-MNIST, HSM, sign flip 10 %) always stands with its sizes: Small 15.3, Medium 46.0, Large 6.7.
-9. **No size is named as the most vulnerable without its method and its dataset.** Which size keeps the most differs between methods and datasets (Block 5).
+9. **No size is named as the most vulnerable without its method, its dataset and its measure.** Which size keeps the most differs between methods and datasets, and the size that keeps the most can also lose the most points (Block 5).
 10. **"89 of 116"** (rule 6) is not cited as a sign of robustness.
+11. **Message 4 (gap between the sizes)** uses 10 % sign flip for all four datasets. The table shows 10, 20 and 30 %, the frozen IDS numbers at 20 % stay, and for 5G-NIDD the value without the pair stands beside it. The paper says that 10 % was chosen **after** seeing the results, because the gap can be read there on all four. The larger gap is a gap in **damage**, not in the final score.
 
 ## 1. Collapse prediction (IMG-COLLAPSE-PREDICTION-v1, written 24 December)
 
@@ -1262,7 +1263,7 @@ IDS points are the frozen numbers. Their percent values are new and change none.
 | HeteroFL minus ClusterFedAvg, gap | **-27.2** [-44.4, -10.1] strong | -2.0 [-12.2, 8.2] | +0.3 [-6.4, 6.9] | -17.2 [-38.4, 4.1] |
 
 - The worst size and the gap are clear on all four, on both scales. HeteroFL helps the worst size on 5G-NIDD only.
-- The main number of IDS is at 20 %. It cannot be used for the images (see above). 10 % is the only share at which the gap can be read on all four. That 20 and 30 % would mostly be unreadable was written down before the run (Block 4 had shown the scores). The paper must say why it uses 10 % here.
+- The main number of IDS is at 20 %. It cannot be used for the images (see above). 10 % is the only share at which the gap can be read on all four. That 20 and 30 % would mostly be unreadable was written down before the run (Block 4 had shown the scores). Still, 10 % was chosen after seeing the results, and the paper says so (rule 11).
 
 ## The gap for every method
 
@@ -1393,15 +1394,18 @@ How often Small / Medium / Large comes first, over the finished seeds.
 ## What speaks against it, and sentences
 
 - The methods differ in more than sharing. In HeteroFL the shared part has 30 contributors, FedRolex moves its parts every round. ClusterFedAvg also changes how many clients and which data train one model.
+- **The gap does not show that the size is the cause (owner).** At 10 % the worst size of ClusterFedAvg changes with the seed on IDS (Small, Medium, Large: 1, 2, 2 on 5G-NIDD and 2, 1, 2 on ToN-IoT). On both image datasets it is Large in 4 of 5 seeds. Each size has its own ten clients, so the group and its data are mixed with the size. Followed up in Block 8 (F1 and F4).
+- **CIFAR-10 and Fashion-MNIST may not be two independent confirmations (owner).** The best size is the same on both in four of five seeds, the worst size in all five. Block 8 checks whether both use the same client split for the same seed.
+- **The larger gap is in the damage, not in the final score (owner).** In macro-F1 under attack at 10 % it is not clear on CIFAR-10 (+10.4 [-3.3, 24.0]) and not on 5G-NIDD (+29.3 [-0.2, 58.7]).
 - The worst size is chosen after the fact. HS is treated the same way, and there the gap is only 3.8 (CIFAR-10) and 5.9 (Fashion-MNIST) at 10 %.
-- CIFAR-10 is weaker than its label says. Small and Large of ClusterFedAvg are weak models without attack, so the gap cannot be shown without weak models. In macro-F1 under attack the larger gap is not clear there (+10.4 [-3.3, 24.0]).
+- CIFAR-10 is weaker than its label says. Small and Large of ClusterFedAvg are weak models without attack, so the gap cannot be shown without weak models.
 - **IDS:** separation in the same direction, on all four at 10 %. HeteroFL does not clearly lower the mean on either domain at 20 %. At 10 % it does so on 5G-NIDD (-7.7), and only there it helps the worst size.
 
 **Safe:** "With non-IID data and 10 % sign-flipping clients, the damage was more unequal between the sizes when each size was trained on its own ten clients than with FedAvg of the same sizes, on all four datasets. The gap between the best and the worst size was larger by 33.7 points on 5G-NIDD, 14.1 on ToN-IoT, 14.2 on CIFAR-10 and 37.8 on Fashion-MNIST. On the image datasets, sharing parts of the model as in HeteroFL did not clearly lower the mean damage in any non-IID setting."
 
-**Do not write:** "Sharing protects", "sharing spreads the poison" (a cause we did not test), "HeteroFL is fairer" (its sizes are more equally bad), "Large is the most vulnerable size", or "at 20 % separation widens the gap on CIFAR-10".
+**Do not write:** "the final scores differ more between the sizes" (say damage), "the size causes the gap", "sharing protects", "sharing spreads the poison" (a cause we did not test), "HeteroFL is fairer" (its sizes are more equally bad), "Large is the most vulnerable size", or "at 20 % separation widens the gap on CIFAR-10".
 
-**Place (proposed):** one sentence with the four gaps in the main text, as the explanation beside message 3. `fig_c6_images.png` and the tables in the appendix, because `fig_c5_images.png` already shows the sizes in the main text.
+**Place (agreed with the owner):** one sentence with the four gaps in the main text, as a detail of message 3. Not as its explanation, because it shows no cause. `fig_c6_images.png` and the tables in the appendix, because `fig_c5_images.png` already shows the sizes in the main text.
 
 ## Against the first reading (sections 1 to 3)
 

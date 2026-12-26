@@ -27,6 +27,7 @@ Is the second scale a test? (correction to Block 4) Percent is the mean over the
    and for every size, the arm has more damage and no higher clean score. A lower mean clean score alone is not enough. Counted again with this strict condition.
 Added after the first run: what is left with FedRolex over a whole rotation, rounds 129-192 (asked for in the brief and forgotten here); macro-F1 under
    attack of every single size against ClusterFedAvg; the IDS values for best and worst size and for the two methods with server training.
+Added after Block 5 (owner): the gap on all four datasets at 10, 20 and 30 %, and the best and worst size of ClusterFedAvg per seed.
 """
 import statistics as st
 import sys
@@ -244,6 +245,21 @@ def page(runs):
     return out
 
 
+WITHOUT_PAIR = {30: '+33.0, not clear', 20: '**+46.6** strong', 10: '**+31.5** [15.9, 47.1] strong'}       # 5G_PAIR_CHECK.md, 5G-NIDD without UDPFlood and Benign
+
+
+def four(images, ids):
+    """Message 4: the gap of ClusterFedAvg minus the gap of FedAvg, sign flip, all shares and all four datasets. Added after Block 5 (owner)."""
+    lines = ['| Sign flip | Dataset | Gap, points | Seeds 42, 211, 307, 509, 701 | in % of the clean score | Clear on both scales | Gap of macro-F1 under attack | 5G-NIDD without the pair, points |', '|---|---|---|---|---|---|---|---|']
+    for cell in SIGN:
+        for d, name, runs in [(q, b.NAMES[q], images) for q in b.DATASETS] + [('5g-nidd', '5G-NIDD', ids), ('ton-iot', 'ToN-IoT', ids)]:
+            x, y = (part(runs, d, 'HSM', 'separation', cell, 'gap', relative=q) for q in (False, True))
+            z = part(runs, d, 'HSM', 'separation', cell, 'gap of macro-F1 under attack')
+            word = 'collapsed runs' if None in x else 'yes' if h.holds(x, y) else 'no'
+            lines.append(f"| {cell[10:]} % | {name} | {k.cellof(x)} | {k.seeds(x)} | {k.cellof(y)} | {word} | {k.cellof(z)} | {WITHOUT_PAIR[int(cell[10:])] if d == '5g-nidd' else '-'} |")
+    return lines
+
+
 def per_size(runs, d, method, cell, z):
     """Macro-F1 under attack of one size, method minus ClusterFedAvg in HSM, five seeds."""
     x = [[runs.level(d, q, 'HSM', m, cell, z, by_evasion=False) for q in r.SEEDS] for m in (method, 'ClusterFedAvg')]
@@ -273,6 +289,12 @@ def main(argv=None):
         for name, lines in page(runs).items():
             print(f'\n## {name}')
             print('\n'.join(lines))
+        print('\n## message 4 on four datasets')
+        print('\n'.join(four(runs, r.Runs(ids))))
+        print('\nClusterFedAvg, sign flip 10 %: best and worst size per seed (by damage)')
+        for d, got in [(q, runs) for q in b.DATASETS] + [(q, r.Runs(ids)) for q in ('5g-nidd', 'ton-iot')]:
+            x = [sizes(got, d, q, 'HSM', 'ClusterFedAvg', 'sign_flip-10') for q in r.SEEDS]
+            print(f'  {d:14} best', *(r.SIZES[v.index(min(v))] for v in x), '| worst', *(r.SIZES[v.index(max(v))] for v in x))
     got = r.Runs(ids)
     print('\nIDS, for the comparison only (points are the frozen numbers, percent is new and changes none): HSM, sign flip')
     for cell in SIGN:
