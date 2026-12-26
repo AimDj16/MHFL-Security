@@ -1,6 +1,6 @@
 # Findings of the poisoning study
 
-**Last update: 25 December 2026.** One place for every result, to write the paper from. The IDS part is **frozen** (`IDS_FREEZE.md`). Images are running.
+**Last update: 26 December 2026.** One place for every result, to write the paper from. The IDS part is **frozen** (`IDS_FREEZE.md`). Images are running.
 
 Each finding says how it was obtained:
 - **Registered**: question, measure and rule were fixed before the results were opened.
@@ -16,10 +16,10 @@ Conditions: **HOM** (HOMO in the code) same data and same size; **HS** data diff
 
 Chosen by the owner on 24 December, to be confirmed with the images. Everything else is supporting or goes to the appendix. One page: `IDS_SUMMARY.md`. Letters: `CANDIDATE_CLAIMS.md`.
 
-1. **Non-IID data make sign flipping far more damaging** (A1). Registered secondary. ToN-IoT strong, 5G-NIDD moderate.
+1. **Non-IID data make sign flipping far more damaging** (A1). Registered secondary. ToN-IoT strong, 5G-NIDD moderate (weak without UDPFlood and Benign, section 3d).
 2. **With IID data, mixed model sizes add little** (B1). Registered main.
 3. **With non-IID data, one separate model per size can add much damage** (B3, with B4 and B5). Show the registered 30 % first, with no clear direction for ClusterFedAvg on 5G-NIDD. Then 20 %, labelled as exploratory emphasis: 5G-NIDD strong, ToN-IoT moderate.
-4. **That damage is very unequal between the sizes, and it can last** (C1, with C4 and F3). Exploratory. 5G-NIDD strong, ToN-IoT weak: always give both.
+4. **That damage is very unequal between the sizes, and it can last** (C1, with C4 and F3). Exploratory. 5G-NIDD strong, ToN-IoT weak: always give both. It rests on sign flip 20 %: at 30 % the gap on 5G-NIDD is weak, and not clear without UDPFlood and Benign (section 3d).
 5. **What server training does depends on the dataset** (D1, with D4). Registered main. With random flip 30 % in HM it helps on ToN-IoT and hurts on 5G-NIDD.
 
 Every registered H1 and H2 result is reported in full, also the weak and unclear ones (sections 5 and 9, `REGISTERED_H1_H2.md`).
@@ -217,6 +217,14 @@ All twelve attack settings, without the comparisons against FedRolex:
 - What speaks against a ranking: many comparisons, five seeds, shared runs between pairs, and collapsed runs in the hardest setting. The counts describe the results, they are no test. The shares of one attack are not independent.
 - Safe: "No method gave the best balance of clean macro-F1 and damage in all settings. FedRolex had the lowest clean macro-F1 and the most false alarms." Do not write: "DC-FL is the most robust method", or "FedDF is best".
 - Place: the figure is already in the main text (3b). One paragraph beside it, the count tables in the appendix. Tool: `tools/ids/ids_score.py`.
+
+## 3d. 5G-NIDD: UDPFlood and Benign differ only in Offset (correction, 26 December)
+
+**98 % of the UDPFlood rows of the development split (44,836 of 45,733) are equal to Benign rows in every feature except `Offset`**, the position in the recording file. One pattern holds 89 % of UDPFlood and 50 % of Benign. In the client training rows 73 % of UDPFlood and 57 % of Benign are shared in this way. Counted on the files our runs used. All numbers, limits and both versions of every result: `5G_PAIR_CHECK.md`.
+
+- **Affected:** everything on 5G-NIDD that uses the flip to Benign or the boosted flip (sections 4, 4b, 4c, 4d, 4f, 5, 9 and 10, claims A2 and D2). Give these with this limit. They support no main message.
+- **macro-F1 on 5G-NIDD:** always show it also without the two classes. Of 132 contrasts 119 keep their status. 13 change, 4 of them only because this table takes the rounds together.
+- **Not affected:** ToN-IoT (not counted for patterns of its own) and the images.
 
 ## 4. What heterogeneity does to each attack
 
@@ -646,7 +654,8 @@ Size models whose false alarms rise by 50 points or more, both datasets:
 - Sign flip 30 % in HS: all six are seed 701, three on each dataset. HS minus HOM is therefore +58.0 and +93.9 in that seed and near zero in most others: 17.3 -1.0 -1.0 0.3 58.0 (5G-NIDD) and 2.1 -0.1 -0.2 0.4 93.9 (ToN-IoT). No claim.
 
 - What speaks against it: (1) no detector was tested. (2) False alarms exist only for rounds 65-96. (3) The limits for "quiet" and "50 points" are choices. (4) On 5G-NIDD one clean model already misses many attacks (seed 509 Small in HOM and HM), so its attacked run looks better than the clean one. (5) Two of five HSM runs at 30 % on ToN-IoT collapsed and are missing.
-- Safe: "The flip to Benign increased missed attacks by 29 points with non-IID data on 5G-NIDD, without more false alarms and with a macro-F1 loss of 6 points. Sign flipping at 20 % with both kinds of heterogeneity made single model sizes call most normal traffic an attack." Do not write: "the attack is stealthy" without saying that no detector was tested, or "false alarms rise by 30 to 41 points" without the sizes.
+- **5G-NIDD: always add the limit of section 3d.** The rise is measured almost only on one traffic pattern that `Offset` alone separates from Benign.
+- Safe, with that limit: "The flip to Benign increased missed attacks by 29 points with non-IID data on 5G-NIDD, without more false alarms and with a macro-F1 loss of 6 points. Sign flipping at 20 % with both kinds of heterogeneity made single model sizes call most normal traffic an attack." Do not write: "the attack is stealthy" without saying that no detector was tested, or "false alarms rise by 30 to 41 points" without the sizes.
 - Place: figure and one paragraph in the main text, tables in the appendix. Tool: `tools/ids/ids_hidden.py`, `notebooks/ids_figure_hidden.ipynb`.
 
 ## 5. H1: mixed sizes against the same size (registered, reported in full)
@@ -848,7 +857,7 @@ To cross them anyway, the damage is predicted: the share of each class in a clie
 - **Distillation makes the sizes alike, not the clients.** With FedDF and DC-FL the choice of size matters far less (1.7 to 9.1 points), but two clients still differ by 15 to 27. This fits section 5b.
 
 - What speaks against it: (1) In HSM a size also stands for the ten clients that train together, so "size" is size and group in one. Neither the size alone (HS) nor the split alone (HM, sign flip 20 %: 0.3 points) gives a large effect, which points to the data inside the groups. It does not prove it. The same three groups with equal sizes would be needed, which we did not run. This is a limit of the study and is in no plan (owner, 24 December). (2) The three sizes are three widths of one architecture. Larger differences are not tested. (3) The HSM numbers are predicted. (4) Accuracy on own rows hides rare classes.
-- **5G-NIDD: the clients' own rows underrate the attack.** With flip to Benign 30 % in HS, honest clients that hold at least half UDPFlood lose 18.5 [4.2, 32.8] points on their own rows, while the recall lost on the development set would give 41.5 [20.0, 63.0]. Their UDPFlood rows are easier for the poisoned model than those of the development set. Why is not shown here. Client accuracy on 5G-NIDD must not be read as the missed-attack rate.
+- **5G-NIDD: the clients' own rows underrate the attack.** With flip to Benign 30 % in HS, honest clients that hold at least half UDPFlood lose 18.5 [4.2, 32.8] points on their own rows, while the recall lost on the development set would give 41.5 [20.0, 63.0]. Their UDPFlood rows are easier for the poisoned model than those of the development set. Why is not measured. A likely reason: fewer of the clients' UDPFlood rows look like Benign ones (73 % against 98 %, section 3d). Client accuracy on 5G-NIDD must not be read as the missed-attack rate.
 - Safe: "When all clients trained one common model size, the damage of a client depended on its data and hardly on the size: with 20 % sign flipping on ToN-IoT, two clients with the same size differed by 26 points of accuracy, one client with two sizes by 4." Do not write: "size does not matter", or that the data inside the size groups are the proven cause in HSM.
 - Place (owner, 24 December): one sentence in the main text where we say who pays, figure and tables in the appendix. Tool: `tools/ids/ids_who.py`, `notebooks/ids_figure_who.ipynb`.
 
@@ -1400,6 +1409,7 @@ Counted apart: 2,602 values of one configuration against its own clean run (1,33
 
 ## 14. What we must not claim
 
+- That the flip to Benign or the boosted flip hides attacks in general, from 5G-NIDD (section 3d).
 - That mixed sizes make no difference with non-IID data.
 - That the Large model causes the collapses.
 - That "no clear direction" means "no effect".
@@ -1444,6 +1454,7 @@ Counted apart: 2,602 values of one configuration against its own clean run (1,33
 | Size or data of a client, F3 | `tools/ids/ids_who.py` |
 | Number of comparisons and luck, A5 | `tools/ids/ids_luck.py` |
 | One-page summary | `docs/results/IDS_SUMMARY.md` |
+| 5G-NIDD with and without UDPFlood and Benign | `docs/results/5G_PAIR_CHECK.md`, `tools/ids/check_5g_pattern.py`, `tools/ids/ids_pair.py` |
 | What is frozen and what may still change | `docs/results/IDS_FREEZE.md` |
 | Lost classes, F4 | `tools/ids/ids_lost.py`; `--tables` writes `F4_CLASSES.md` |
 | Candidate claims (not the final table) | `docs/results/CANDIDATE_CLAIMS.md` |

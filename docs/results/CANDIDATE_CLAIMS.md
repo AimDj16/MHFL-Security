@@ -10,7 +10,7 @@ Strength: strong = clear in 5 of 5 repeats without one seed, moderate = 3 or 4, 
 | No. | Candidate claim | Label | 5G | ToN |
 |---|---|---|---|---|
 | A1 | Non-IID data greatly increase the damage of sign flipping: +27.0 and +39.3 at 30 % (4) | registered secondary | moderate | strong |
-| A2 | With non-IID data the flip to Benign makes the model miss 24.2 points more attack traffic, without more false alarms (4, 4f) | registered secondary; false alarms exploratory | strong | no clear direction |
+| A2 | With non-IID data the flip to Benign makes the model miss 24.2 points more attack traffic, without more false alarms (4, 4f). **Only with the limit of section 3d: measured almost only on one pattern** | registered secondary; false alarms exploratory | strong | no clear direction |
 | A3 | Damage from non-IID data is there from the first rounds: +14.1 and +24.2 in rounds 1-32, sign flip 30 % (4e) | exploratory | strong | strong |
 | A4 | With IID data and one model size, sign flipping at 30 % costs only about 3 points (2.8 and 3.4) (4) | registered secondary | strong | strong |
 

@@ -4,7 +4,7 @@
 
 | Message | The number (points, + is more damage) | Label |
 |:-------------------|:---------------------------------------|:-----------|
-| **1. Non-IID data make sign flipping far more damaging.** | Sign flip, 30 % attackers, FedAvg: **+39.3** [30.3, 48.4] on ToN-IoT (strong), **+27.0** [5.9, 48.1] on 5G-NIDD (moderate) | Registered secondary |
+| **1. Non-IID data make sign flipping far more damaging.** | Sign flip, 30 % attackers, FedAvg: **+39.3** [30.3, 48.4] on ToN-IoT (strong), **+27.0** [5.9, 48.1] on 5G-NIDD (moderate; +29.2 and weak without UDPFlood and Benign) | Registered secondary |
 | **2. With IID data, mixed model sizes add little.** | Three attacks, 30 % attackers: **5 of 18** comparisons are clear, all more damage, by 1.2 to 5.5 points. Four of the five are FedRolex, one HeteroFL, none ClusterFedAvg | Registered main |
 | **3. With non-IID data, one separate model per size can add much damage.** | Sign flip, extra damage of ClusterFedAvg over FedAvg. Registered 30 %: +13.8 [-10.7, 38.3] on 5G-NIDD, **no clear direction**; on ToN-IoT two of five runs collapsed. At 20 %: **+25.0** on 5G-NIDD (strong), **+20.6** on ToN-IoT (moderate) | Registered secondary; stressing 20 % is exploratory |
 | **4. That damage is very unequal between the sizes, and it can last.** | Sign flip 20 %, how much wider the gap between best and worst size is than with FedAvg: **+49.3** on 5G-NIDD (strong), **+31.3** on ToN-IoT (weak) | Exploratory |
@@ -15,6 +15,8 @@
 **Behind message 4.** A mean over the sizes can describe no real model. Long after a 30 % attack, 7 of 8 finished ClusterFedAvg runs still lose 10 points or more (two more collapsed), against 1 of 10 for FedAvg.
 
 **Behind message 5.** Distillation makes the sizes alike (gap 49 points smaller on 5G-NIDD), but it can also spread a loss to all of them (exploratory).
+
+**A limit of 5G-NIDD (26 December).** 98 % of its UDPFlood evaluation rows equal Benign rows in every feature except `Offset`, a position in the recording file. So the flip to Benign on 5G-NIDD supports no main message. Without the two classes, the numbers of messages 3 and 5 above keep their direction and are clear in the same places. The gap of message 4 at 20 % stays strong (+46.6). At 30 % it is no longer clear. Both versions: `5G_PAIR_CHECK.md`.
 
 **How much could be luck?** Of 30 registered main comparisons 11 are clear; luck alone would give about 1. Registered secondary: 221 of 2,670, luck 80. Exploratory: 1,498 of 6,331, luck 222. HM and HSM share seeds, data and attackers, so the comparisons are not independent. These are expected numbers, not significance tests.
 

@@ -25,4 +25,4 @@ The same measures, windows, limits and rules are used as for IDS, so that nothin
 
 | Date | What | Why |
 |---|---|---|
-| - | - | - |
+| 26 December | 5G-NIDD: UDPFlood and Benign are equal except for `Offset` in 98 % of the UDPFlood development rows. No number changed. The limit, a second macro-F1 without the two classes and the weaker wording for the size gap at 30 % were added (`5G_PAIR_CHECK.md`, FINDINGS 3d) | Found in WEAD-FL on 25 December, counted on our files on 26 December. Results had been read before |
