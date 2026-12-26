@@ -22,7 +22,7 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 12. **Message 5 (server training)** names random flip in HM, names the opposite result on 5G-NIDD, and gives the collapses in HSM beside it: sign flip 30 %, of ten runs each FedDF 8, DC-FL 5, ClusterFedAvg 1. Beside the counts stands: "We found no sign that their models grew faster (five seeds, wide intervals). They stopped at shorter models than ClusterFedAvg in the same dataset and seed in 12 of 13 cases." Not "did not grow faster", and not that the counts show no danger: under our registered rule these runs ended early more often, and that is a practical disadvantage of both methods, whatever the cause. It also says that the help of FedDF under random flip is gone after the attack (+2.1 strong on CIFAR-10 and +0.3 weak on Fashion-MNIST, slightly more damage than ClusterFedAvg), and that DC-FL then leaves the same as ClusterFedAvg.
 13. **Message 4 has two parts, each with its own numbers and attacker share.** "Unequal": the gap between the sizes at 10 %. "Can last": what remains at 20 %, with 10 % beside it. The same paragraph says that the image learning rate falls during training: both arms use the same schedule, so the comparison between them is fair, but the recovery time itself is not general.
 14. **Shared splits, in the main text in two sentences.** Method: all datasets, methods and attacks use the same five random draws for client sizes, attackers and splits, so comparisons inside a seed are paired. Limits: agreement across datasets is not independent confirmation of anything that depends on the split.
-15. **Choices made after seeing the results are named in the text for messages 3, 4 and 5.** Message 3 stresses 20 % although 30 % is registered. Message 4 uses 10 % for the gap. Message 5 names random flip.
+15. **Choices made after seeing the results are named in the text for messages 2, 3, 4 and 5.** Message 2 names random and sign flips (after the image results). Message 3 stresses 20 % although 30 % is registered. Message 4 uses 10 % for the gap (after the image results). Message 5 names random flip. For messages 3 and 5 the text adds: they were written down on 24 December, after IDS and before the image results were read, so the images repeat a choice made earlier, on the same five splits.
 16. **Message 2 never leaves FedRolex out silently.** First all 12 comparisons of random and sign flip on the images (10 clear, 8 with a claim), then the 8 without FedRolex (6 and 6).
 17. **The weak part of the registered main results goes in the limits:** the targeted-flip rate, clear in 4 of 10.
 
@@ -3520,7 +3520,7 @@ A claim is clear in points and in percent of the clean score, for FedRolex also 
 
 # Block 12 (I2): the five main messages on all four datasets
 
-Tool `tools/ids/image_messages.py` with `test_image_messages.py`. The definitions were pushed before the run. No new measure, window or limit: the tables put earlier contrasts side by side. Separate code computed 3,360 seed values again from the original files, and none differs. **Everything below is a proposal. The owner decides.**
+Tool `tools/ids/image_messages.py` with `test_image_messages.py`. The definitions were pushed before the run. No new measure, window or limit: the tables put earlier contrasts side by side. Separate code computed 3,360 seed values again from the original files, and none differs. **Accepted by the owner on 26 December, with the corrections written in below.** He checked the five messages independently on all four datasets. The rows without the 5G-NIDD pair were not recomputed this time.
 
 **How to read the tables.** Damage in points, rounds 65-96, positive is more damage. Bold is clear, bold scores are below 15 %. "Claim" means clear in the same direction in points and in percent of the clean score (rule 6). A FedRolex result on the images must also hold in rounds 33-96 (rule 1). In "macro-F1 under attack" the first score belongs to the first arm of the difference. "Without the pair" leaves out UDPFlood and Benign on 5G-NIDD. The percent scale is registered for the images only. On IDS it is exploratory, and new here outside message 3.
 
@@ -3568,7 +3568,7 @@ Where it does not hold (points; "no claim": not clear in percent):
 - **By dataset:** 5G-NIDD is the weakest case, moderate, and weak without the pair.
 - **By method:** only FedAvg is compared here. Clean scores already fall by 10.7 to 25.4 points on three datasets.
 - **Selection:** 30 % is registered. Sign flip was singled out after the IDS results.
-- **Abstract:** "Non-IID data made sign flipping far more damaging on all four datasets."
+- **Abstract (owner):** "With 30 % sign-flipping clients, non-IID data made the attack far more damaging to FedAvg on all four datasets."
 - **Results:** "With 30 % sign-flipping clients, FedAvg lost 27.0 points (5G-NIDD), 39.3 (ToN-IoT), 29.5 (CIFAR-10) and 65.8 (Fashion-MNIST) more macro-F1 with non-IID data than with IID data. The result on 5G-NIDD is the least stable (29.2 points without UDPFlood and Benign, weak)."
 
 ## Message 2: with IID data, mixed sizes change little under label and sign flips. Reword
@@ -3647,7 +3647,7 @@ Other shares, and Gaussian noise:
 - **FedRolex adds damage under sign flip on all four datasets** (+2.6, +4.1, +3.6, +6.6, all with a claim; 5G-NIDD without the pair +1.8 weak). Its clean model is 13 to 23 points below FedAvg.
 - **Where it does not hold: Gaussian noise on the images,** a registered main attack there: ClusterFedAvg +15.0 and +8.2, FedRolex +5.8 and +25.9, HeteroFL +6.0 and +2.9. On IDS Gaussian noise hardly hurts anything.
 - **Not in the table:** the targeted flips are measured as rates and counted apart (rule 4). FedRolex adds +6.7 points of rate on Fashion-MNIST.
-- **Selection:** random and sign flip were named after the image results showed the Gaussian exception. **This is a fourth message with a choice made after seeing the results,** beside messages 3, 4 and 5. I propose to say so in the text too.
+- **Selection:** random and sign flip were named after the image results showed the Gaussian exception. **This is a fourth message with a choice made after seeing the results,** beside messages 3, 4 and 5. The text says so (owner).
 - **Abstract:** "With IID data, mixed model sizes changed the damage of random and sign flips by less than 7 points; Gaussian noise on images was an exception."
 - **Results:** "Of the 12 image comparisons with random and sign flips at 30 %, 10 were clear and 8 also in percent of the clean score. Without FedRolex it was 6 of 8 in both. On the intrusion data 4 of 12 were clear, and 1 of 8 without FedRolex. All mean differences lie between -6.4 and +6.6 points. With Gaussian noise on the images mixed sizes cost up to 25.9 points more."
 
@@ -3699,11 +3699,11 @@ Other attacks and methods:
 - **Why reword.** At 20 % it is clear on all four datasets and on both scales. At 30 % it carries no claim on any: no clear direction on 5G-NIDD and CIFAR-10, collapsed runs on ToN-IoT and Fashion-MNIST (on ToN-IoT even the smallest possible value, +13.5, is clear but weak). On the images both arms are then below 15 %.
 - **By share:** at 10 % only on the images.
 - **By dataset:** CIFAR-10 is weak in points, rests on models that are weak without attack, and ends at 5.9 % macro-F1. In percent it is strong.
-- **By attack:** no such result for random flip (ToN-IoT +6.9 weak; CIFAR-10 -5.3, no claim) or Gaussian noise (only Fashion-MNIST +12.8).
+- **By attack:** random flip is not completely empty. There are small claims on ToN-IoT at 30 % (+6.9 weak) and on Fashion-MNIST at 20 and 10 % (+4.2 weak and +2.2 strong), and none elsewhere (CIFAR-10 -5.3 at 30 %, no claim). Gaussian noise: only Fashion-MNIST (+12.8 strong).
 - **By method:** HeteroFL points the same way at 20 % (+16.3 not clear, one run collapsed, +15.0 weak, +39.1 strong). So this is not special to separate models, and we do not know the cause.
 - **The gap was partly there before:** without attack ClusterFedAvg is already 16.5, 6.6, 18.2 and 11.9 points lower.
 - **Selection:** 20 % was stressed after the IDS results, although 30 % is registered. No claim at 30 % is about sign flip.
-- **Abstract:** "With non-IID data and 20 % sign-flipping clients, training one separate model per size cost 11 to 33 points more macro-F1 than FedAvg on all four datasets."
+- **Abstract (owner):** "With non-IID data and 20 % sign-flipping clients, training one separate model per size lost 11 to 33 points more macro-F1 than FedAvg of the same sizes on all four datasets."
 - **Results:** "At the registered 30 % there was no clear direction or runs collapsed. At 20 %, which we stress after seeing the results, ClusterFedAvg lost 25.0, 20.6, 10.8 and 33.0 points more than FedAvg of the same sizes (5G-NIDD, ToN-IoT, CIFAR-10, Fashion-MNIST). It started lower and ended at 42.3, 33.0, 5.9 and 9.4 % macro-F1."
 
 ## Message 4: the damage is unequal between the sizes, and it can last. Reword as two sentences
@@ -3782,7 +3782,7 @@ Other attacks:
 - **FedAvg at 30 %** also stays damaged in 3 and 4 of 5 image runs, on IDS in 1 and 0 of 5.
 - **The image learning rate falls,** so recovery times are not general (rule 13).
 - **Selection:** 10 % for the gap was chosen after the image results. The frozen IDS number is the one at 20 %.
-- **Abstract:** "This damage was very unequal between the model sizes and often remained long after the attack."
+- **Abstract (owner):** "The damage was very unequal between the model sizes, and in 16 of 20 runs with 20 % attackers at least 10 points remained long after the attack, against none with FedAvg." The 16 are 3, 3, 5 and 5 of five. The late rounds differ between IDS (225-256) and images (161-192).
 - **Results:** "At 10 %, chosen after seeing the results because the gap can be read there on all four datasets, the damage of the worst and the best size lay 33.7, 14.1, 14.2 and 37.8 points further apart than with FedAvg. At 20 %, 3 of 5 runs on each intrusion dataset and 5 of 5 on each image dataset still had at least 10 points of damage long after the attack, against none of 5 with FedAvg on every dataset."
 
 ## Message 5: what server training does depends on the dataset. Keep, name attack and condition
@@ -3856,11 +3856,11 @@ Other attacks and conditions:
 - **Why keep.** All eight results carry a claim. Three datasets point one way and 5G-NIDD the other. Without the pair 5G-NIDD becomes stronger, not weaker (FedDF +9.0, DC-FL +11.7, both strong).
 - **By attack:** for sign flip in HM the differences are at most 3.7 points. At 30 % DC-FL loses clearly less on the images and more on 5G-NIDD (weak). With Gaussian noise only DC-FL helps, on the images (-5.8 and -5.5).
 - **By condition:** with non-IID data no random-flip result at 30 % is clear. FedDF even loses more at 10 % sign flip on ToN-IoT (+12.1) and Fashion-MNIST (+19.6). DC-FL loses less at 20 % on ToN-IoT (-23.5 strong).
-- **After the attack** the help is gone. FedDF leaves 2.1 (CIFAR-10) and 0.3 points (Fashion-MNIST) more than ClusterFedAvg.
+- **After the attack** the help is gone. FedDF leaves 2.1 (CIFAR-10) and 0.3 points (Fashion-MNIST) more than ClusterFedAvg. On 5G-NIDD DC-FL still leaves 2.4 points more (weak).
 - **Collapses on the images at 30 % sign flip in HSM, of ten runs:** FedDF 8, DC-FL 5, ClusterFedAvg 1. On ToN-IoT it is 1, 1 and 2 of five, on 5G-NIDD none. We found no sign that their models grew faster (five seeds, wide intervals). They stopped at shorter models than ClusterFedAvg in the same dataset and seed in 12 of 13 cases. Ending early more often is a practical disadvantage.
 - **Not a like-for-like comparison:** both server methods use trusted data that ClusterFedAvg does not have.
 - **Selection:** random flip was named after the IDS results. It is one of the registered main attacks.
-- **Abstract:** "With IID data and random label flips, server-side training reduced the damage on three datasets and increased it on 5G-NIDD."
+- **Abstract (owner):** "With IID data and random label flips, server-side training with FedDF and with our own method DC-FL reduced the damage on three datasets and increased it on 5G-NIDD."
 - **Results:** "Against ClusterFedAvg, FedDF changed the damage by +6.4, -8.5, -3.5 and -8.5 points, and our own method DC-FL by +9.8, -4.1, -2.2 and -5.5 (5G-NIDD, ToN-IoT, CIFAR-10, Fashion-MNIST). With non-IID data and 30 % sign flip on the images, 8 of 10 FedDF runs and 5 of 10 DC-FL runs collapsed, against 1 of 10 with ClusterFedAvg."
 
 ## I2: what holds where
@@ -3917,7 +3917,7 @@ Clear results in the direction named. "Holds" for macro-F1 differences means a c
 | Wider gap between the sizes at 20 % | yes | yes, weak | points only | not clear |
 | Gaussian noise does no clear damage to FedAvg with IID data | yes | yes | no, +28.9 | no, +7.7 |
 | **Only on the images** | | | | |
-| Mixed sizes add damage with IID data under Gaussian noise, all three methods | no | no, ClusterFedAvg +0.2 | yes | yes |
+| Mixed sizes add damage with IID data under Gaussian noise, all three methods | no | ClusterFedAvg +0.2, clear but without practical meaning | yes | yes |
 | ClusterFedAvg adds damage in HSM already at 10 % sign flip | not clear | not clear | yes, weak | yes |
 | It leaves more damage already at 10 % | not clear | not clear | yes, weak | yes |
 | FedAvg in HS keeps damage after 30 % sign flip in most runs | 1 of 5 | 0 of 5 | 3 of 5 | 4 of 5 |
@@ -3935,7 +3935,7 @@ Clear results in the direction named. "Holds" for macro-F1 differences means a c
 
 "Not clear" never means "no effect". "Only on IDS" and "only on the images" describe these two datasets each, not the whole domain: classes, models, learning rate and number of rounds differ at the same time.
 
-## Main figures: at most four (proposal, nothing drawn)
+## Main figures: four (accepted by the owner, 26 December)
 
 | No. | Shows | Message | State |
 |---|---|---|---|
@@ -3944,7 +3944,7 @@ Clear results in the direction named. "Holds" for macro-F1 differences means a c
 | 3 | Left: gap between the sizes at 10 %, four datasets, single seeds. Right: damage over the rounds at 20 % for both arms, four datasets, with the end of the attack marked | 4 | New drawing from the parts of `fig_f_images.png` (a), `fig_g_images.png` and `fig_g2_recovery.png` |
 | 4 | FedDF and DC-FL minus ClusterFedAvg, HM, random flip 30 %, four datasets, 5G-NIDD with and without the pair. Beside it the collapsed runs at 30 % sign flip in HSM | 5 | New drawing. Replaces `fig_h2_images.png` in the main text |
 
-If only three fit, leave out figure 4: its eight numbers and the collapses fit in a small table. All other figures go to the appendix. `fig_c5_images.png` was planned for the main text beside message 3 (Block 4). With these four it would move to the appendix, because figure 3 already shows the sizes. **This changes an earlier decision of the owner and needs his yes.**
+If only three fit, leave out figure 4: its eight numbers and the collapses fit in a small table. All other figures go to the appendix. `fig_c5_images.png` was planned for the main text beside message 3 (Block 4). With these four it would move to the appendix, because figure 3 already shows the sizes. **The owner agreed: `fig_c5_images.png` goes to the appendix, and figure 4 stays a figure.** The three new ones are drawn after Block 13, in one style, readable at the journal's column width.
 
 ## Speaks against it
 
@@ -3953,3 +3953,141 @@ If only three fit, leave out figure 4: its eight numbers and the collapses fit i
 **Do not write:** "confirmed on four independent datasets", "mixed sizes have no effect with IID data", "server training protects", "mixed sizes lower the threshold for poisoning", or any mean over the four datasets.
 
 **IDS, one line.** Messages 1 and 3 (20 %): same direction. Message 2: same size, but clearer on the images, and Gaussian noise is different. Message 4: same at 10 % for the gap; what is left is the same at 20 %, except that ToN-IoT is not clear. Message 5: ToN-IoT the same, 5G-NIDD the opposite.
+
+# Block 13: what it means (J1, J3, J4) and the closing tables
+
+No new number was computed from our runs. IDS and images are covered together. Everything here is a proposal until the owner accepts it.
+
+## J1. Published work
+
+**How it was read.** Twelve papers. Passages and tables of eight were checked in the paper's own text (arXiv PDF): Fang, Tolpegin, Zawad, Sturluson, Park, Ferrag, Zhang 2025 (benchmark), Assumpcao. Four were read through an automatic summary of their full text: Roux, Yu, Cheng, Zhang 2025b. **Check a number of those four in the paper before it goes into ours.** "Not found" means: not in our searches of 26 December (web and a machine-learning paper index). It does not mean that it does not exist.
+
+| Message | Agrees | Disagrees | New, as far as we found |
+|---|---|---|---|
+| 1. Non-IID data, sign flip | [Fang et al. 2020](https://doi.org/10.48550/arXiv.1911.11815), [Ferrag et al. 2023](https://doi.org/10.48550/arXiv.2303.11745) | [Zhang et al. 2025](https://doi.org/10.48550/arXiv.2502.03801) in its text, not in its table. [Zawad et al. 2021](https://doi.org/10.48550/arXiv.2102.00655) for backdoors, in part | The same comparison on two domains, against a clean run of the same seed |
+| 2. Mixed sizes, IID data | **Not found** | [Park and Joe-Wong 2024](https://doi.org/10.48550/arXiv.2406.09877) argue the other way, with another comparison | The comparison with FedAvg of the same sizes |
+| 3. One model per size, non-IID | **Not found** | **Not found** | The result |
+| 4a. Unequal between sizes | **Not found** | **Not found** | The result |
+| 4b. Can last | [Assumpcao and Villas 2024](https://doi.org/10.48550/arXiv.2511.02797), in one sentence. [Tolpegin et al. 2020](https://doi.org/10.48550/arXiv.2007.08432) fit our IID result | **Not found** | That it goes with separate models and non-IID data |
+| 5. Server training | [Roux et al. 2025](https://doi.org/10.48550/arXiv.2402.12265), [Yu et al. 2024](https://doi.org/10.48550/arXiv.2401.17746) (it helps) | [Sturluson et al. 2021](https://doi.org/10.48550/arXiv.2112.01405) (it does not help) | Both directions in one study |
+
+**Message 1.**
+- [Fang et al. 2020](https://doi.org/10.48550/arXiv.1911.11815): on MNIST, with 100 clients and 20 attackers, the error of all attacks rises with the degree of non-IID data, except their own attacks on Krum. The error without attack rises too. They use robust aggregation rules, not plain averaging, and no sign flip.
+- [Ferrag et al. 2023](https://doi.org/10.48550/arXiv.2303.11745): intrusion detection, label poisoning. Accuracy falls from 94.93 to 85.98 % with IID data and from 94.18 to 30.04 % with non-IID data. This is the closest result to ours in the IDS domain, but 7 of 10 clients attack.
+- [Zhang et al. 2025](https://doi.org/10.48550/arXiv.2502.03801) write that sign flipping is **more** effective with IID data. Their own Table 4 does not show that. Taking the column without attack minus the sign-flip column, the loss is 45.4 (IID) and 51.4 (non-IID), 17.1 and 34.8 on MNIST, 16.9 and 18.1, 17.5 and 15.4 on CIFAR-10. So it is larger with non-IID data in three of four rows. The subtraction is ours. The values are means over many defences with a milder split (Dirichlet 0.5), so they do not measure an undefended system. **Cite both the sentence and the table.**
+- [Zawad et al. 2021](https://doi.org/10.48550/arXiv.2102.00655): a backdoor succeeds less often as heterogeneity grows, but the authors call heterogeneity more a curse than a help, because timing and disguise get easier. Another attack with another goal, so no contradiction.
+
+**Message 2.** [Park and Joe-Wong 2024](https://doi.org/10.48550/arXiv.2406.09877) say that mixed architectures are vulnerable because some weights are updated by few clients, and that an attacker can choose the largest model. They shuffle labels at 0, 1 and 20 % of the clients and compare mixed methods with each other. We found no FedAvg with one common size under attack in the paper, so it does not show that mixed sizes are worse than equal ones. In our study attackers are spread equally over the sizes, so every part of the model has the same share. That could be why we see little. We did not test it.
+
+**Message 3.** Nothing comparable found. [Cheng et al. 2021](https://doi.org/10.48550/arXiv.2110.11027) attack clients with different ResNets and find large losses for FedMD and FedGKT and small ones for their own method. They have no FedAvg of the same sizes and other attacks. [Zhang et al. 2025b](https://doi.org/10.48550/arXiv.2508.03579) name mixed architectures as a security problem, propose a defence, and do not report attack damage for equal against mixed models.
+
+**Message 4.** Nothing found on damage per model size. On recovery, [Tolpegin et al. 2020](https://doi.org/10.48550/arXiv.2007.08432) stop label flipping after round 75 on CIFAR-10 and Fashion-MNIST with IID data: the source recall returns quickly and the end result is about the same. This fits our 0 of 360 random-flip runs with 10 points left. [Assumpcao and Villas 2024](https://doi.org/10.48550/arXiv.2511.02797) write that training may fail to recover after a severe attack even after several rounds without one. Their system has 12 clients and one attacker, on synthetic data. They give no number for it.
+
+**Message 5. The published results point both ways, like ours.**
+- For: [Roux et al. 2025](https://doi.org/10.48550/arXiv.2402.12265) find distillation on shared predictions much more resilient than FedAvg, with IID data. Their clients send predictions and not models, so it is not FedDF. [Yu et al. 2024](https://doi.org/10.48550/arXiv.2401.17746) find FedDF the most resistant of three distillation methods on MNIST, also to label flipping. They have no FedAvg.
+- Against: [Sturluson et al. 2021](https://doi.org/10.48550/arXiv.2112.01405), MNIST, 30 clients, 10 of them flip labels: test error 17.3 % with FedAvg and 65.2 % with FedDF (IID data). The spread over seeds is very large (28.7 for FedDF). FedDF averages logits, and they find that a median works far better. All their attackers use the same wrong label, ours use random ones.
+
+**Safe sentence:** "Earlier work found stronger poisoning with non-IID data, and mixed results for server-side distillation. We found no study that compares poisoning damage between mixed model sizes and FedAvg of the same sizes, or that reports the damage for each model size." **Do not write:** "We are the first", or "contrary to the literature".
+
+**Still to read before citing (not used here):** "Practical Poisoning Attacks with Limited Byzantine Clients in Clustered Federated Learning" (Vo et al. 2025). Only the abstract was open. It is about clusters of clients and could matter for message 3.
+
+## J3. Practical advice
+
+Only what follows directly from a clear result. No defence was tested, so none of it is advice on how to protect a system.
+
+| Advice | Follows from | Limit |
+|---|---|---|
+| **Test poisoning with non-IID data, not only with IID data.** An IID test would miss most of the sign-flip damage | Message 1: +27.0 to +65.8 points, clear on all four | One non-IID level, 30 % attackers |
+| **Report the damage of every model size, not only the mean** | Message 4: wider gap by 14.1 to 37.8 points, strong on all four | ClusterFedAvg, sign flip 10 %, chosen after seeing the results |
+| **Before using one separate model per size on non-IID data, compare it under attack with FedAvg of the same sizes** | Message 3: +10.8 to +33.0 points at 20 %, clear on all four | Exploratory emphasis. HeteroFL points the same way, so we name no better method |
+| **Do not assume that the model recovers once the attackers are gone. Measure it** | Message 4: 10 points or more left in 3, 3, 5 and 5 of five runs, 0 of 5 with FedAvg everywhere | Late rounds only. The falling image learning rate slows recovery |
+| **Do not count on server training as protection. Test it on your own data** | Message 5: it helps on three datasets and hurts on 5G-NIDD, all eight on both scales | Random flip, IID data. FedDF and DC-FL only |
+| **Show the clean score, the damage and the score under attack together** | On IDS FedRolex loses clearly less in 11 comparisons, but its score under attack is clearly higher in only 2 and lower in 7 | A count, exploratory |
+
+**No advice follows on:** which method to choose, how many attackers are tolerable, which size to protect, or watching the length of the models (growth is exploratory, and no detector was tested).
+
+## J4. Limits, both domains
+
+| Limit | IDS | Images | What it means |
+|---|---|---|---|
+| **Same five draws** | yes | yes | Agreement across datasets is not independent confirmation of anything that depends on the split |
+| **Five seeds** | yes | yes | Wide intervals. "Not clear" is not "no effect" |
+| **Comparisons share runs** | yes | yes | Clear results cannot be counted as separate confirmations |
+| Model family | small networks with two hidden layers (ToN-IoT) or one (5G-NIDD) | ResNet-20 only | Nothing on other or mixed architectures. Sizes differ in width only |
+| Clients | 30, all take part in every round, ten per size | the same | No client sampling, no large federation |
+| Attackers | 10, 20, 30 %, equally many in each size | the same | Attackers gathered in one size were not tested. Three shares show no threshold |
+| Non-IID data | one level (Dirichlet 0.1), quite strong | the same | No statement on milder splits |
+| Attack time | rounds 1 to 96, from an untrained model | the same | No statement on late or repeated attacks |
+| Defence | none | none | Damage without protection. "Stealthy" cannot be claimed |
+| Server data | clean, trusted, unlabelled data for distillation, and validation data for DC-FL | the same | H2 compares methods with and without this help. DC-FL is our own method |
+| Evaluation | development data, reserved test set closed | development data | Final numbers may differ on unseen data |
+| Training | constant learning rate, 256 rounds; one local epoch on 5G-NIDD, five on ToN-IoT | falling learning rate, 192 rounds, two local epochs | Sizes of damage and recovery times cannot be compared between domains |
+| HSM and ClusterFedAvg | clients per model, their data and the size change together | the same | The cause of messages 3 and 4 is open |
+| Low scores | not at 20 % | under sign flip in HSM below 15 % at 20 and 30 % on average (ClusterFedAvg) | Points understate the damage there. Percent stands beside them |
+| **Weak part of the main results** | flips to Benign on 5G-NIDD rest mostly on one traffic pattern | the targeted-flip rate is clear in only 4 of 10 | Targeted attacks carry no main message |
+| Collapsed runs | 12 of 1,920 | 15 of 1,440 | They give no interval, so averages of finished runs look better than the method is |
+| Luck | 11 of 30 clear, about one by chance | 29 of 40, about two by chance | A rough guide only, because the comparisons are not independent |
+| 5G-NIDD | UDPFlood and Benign differ almost only in `Offset` | - | Macro-F1 is also given without the pair. There is no such value for the late rounds |
+| Not finished | HeteroFL and FedRolex low and high values on ToN-IoT | boosted flip, placement test | Not used in any message |
+
+**Five sentences for the paper (main text):** (1) the shared draws, (2) one non-IID level, 30 clients and one model family per domain, (3) attackers equally spread and no defence, (4) in HSM clients, data and size change together, so the cause is open, (5) the targeted-flip rate is the weak part of the registered results. The rest goes in a table in the appendix.
+
+## Claims table
+
+Order of datasets: 5G-NIDD, ToN-IoT, CIFAR-10, Fashion-MNIST. Points of macro-F1.
+
+| No. | Claim | Evidence | Label | Holds on | Strength |
+|---|---|---|---|---|---|
+| **1** | With 30 % sign-flipping clients, non-IID data make the attack far more damaging to FedAvg | +27.0, +39.3, +29.5, +65.8 | registered secondary | all four | moderate (weak without the pair), strong, strong, strong |
+| **2** | With IID data, mixed sizes change the damage of random and sign flips by less than 7 points. Exception: Gaussian noise on the images | means -6.4 to +6.6; clear 4 of 12 on IDS, 10 of 12 on images (8 with a claim) | registered main; naming the attacks exploratory | all four as "small" | mixed, see Block 12 |
+| **3** | With non-IID data and 20 % sign flip, one separate model per size loses more than FedAvg of the same sizes | +25.0, +20.6, +10.8, +33.0 | registered secondary; stressing 20 % exploratory. No claim at the registered 30 % | all four | strong, moderate, weak, strong |
+| **4a** | That damage is very unequal between the sizes (10 %) | gap +33.7, +14.1, +14.2, +37.8 | exploratory, 10 % chosen after the results | all four | strong on all |
+| **4b** | It can last (20 %) | 10 points or more left in 3, 3, 5, 5 of five, FedAvg 0 of 5 each. Difference +9.8, +16.4, +30.6, +42.4 | what is left: registered secondary; count exploratory | difference clear on three, not ToN-IoT | strong, not clear, strong, strong |
+| **5** | With IID data and random flip 30 %, server training helps on three datasets and hurts on 5G-NIDD | FedDF +6.4, -8.5, -3.5, -8.5. DC-FL (own method) +9.8, -4.1, -2.2, -5.5 | registered main; naming random flip exploratory | three one way, one the other | FedDF weak, then strong on three. DC-FL strong on all |
+| 6 | The two kinds cost more together than their sum, ClusterFedAvg, sign flip 20 % | +25.7, +20.4, +9.5, +32.5 | registered secondary; stressing 20 % exploratory | all four | strong, moderate, weak, strong |
+| 7 | FedRolex adds a little sign-flip damage with IID data, 30 % | +2.6, +4.1, +3.6, +6.6 | registered main | all four | moderate (weak without the pair), strong, strong, strong |
+| 8 | Runs collapse only with non-IID data, mixed sizes and sign flip | 0, 12, 6, 9 runs | registered rule, count | three, none on 5G-NIDD | count |
+
+Main claims use strong and moderate results. **CIFAR-10 in claim 3 is weak in points** (strong in percent), so "on all four datasets" always stands with the strengths. The same holds for the version of claim 1 without the pair.
+
+## The five claims that carry the paper, with their figure
+
+| Claim | Figure | State |
+|---|---|---|
+| 1 and 2, side by side: non-IID data change the damage much, mixed sizes alone little | Figure 1 | to be drawn |
+| 3: one separate model per size, 30 % beside 20 % | Figure 2, `fig_message3.png` | ready, to be matched in style |
+| 4: unequal, and it can last | Figure 3 | to be drawn |
+| 5: server training depends on the dataset, with the collapses | Figure 4 | to be drawn |
+
+**In one sentence:** model sizes alone changed the damage of flips little, but together with non-IID data they made it larger, unequal and longer lasting, and server training was no reliable help.
+
+## Results against our expectations
+
+Written expectations: `IDS-ANALYSIS-v1.json` (before the IDS results), the central question, and the collapse prediction.
+
+| Expected | Found |
+|---|---|
+| HeteroFL and FedRolex lose more, above all from the poisoned Large model (owner, H1) | **Partly.** FedRolex loses a little more under sign flip on all four. HeteroFL hardly, and under random flip on Fashion-MNIST it loses 6.4 points **less** |
+| The Small model pays, because more attackers reach its part (owner) | **Not in general.** With flips and IID data the differences are small and go both ways. With non-IID data the worst size changes with seed, method and dataset |
+| FedDF and DC-FL reduce the damage a little, because the server has clean data (owner, H2) | **Three datasets yes, opposite on 5G-NIDD.** And on the images both collapse more often than ClusterFedAvg in HSM (8 and 5 against 1 of ten) |
+| Validation protects DC-FL | **Not shown.** Random flip, HM, 5G-NIDD: 8.7 points more damage with it (one ablation, IDS only). No written prediction, it is what the method is built for |
+| Little change for label flips, more for sign flip (Claude) | Holds for data heterogeneity, mixed for sizes |
+| 30 % shows the effects best (registered share) | **Not in HSM.** On the images both arms are at the bottom, on ToN-IoT runs collapse. The clear results are at 10 and 20 % |
+| Gaussian noise does no harm (IDS pilot, one cell at 30 %) | True on IDS. **On the images it is one of the strongest attacks** (28.9 and 7.7 points with FedAvg and IID data) |
+| The size that explodes first can be predicted | Three of four seeds. Seed 42 was wrong, and "always Large" does as well |
+
+## What our data cannot answer
+
+1. **Why** separate models lose more: fewer clients per model, their data, or the size. They change together.
+2. Whether it matters **where the attackers sit**. They are always spread equally. (The placement test is not finished.)
+3. Whether there is a **threshold** in the attacker share.
+4. Whether the results hold for **other splits**, milder non-IID data, more clients or client sampling.
+5. Whether they hold for other or truly different **architectures**.
+6. Whether a **defence or a detector** would change them, or whether an attack would be noticed.
+7. Whether damage is **permanent**. We see 96 to 160 rounds after the attack.
+8. **Why** server training hurts on 5G-NIDD. We know in which classes (ICMPFlood, TCPConnectScan), not why.
+9. Why FedDF and DC-FL **stop earlier**. The BatchNorm reason is possible, not tested.
+10. What **targeted attacks** do in general. The rate is the weak part, and the boosted flip on the images is not complete.
+11. How the numbers look on the **reserved test set**. It is closed.
+
+**IDS, one line.** Published work: message 1 has a close IDS result ([Ferrag et al. 2023](https://doi.org/10.48550/arXiv.2303.11745)), the others have none that we found. The limits are the same in both domains, except the learning rate, the local epochs and the 5G-NIDD pair.
