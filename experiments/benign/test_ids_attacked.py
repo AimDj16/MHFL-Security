@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import ids_attacked as ia
 
-NAMES5G = ['Benign', 'ICMPFlood', 'UDPFlood', 'SYNFlood', 'x4', 'x5', 'x6', 'x7', 'x8']
+NAMES5G = ['Benign', 'ICMPFlood', 'UDPFlood', 'SYNFlood', 'HTTPFlood', 'x5', 'x6', 'x7', 'x8']
 WIDTHS = (np.random.default_rng([42, 90]).permutation(np.repeat([8, 16, 32], 10))).tolist()
 
 

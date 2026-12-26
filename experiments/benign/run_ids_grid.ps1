@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$As,
-    [ValidateSet('main','boost','dcfl')][string]$Part = 'main',
+    [ValidateSet('main','boost','dcfl','http')][string]$Part = 'main',
     [int]$Limit = 0,
     [ValidateRange(1,4)][int]$Workers = 1,
     [switch]$DryRun,
@@ -25,10 +25,10 @@ if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Use a clean MHFL-Security checkout'
 if (!$Python) { $Python = 'D:/Research/DataHub/.venv/Scripts/python.exe' }
 if (!(Test-Path -LiteralPath $Python -PathType Leaf)) { throw "Python not found: $Python" }
 $root = Join-Path $HOME 'MHFL-results'
-$common = @('run','--pc',$pc,'--part',$Part,'--root',$root,'--backup',('D:/ResearchData/MHFL-IDS-Backups/' + @{main='IDS-GRID-v1'; boost='IDS-BOOST-v1'; dcfl='IDS-DCFL-V0-v1'}[$Part]))
+$common = @('run','--pc',$pc,'--part',$Part,'--root',$root,'--backup',('D:/ResearchData/MHFL-IDS-Backups/' + @{main='IDS-GRID-v1'; boost='IDS-BOOST-v1'; dcfl='IDS-DCFL-V0-v1'; http='IDS-HTTPFLOOD-v1'}[$Part]))
 $cloud = Join-Path $HOME 'OneDrive - UWE Bristol/PhD/MHFL-Security/E6-IDS'
 if (Test-Path -LiteralPath $cloud -PathType Container) {
-    $common += @('--cloud',(Join-Path $cloud @{main='Grid-v1'; boost='Boost-v1'; dcfl='DcflV0-v1'}[$Part]))
+    $common += @('--cloud',(Join-Path $cloud @{main='Grid-v1'; boost='Boost-v1'; dcfl='DcflV0-v1'; http='HttpFlood-v1'}[$Part]))
 } else {
     Write-Host 'OneDrive folder not found. Results stay on this PC and D: and can be copied later.' -ForegroundColor Yellow
 }

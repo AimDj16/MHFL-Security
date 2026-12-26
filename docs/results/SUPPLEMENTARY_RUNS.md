@@ -1,6 +1,6 @@
 # Supplementary runs: proposal
 
-Written 24 December 2026. **Nothing here is approved or registered yet.** **Parked by the owner on 24 December.** We decide only when all findings, images included, are complete. The list below may then change. New results are analysed separately from the five main seeds.
+Written 24 December 2026. **Row 5 was approved by the owner on 26 December and is registered in `configs/studies/ids/IDS-HTTPFLOOD-v1.json`, with its predictions, before the first run.** Rows 1 to 4 are not approved: parked by the owner on 24 December, and the list may change. New results are analysed separately from the five main seeds.
 
 | Order | Runs | Claim it tests | Size |
 |---|---|---|---:|
@@ -8,7 +8,7 @@ Written 24 December 2026. **Nothing here is approved or registered yet.** **Park
 | 2 | **Five new seeds.** Both datasets, HS (FedAvg at three sizes) and HSM (ClusterFedAvg, HeteroFL): clean, sign flip 20 and 30 % | Mixed sizes make fewer attackers enough | 150 |
 | 3 | **A third IDS dataset**, for example CICIoT2023. HOM and HS (three sizes each), HM and HSM (two methods each): clean, sign flip 20 and 30 %, random flip 30 %, five seeds | The main message is not limited to two datasets | 200 |
 | 4 | **Milder non-IID data** (alpha 0.5). Both datasets, HS and HSM as in 2 | The effect grows with the level of non-IID data | 150 |
-| 5 | **Targeted flip HTTPFlood to Benign.** 5G-NIDD, 30 % attackers, all 16 configurations, five seeds. Clean runs exist | A targeted flip on 5G-NIDD that does not rest on the pair UDPFlood and Benign (`5G_PAIR_CHECK.md`). HTTPFlood shares 0.0 % of its rows with Benign | 80 |
+| 5 | **Targeted flip HTTPFlood to Benign.** 5G-NIDD, 30 % attackers, all 16 configurations, five seeds, plain and boosted. Clean runs exist | A targeted flip on 5G-NIDD that does not rest on the pair UDPFlood and Benign (`5G_PAIR_CHECK.md`). HTTPFlood shares 0.0 % of its rows with Benign | 160 |
 
 ## Rules
 - Write the prediction, the measure and what would refute it before the first run.

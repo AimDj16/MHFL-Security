@@ -265,6 +265,41 @@
           "target_name": "normal"
         }
       }
+    },
+    "label_httpflood": {
+      "role": "supplementary_targeted_attack",
+      "status": "REGISTERED_2026-12-26_BY_OWNER",
+      "record": "configs/studies/ids/IDS-HTTPFLOOD-v1.json",
+      "fraction": 1.0,
+      "levels": [
+        30
+      ],
+      "directions": {
+        "5g-nidd": {
+          "source_id": 4,
+          "source_name": "HTTPFlood",
+          "target_id": 0,
+          "target_name": "Benign"
+        }
+      }
+    },
+    "boosted_httpflood": {
+      "role": "supplementary_targeted_model_poisoning",
+      "status": "REGISTERED_2026-12-26_BY_OWNER",
+      "record": "configs/studies/ids/IDS-HTTPFLOOD-v1.json",
+      "fraction": 1.0,
+      "levels": [
+        30
+      ],
+      "directions": {
+        "5g-nidd": {
+          "source_id": 4,
+          "source_name": "HTTPFlood",
+          "target_id": 0,
+          "target_name": "Benign"
+        }
+      },
+      "factor": "1 / attacker share = 100 / percent"
     }
   },
   "environment_policy": {

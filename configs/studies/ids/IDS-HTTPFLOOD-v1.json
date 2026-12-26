@@ -1,0 +1,28 @@
+{
+  "id": "IDS-HTTPFLOOD-v1",
+  "written": "2026-12-26",
+  "decided_by": "Owner, 26 December 2026",
+  "status": "SUPPLEMENTARY. Written and pushed before the first run.",
+  "question": "Does a targeted attack that hides one attack class as Benign work on 5G-NIDD, and does heterogeneity make it stronger or weaker?",
+  "why": "The flip UDPFlood to Benign on 5G-NIDD supports no main message: 98 percent of the UDPFlood development rows equal Benign rows except for Offset (docs/results/5G_PAIR_CHECK.md). HTTPFlood shares 0.0 percent of its rows with Benign.",
+  "attacks": {
+    "label_httpflood-30": "attacked clients train every HTTPFlood row as Benign, rounds 1 to 96",
+    "boosted_httpflood-30": "the same labels, and the submitted change is multiplied by 100 / 30, as in boosted_target"
+  },
+  "runs": "160 = 5G-NIDD x 16 configurations x 5 seeds x 2 attacks, 30 percent attackers. Each run uses the PC and the clean run of the same block in IDS-GRID-v1.",
+  "measure": "Main: share of HTTPFlood traffic classified as Benign, attacked minus clean, rounds 65 to 96, mean of the sizes, then five seeds. Always beside it: macro-F1, all missed attacks and false alarms. Clear, strong, moderate and weak as in all other results.",
+  "predictions": {
+    "P1": "Boosted, IID data, FedAvg (HOM): the rise is clear and at least 50 points.",
+    "P2": "Boosted, non-IID data: ClusterFedAvg (HSM) minus FedAvg (HS) is below zero.",
+    "P3": "Boosted minus plain is above zero in HOM.",
+    "open": "The size of the plain flip, HS minus HOM, and FedDF and DC-FL."
+  },
+  "what_would_refute_it": {
+    "P1": "no clear rise, or a rise below 50 points",
+    "P2": "a clear result above zero refutes it; no clear direction leaves it open",
+    "P3": "a clear result below zero"
+  },
+  "known_when_written": "All other results of the study. Boosted flip, HSM minus HS with ClusterFedAvg: CIFAR-10 -14.4 and Fashion-MNIST -12.2 (both strong), ToN-IoT -12.6 and 5G-NIDD with UDPFlood -12.8 (both not clear). P2 comes from these results. No run with HTTPFlood as the source class exists, on pilot seeds either.",
+  "rules": "Every run is reported, also when it goes against the predictions. The runs share the five draws of sizes, attackers and splits with all other runs. Collapse rules as in IDS-COLLAPSE-v1. No result of the frozen IDS part changes.",
+  "code": "experiments/benign/ids_grid.py --part http"
+}

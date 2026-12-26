@@ -17,7 +17,7 @@ import ids_attacked as ia
 import ids_grid as g
 import ids_matrix as m
 
-NAMES = ['Benign', 'ICMPFlood', 'UDPFlood', 'SYNFlood', 'c4', 'c5', 'c6', 'c7', 'c8']
+NAMES = ['Benign', 'ICMPFlood', 'UDPFlood', 'SYNFlood', 'HTTPFlood', 'c5', 'c6', 'c7', 'c8']
 ROUNDS = 3
 
 
@@ -63,7 +63,7 @@ class Training(unittest.TestCase):
 
     def test_all_configurations_record_every_delivered_capacity(self):
         for condition, method in g.CONFIGS:
-            for cell in ('clean', 'gaussian-30', 'label_toward_benign-30', 'boosted_target-30'):
+            for cell in ('clean', 'gaussian-30', 'label_toward_benign-30', 'boosted_target-30', *g.HTTPFLOOD):
                 with self.subTest(condition=condition, method=method, cell=cell):
                     out = self.train(condition, method, cell)
                     with gzip.open(out / 'delivered.jsonl.gz', 'rt') as f:
@@ -80,7 +80,7 @@ class Training(unittest.TestCase):
             with self.subTest(condition=condition, method=method):
                 clean = np.load(self.train(condition, method, 'clean') / 'round-000.npz')
                 keys = [k for k in clean.files if k not in ('record', 'cpu', 'gpu')]
-                for cell in ('gaussian-30', 'label_toward_benign-30', 'boosted_target-30'):
+                for cell in ('gaussian-30', 'label_toward_benign-30', 'boosted_target-30', *g.HTTPFLOOD):
                     out = self.train(condition, method, cell)
                     start, end = np.load(out / 'round-000.npz'), np.load(out / 'round-001.npz')
                     self.assertTrue(all(np.array_equal(clean[k], start[k]) for k in keys))

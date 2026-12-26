@@ -59,5 +59,32 @@ class Boosting(unittest.TestCase):
         self.assertFalse(any(g.locked(REG, r) for r in extra))
 
 
+    def test_httpflood_to_benign(self):
+        labels = np.random.default_rng(1).integers(0, 9, 3000)
+        ids = np.array_split(np.random.default_rng(2).permutation(3000), 30)
+        names = ['Benign', 'ICMPFlood', 'UDPFlood', 'SYNFlood', 'HTTPFlood', 'SlowrateDoS', 'SYNScan', 'TCPConnectScan', 'UDPScan']
+        make = lambda cell, n=names: ia.build_attack(REG, '5g-nidd', 42, cell, [8, 16, 32] * 10, ids, labels, n)
+        old, plain, attack = make('label_toward_benign-30'), make('label_httpflood-30'), make('boosted_httpflood-30')
+        self.assertEqual((attack.members, attack.factor), (old.members, 100 / 30))              # the same attacked clients
+        mine = np.isin(np.arange(3000), np.concatenate([ids[i] for i in plain.members]))
+        want = np.where(mine & (labels == 4), 0, labels)                                         # only their HTTPFlood rows
+        for a in (plain, attack):
+            np.testing.assert_array_equal(a.training_labels(labels, 95), want)
+            np.testing.assert_array_equal(a.training_labels(labels, 96), labels)
+        self.assertNotIsInstance(plain, Boosted)
+        with self.assertRaisesRegex(ValueError, 'vocabulary'):
+            make('label_httpflood-30', names[::-1])
+        with self.assertRaises(Exception):
+            ia.build_attack(REG, 'ton-iot', 42, 'label_httpflood-30', [32, 64, 128] * 10, ids, labels, names)
+
+    def test_httpflood_grid(self):
+        main, extra = g.plan(REG), g.plan(REG, 'http')
+        block = lambda r: (r['pc'], r['dataset'], r['seed'], r['condition'], r['method'])
+        self.assertEqual((len(main), len(extra), len({g.name_of(r) for r in extra})), (1920, 160, 160))
+        self.assertTrue(all(sum(r['pc'] == p for r in extra) == 10 for p in g.PCS))
+        self.assertEqual({block(r) for r in extra}, {block(r) for r in main if r['dataset'] == '5g-nidd'})
+        self.assertFalse(any('httpflood' in r['cell'] for r in main) or any(g.locked(REG, r) for r in extra))
+
+
 if __name__ == '__main__':
     unittest.main()
