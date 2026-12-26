@@ -10,6 +10,9 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 
 1. **FedRolex.** The registered number for rounds 65-96 always stays in the table. A FedRolex result carries a claim only if it is also clear, in the same direction, over a whole rotation (rounds 33-96). Both numbers are always given.
 2. **Low scores.** Where macro-F1 under attack is below 15 %, the score stands beside the damage in every block.
+3. **Message 3** always shows four things together, for all four datasets: the gap without attack, the extra damage in points, the extra damage in percent of the clean score, and both scores under attack. The registered damage in points stays the main measure.
+4. **Two measures, two counts.** Macro-F1 results and source-to-target rates are never put into one count or one range.
+5. **Do the two kinds add up (C4)?** The same comparison is shown for the clean scores beside the damage.
 
 ## 1. Collapse prediction (IMG-COLLAPSE-PREDICTION-v1, written 24 December)
 
@@ -384,7 +387,7 @@ The targeted flip is made to raise the source-to-target rate, not to lower macro
 | HM | 1 of 12 | 6 of 12 | 5 of 12 |
 | HSM | **5 of 10** | 0 of 10 | 5 of 10 |
 
-**3. FedRolex against HeteroFL and ClusterFedAvg.** 62 complete comparisons. FedRolex loses clearly less in 15 (14 of them also over a whole rotation). Its macro-F1 under attack is clearly higher in **0**, clearly lower in 50. Eight of the 15 cases are sign flips in HSM. The four at 20 %:
+**3. FedRolex against HeteroFL and ClusterFedAvg.** 62 complete comparisons, with these two methods only (FedDF and DC-FL are not in them). FedRolex loses clearly less in 15 (14 of them also over a whole rotation). Its macro-F1 under attack is clearly higher in **0**, clearly lower in 50. Eight of the 15 cases are sign flips in HSM. The four at 20 %:
 
 | HSM, FedRolex minus | Attack | Dataset | Damage, 65-96 | Damage, 33-96 | Macro-F1 under attack, both |
 |---|---|---|---:|---:|---:|
