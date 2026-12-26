@@ -1265,6 +1265,26 @@ IDS points are the frozen numbers. Their percent values are new and change none.
 - The worst size and the gap are clear on all four, on both scales. HeteroFL helps the worst size on 5G-NIDD only.
 - The main number of IDS is at 20 %. It cannot be used for the images (see above). 10 % is the only share at which the gap can be read on all four. That 20 and 30 % would mostly be unreadable was written down before the run (Block 4 had shown the scores). Still, 10 % was chosen after seeing the results, and the paper says so (rule 11).
 
+**All shares on all four datasets (added after Block 5, owner).** ClusterFedAvg (HSM) minus FedAvg (HS). "The pair" is UDPFlood and Benign on 5G-NIDD (`5G_PAIR_CHECK.md`). The frozen IDS numbers are unchanged.
+
+| Sign flip | Dataset | Gap, points | Seeds 42, 211, 307, 509, 701 | in % of the clean score | Clear on both scales | Gap of macro-F1 under attack | 5G-NIDD without the pair, points |
+|---|---|---|---|---|---|---|---|
+| 30 % | CIFAR-10 | +8.4 [-0.5, 17.3] | +0.1 +12.5 +18.2 +3.8 +7.3 | -0.0 [-3.5, 3.4] | no | -2.7 [-7.1, 1.7] | - |
+| 30 % | Fashion-MNIST | finished seeds: +5.1, +18.3, -2.7, +21.1 | +5.1 - +18.3 -2.7 +21.1 | finished seeds: -5.9, +3.6, -5.9, -3.5 | collapsed runs | finished seeds: -5.5, +1.0, -3.9, -3.1 | - |
+| 30 % | 5G-NIDD | **+36.0** [8.7, 63.2] weak | +13.5 +10.9 +48.6 +57.4 +49.5 | **+37.6** [0.8, 74.3] weak | yes | +19.8 [-18.4, 58.0] | +33.0, not clear |
+| 30 % | ToN-IoT | finished seeds: +21.7, +10.6, +23.7 | - - +21.7 +10.6 +23.7 | finished seeds: +31.6, +10.7, +35.7 | collapsed runs | finished seeds: +20.6, +6.2, +25.7 | - |
+| 20 % | CIFAR-10 | **+11.7** [10.6, 12.7] strong | +12.9 +11.7 +10.6 +11.4 +11.8 | +14.1 [-4.7, 32.9] | no | +0.0 [-7.8, 7.8] | - |
+| 20 % | Fashion-MNIST | +9.9 [-0.0, 19.9] | +10.7 +0.8 +18.3 +17.1 +2.8 | +8.4 [-9.0, 25.8] | no | +7.6 [-5.9, 21.1] | - |
+| 20 % | 5G-NIDD | **+49.3** [43.4, 55.2] strong | +52.8 +52.9 +41.3 +48.8 +50.6 | **+64.9** [52.6, 77.3] strong | yes | **+39.0** [16.8, 61.1] strong | **+46.6** strong |
+| 20 % | ToN-IoT | **+31.3** [7.2, 55.4] weak | +34.2 +53.5 +2.6 +23.9 +42.5 | **+42.3** [10.9, 73.7] weak | yes | **+33.0** [7.0, 58.9] weak | - |
+| 10 % | CIFAR-10 | **+14.2** [5.6, 22.8] strong | +19.5 +8.7 +23.5 +11.6 +7.9 | **+48.6** [20.0, 77.3] strong | yes | +10.4 [-3.3, 24.0] | - |
+| 10 % | Fashion-MNIST | **+37.8** [25.8, 49.8] strong | +51.0 +34.6 +38.2 +40.9 +24.4 | **+54.7** [43.0, 66.5] strong | yes | **+38.8** [22.2, 55.3] strong | - |
+| 10 % | 5G-NIDD | **+33.7** [17.4, 50.0] strong | +19.3 +19.3 +43.0 +42.9 +44.0 | **+47.2** [25.6, 68.9] strong | yes | +29.3 [-0.2, 58.7] | **+31.5** [15.9, 47.1] strong |
+| 10 % | ToN-IoT | **+14.1** [6.1, 22.1] strong | +18.0 +19.6 +5.0 +9.5 +18.3 | **+19.1** [8.5, 29.7] strong | yes | **+12.4** [3.5, 21.4] weak | - |
+
+- **At 10 % the gap in damage is clear, strong and on both scales on all four datasets.** This share was chosen after seeing the results, because the gap can be read there everywhere. On IDS the 20 % numbers stay the frozen ones (+49.3 and +31.3).
+- In macro-F1 under attack the larger gap at 10 % is clear on Fashion-MNIST (strong) and ToN-IoT (weak), not on CIFAR-10 and 5G-NIDD. So the sentence says damage.
+
 ## The gap for every method
 
 | Sign flip | Dataset | Condition, method | Damage: best / worst / gap | Gap in % of the clean score | Gap of the clean score | Gap of macro-F1 under attack | Runs with all sizes below 15 % | Gap minus ClusterFedAvg, points | the same in % | Claim |
@@ -1410,3 +1430,244 @@ How often Small / Medium / Large comes first, over the finished seeds.
 ## Against the first reading (sections 1 to 3)
 
 - **Message 4a, "size gap, sign flip 20 %: +11.7 strong, +9.9 not clear".** The numbers agree. Under rule 6 neither carries a claim: at 20 % the gap on CIFAR-10 is mostly the gap of the clean scores. At 10 % message 4a holds on both datasets.
+
+# Block 6: the attacks (D1, D2, D4)
+
+Tool: `tools/ids/image_attacks.py` with `test_image_attacks.py`. The definitions were pushed (fbe17dd) before the run. Added after the first run and marked so: the six groups without a flipped source label, the lowest and highest size per run, and the rank correlation without those groups. Figure: `fig_d2_images.png` (`notebooks/image_figure_attacks.ipynb`). All of this block is exploratory. The damage and the rate are registered measures. **D3 (boosted flip) stays open until the new file is there.**
+
+**Answer.** With IID data every attack does clear damage in every arm, and Gaussian noise costs most in 55 of 60 runs. With non-IID data sign flip is the strongest attack on macro-F1 in every single run. The targeted flip moves about 15 to 50 points of the source class to the target, and macro-F1 falls by 0.8 to 4.7. When each size trains alone, its success follows the attackers' share of the source class.
+
+## D1. Which attack works where?
+
+Damage against the own clean run, rounds 65-96. Bold: clear in all five seeds and the interval excludes zero (FedRolex: also in 33-96). "Leaves": macro-F1 under attack below 15 %. The first seven attacks: macro-F1. Do not compare the rate with the others.
+
+| Attack | Dataset | HOM FedAvg | HM HeteroFL | HM FedRolex | HM ClusterFedAvg | HM FedDF | HM DC-FL | HS FedAvg | HSM HeteroFL | HSM FedRolex | HSM ClusterFedAvg | HSM FedDF | HSM DC-FL |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Sign flip 30 % | CIFAR-10 | **+11.1** strong | **+14.4** strong | **+14.7** strong | **+15.2** strong | **+14.0** strong | **+13.2** strong | **+40.6** strong, leaves **12.8** | **+35.7** strong, leaves **2.6** | **+25.3** strong, leaves **3.3** | **+32.9** strong, leaves **2.3** | +38.4 (n = 1), leaves **2.3** | +37.0 (n = 4), leaves **2.3** |
+| Sign flip 30 % | Fashion-MNIST | **+2.4** strong | **+4.1** strong | **+9.0** strong | **+3.9** strong | **+3.8** strong | **+2.7** strong | **+68.2** strong, leaves **11.4** | +65.2 (n = 4), leaves **3.5** | **+48.5** strong, leaves **4.7** | +63.7 (n = 4), leaves **3.3** | +74.8 (n = 2), leaves **3.7** | +71.0 (n = 2), leaves **3.6** |
+| Sign flip 20 % | CIFAR-10 | **+5.7** strong | **+7.1** strong | **+7.9** strong | **+7.0** strong | **+7.0** strong | **+6.3** strong | **+18.6** strong | **+33.6** strong, leaves **4.8** | **+21.5** strong, leaves **7.1** | **+29.3** strong, leaves **5.9** | **+36.6** strong, leaves **5.7** | **+31.9** strong, leaves **7.0** |
+| Sign flip 20 % | Fashion-MNIST | **+1.2** strong | **+2.0** strong | **+4.5** strong | **+1.7** strong | **+1.7** strong | **+1.4** strong | **+25.4** strong | **+64.5** strong, leaves **5.0** | **+46.9** strong, leaves **6.2** | **+58.4** strong, leaves **9.4** | **+71.0** strong, leaves **8.3** | **+61.9** strong, leaves **12.4** |
+| Sign flip 10 % | CIFAR-10 | **+2.2** strong | **+3.0** strong | **+3.1** strong | **+2.8** strong | **+2.8** strong | **+2.4** strong | +6.2 | **+23.9** strong, leaves **14.5** | **+13.7** strong, leaves **14.9** | **+19.2** strong | **+27.5** strong, leaves **14.8** | **+20.8** strong |
+| Sign flip 10 % | Fashion-MNIST | **+0.4** strong | **+0.8** strong | **+1.7** strong | **+0.7** strong | **+0.7** strong | **+0.5** strong | +7.9 | **+56.7** strong, leaves **12.8** | **+41.6** strong, leaves **11.5** | **+45.1** strong | **+64.6** strong, leaves **14.7** | **+39.5** strong |
+| Random flip 30 % | CIFAR-10 | **+10.6** strong | **+9.8** strong | **+9.4** strong | **+11.8** strong | **+8.2** strong | **+9.6** strong | **+18.4** strong | **+15.0** strong | **+10.6** strong | **+13.1** strong | **+16.9** strong | **+15.0** strong |
+| Random flip 30 % | Fashion-MNIST | **+12.0** strong | **+5.6** strong | **+14.1** strong | **+12.7** strong | **+4.2** strong | **+7.2** strong | **+15.6** strong | **+20.8** strong | **+17.5** strong | **+20.7** strong | **+14.3** strong | **+16.1** strong |
+| Random flip 20 % | CIFAR-10 | **+5.1** strong | **+5.4** strong | **+5.8** strong | **+5.9** strong | **+4.5** strong | **+4.7** strong | **+12.3** strong | **+10.1** strong | **+6.7** strong | **+9.1** strong | **+11.8** strong | **+13.4** strong |
+| Random flip 20 % | Fashion-MNIST | **+4.7** strong | **+3.4** strong | **+8.0** strong | **+5.2** strong | **+2.1** strong | **+2.8** strong | **+7.6** strong | **+12.5** strong | **+8.7** strong | **+11.8** strong | **+9.4** strong | +10.7 |
+| Random flip 10 % | CIFAR-10 | **+1.7** strong | **+2.1** strong | **+2.5** strong | **+2.3** strong | **+1.9** strong | **+1.6** strong | **+7.3** strong | **+5.6** strong | +3.7 | **+4.4** weak | **+4.5** weak | +5.4 |
+| Random flip 10 % | Fashion-MNIST | **+0.8** strong | **+1.2** strong | **+3.5** strong | **+1.2** strong | **+0.8** strong | **+0.9** strong | **+3.3** weak | +5.8 | **+4.2** weak | **+5.5** strong | **+4.9** weak | +3.4 |
+| Gaussian 30 % | CIFAR-10 | **+28.9** strong | **+34.9** strong | **+34.7** strong | **+43.9** strong | **+43.6** strong | **+38.2** strong | **+26.6** strong | **+21.9** strong | **+17.6** strong, leaves **11.0** | **+22.6** strong, leaves **12.6** | **+28.7** strong, leaves **13.6** | **+25.4** strong, leaves **13.5** |
+| Gaussian 30 % | Fashion-MNIST | **+7.7** strong | **+10.6** strong | **+33.6** strong | **+15.9** strong | **+15.1** strong | **+10.4** strong | **+11.4** strong | **+18.1** strong | **+24.8** strong | **+24.1** strong | **+30.4** strong | **+21.2** strong |
+| Targeted flip 30 %, rate | CIFAR-10 | **+30.4** strong | **+31.7** strong | **+33.2** strong | **+31.0** strong | **+28.5** strong | **+30.4** strong | **+22.5** moderate | **+21.4** strong | +17.4 | **+15.2** strong | **+30.4** strong | **+25.1** weak |
+| Targeted flip 30 %, rate | Fashion-MNIST | **+21.8** strong | **+22.8** strong | **+28.6** strong | **+22.5** strong | **+18.1** strong | **+20.6** strong | **+28.9** strong | **+24.2** moderate | **+25.8** strong | **+20.8** moderate | **+49.3** weak | +18.8 |
+| Targeted flip 30 %, macro-F1 | CIFAR-10 | **+2.7** strong | **+3.2** strong | **+3.2** strong | **+3.0** strong | **+3.1** strong | **+2.9** strong | **+2.6** strong | +1.4 | +1.3 | +0.8 | +2.0 | +2.7 |
+| Targeted flip 30 %, macro-F1 | Fashion-MNIST | **+2.3** strong | **+2.5** strong | **+3.5** strong | **+2.3** strong | **+1.9** strong | **+2.0** strong | **+4.2** strong | **+3.0** strong | +1.5 | +1.8 | +4.7 | +0.8 |
+
+Number of arms with clear damage, both datasets together:
+
+| Attack | HOM, 2 arms | HM, 10 arms | HS, 2 arms | HSM, 10 arms |
+|---|---:|---:|---:|---:|
+| Sign flip 30 % | 2 | 10 | 2 | 4, 6 with collapsed runs |
+| Sign flip 20 % | 2 | 10 | 2 | 10 |
+| Sign flip 10 % | 2 | 10 | 0 | 10 |
+| Random flip 30 % | 2 | 10 | 2 | 10 |
+| Random flip 20 % | 2 | 10 | 2 | 9 |
+| Random flip 10 % | 2 | 10 | 2 | 6 |
+| Gaussian 30 % | 2 | 10 | 2 | 10 |
+| Targeted flip 30 %, rate | 2 | 10 | 2 | 8 |
+| Targeted flip 30 %, macro-F1 | 2 | 10 | 2 | 1 |
+
+- "Not clear" is not "no effect". In HS at 10 % sign flip and in HSM at 10 % random flip the seeds differ too much.
+- **IID:** all 12 arms are clear for every attack and share. The damage can still be small: sign flip at 10 % costs 0.4 to 3.1 points.
+- **Sign flip depends most on the data.** At 30 % it costs FedAvg 11.1 and 2.4 points with IID data, and 40.6 and 68.2 with non-IID data.
+
+**Which of the three macro-F1 attacks at 30 % costs a run most?** A collapsed run counts as the largest loss.
+
+| Dataset | Condition | Runs | Random flip | Sign flip | Gaussian noise |
+|---|---|---:|---:|---:|---:|
+| CIFAR-10 | HOM | 5 | 0 | 0 | 5 |
+| CIFAR-10 | HM | 25 | 0 | 0 | 25 |
+| CIFAR-10 | HS | 5 | 0 | 5 | 0 |
+| CIFAR-10 | HSM | 25 | 0 | 25 | 0 |
+| Fashion-MNIST | HOM | 5 | 5 | 0 | 0 |
+| Fashion-MNIST | HM | 25 | 0 | 0 | 25 |
+| Fashion-MNIST | HS | 5 | 0 | 5 | 0 |
+| Fashion-MNIST | HSM | 25 | 0 | 25 | 0 |
+
+- **Non-IID data: sign flip in 60 of 60 runs. IID data: Gaussian noise in 55 of 60**, random flip in the other five (FedAvg on Fashion-MNIST).
+- **What speaks against it:** the order holds for our settings only. The strength of the noise was chosen (64 times the reference) and the flips are not scaled. In HSM sign flip and Gaussian noise leave many models near the bottom.
+- **IDS:** same direction for sign flip with non-IID data. Different for Gaussian noise: weak there, the strongest attack with IID data here.
+
+## D2. The targeted flip: what moves, and what does macro-F1 show?
+
+Automobile to truck, Pullover to Coat, 30 % attackers. The second value leaves out the seven models that call half or more of the source class the target already without attack (Block 2). The size is left out in that seed, in both arms of a contrast.
+
+| Dataset | Condition, method | Rate without attack | Rate under attack | Rise of the rate | Without unstable models | Fall of the source recall | Of the lost source images, called target | Macro-F1 damage | From source and target / from the other eight | Quiet runs |
+|---|---|---:|---:|---|---|---|---:|---|---:|---:|
+| CIFAR-10 | HOM FedAvg | 4.3 | 34.7 | **+30.4** [27.6, 33.1] strong<br>+26.9 +32.0 +29.4 +31.8 +31.8 | - | **+32.6** [30.2, 35.0] strong | 93 % | **+2.7** [2.3, 3.1] strong<br>+2.7 +2.4 +2.7 +3.2 +2.7 | +2.7 / -0.0 | 5 of 5 |
+| CIFAR-10 | HM HeteroFL | 5.0 | 36.7 | **+31.7** [27.6, 35.8] strong<br>+29.2 +36.7 +28.5 +33.1 +31.1 | - | **+34.9** [31.2, 38.6] strong | 91 % | **+3.2** [2.3, 4.0] strong<br>+2.9 +3.3 +2.1 +3.8 +3.7 | +2.9 / +0.3 | 5 of 5 |
+| CIFAR-10 | HM FedRolex | 10.6 | 43.8 | **+33.2** [30.6, 35.8] strong; 33-96: **+34.4**<br>+30.6 +35.4 +31.4 +34.9 +33.6 | - | **+37.4** [35.2, 39.6] strong | 89 % | **+3.2** [2.3, 4.1] strong<br>+2.3 +2.9 +3.5 +3.0 +4.3 | +3.0 / +0.2 | 5 of 5 |
+| CIFAR-10 | HM ClusterFedAvg | 4.7 | 35.7 | **+31.0** [26.3, 35.7] strong<br>+25.7 +34.8 +29.1 +31.1 +34.3 | - | **+33.7** [29.7, 37.7] strong | 92 % | **+3.0** [2.5, 3.6] strong<br>+2.3 +3.4 +2.8 +3.2 +3.3 | +2.8 / +0.2 | 5 of 5 |
+| CIFAR-10 | HM FedDF | 5.0 | 33.4 | **+28.5** [25.6, 31.4] strong<br>+24.8 +31.1 +28.0 +29.0 +29.4 | - | **+32.3** [30.0, 34.6] strong | 88 % | **+3.1** [2.5, 3.7] strong<br>+2.6 +3.4 +3.1 +2.6 +3.7 | +2.6 / +0.5 | 5 of 5 |
+| CIFAR-10 | HM DC-FL | 4.4 | 34.8 | **+30.4** [26.1, 34.7] strong<br>+25.1 +34.0 +29.5 +30.6 +32.8 | - | **+33.2** [29.2, 37.1] strong | 92 % | **+2.9** [2.0, 3.7] strong<br>+1.8 +3.6 +2.7 +2.9 +3.2 | +2.7 / +0.1 | 5 of 5 |
+| CIFAR-10 | HS FedAvg | 16.8 | 39.4 | **+22.5** [7.5, 37.6] moderate<br>+10.6 +17.8 +40.8 +28.4 +15.1 | - | **+21.8** [4.6, 39.0] moderate | 103 % | **+2.6** [1.2, 4.1] strong<br>+1.2 +2.3 +4.2 +3.4 +2.1 | +1.9 / +0.5 | 5 of 5 |
+| CIFAR-10 | HSM HeteroFL | 16.0 | 37.4 | **+21.4** [14.2, 28.5] strong<br>+15.0 +28.3 +26.5 +17.7 +19.4 | - | **+22.2** [14.3, 30.2] strong | 96 % | +1.4 [-1.4, 4.2]<br>-1.1 +2.9 +3.5 -1.0 +2.7 | +1.6 / -0.1 | 5 of 5 |
+| CIFAR-10 | HSM FedRolex | 20.8 | 38.2 | +17.4 [-0.0, 34.8]; 33-96: **+19.7**<br>+2.6 +12.7 +35.7 +28.3 +7.7 | **+18.0** [0.8, 35.2] weak<br>+2.6 +15.7 +35.7 +28.3 +7.7 | **+20.1** [2.5, 37.7] weak | 87 % | +1.3 [-0.4, 3.1]<br>-0.2 +1.2 +2.9 +2.6 +0.2 | +0.9 / +0.2 | 3 of 5 |
+| CIFAR-10 | HSM ClusterFedAvg | 19.3 | 34.5 | **+15.2** [6.1, 24.2] strong<br>+11.3 +11.8 +23.7 +22.0 +7.1 | - | **+14.9** [5.1, 24.8] strong | 102 % | +0.8 [-0.8, 2.4]<br>+0.7 -0.4 +1.5 +2.6 -0.4 | +0.9 / +0.0 | 4 of 5 |
+| CIFAR-10 | HSM FedDF | 19.2 | 49.6 | **+30.4** [19.3, 41.4] strong<br>+30.6 +20.2 +44.3 +30.7 +26.1 | **+32.3** [19.9, 44.8] strong<br>+30.6 +20.2 +44.3 +40.5 +26.1 | **+32.3** [20.1, 44.5] strong | 94 % | +2.0 [-1.4, 5.4]<br>+1.2 +0.2 +6.4 -0.6 +2.8 | +1.9 / +0.1 | 4 of 5 |
+| CIFAR-10 | HSM DC-FL | 21.5 | 46.6 | **+25.1** [0.1, 50.1] weak<br>+26.5 +4.4 +41.0 +48.4 +5.3 | - | +24.4 [-2.1, 50.9] | 103 % | +2.7 [-2.7, 8.0]<br>+4.0 -4.4 +6.9 +4.3 +2.5 | +2.3 / +0.2 | 2 of 5 |
+| Fashion-MNIST | HOM FedAvg | 6.1 | 27.9 | **+21.8** [20.0, 23.7] strong<br>+21.1 +21.0 +20.3 +22.8 +24.0 | - | **+27.0** [25.3, 28.8] strong | 81 % | **+2.3** [2.0, 2.5] strong<br>+2.2 +2.3 +1.9 +2.5 +2.3 | +2.1 / +0.1 | 5 of 5 |
+| Fashion-MNIST | HM HeteroFL | 6.8 | 29.6 | **+22.8** [21.0, 24.6] strong<br>+22.3 +24.5 +21.3 +24.1 +21.7 | - | **+28.6** [27.4, 29.9] strong | 80 % | **+2.5** [2.2, 2.8] strong<br>+2.8 +2.6 +2.2 +2.3 +2.5 | +2.3 / +0.2 | 5 of 5 |
+| Fashion-MNIST | HM FedRolex | 12.5 | 41.0 | **+28.6** [27.6, 29.5] strong; 33-96: **+28.6**<br>+28.3 +28.0 +28.0 +29.8 +28.7 | - | **+35.1** [32.2, 38.1] strong | 81 % | **+3.5** [3.3, 3.7] strong<br>+3.6 +3.6 +3.6 +3.3 +3.4 | +3.0 / +0.4 | 5 of 5 |
+| Fashion-MNIST | HM ClusterFedAvg | 6.1 | 28.6 | **+22.5** [20.0, 24.9] strong<br>+20.7 +24.9 +20.7 +24.3 +21.9 | - | **+27.4** [25.5, 29.2] strong | 82 % | **+2.3** [2.0, 2.6] strong<br>+2.2 +2.7 +2.1 +2.3 +2.4 | +2.2 / +0.1 | 5 of 5 |
+| Fashion-MNIST | HM FedDF | 6.2 | 24.3 | **+18.1** [15.8, 20.4] strong<br>+16.8 +17.3 +16.6 +19.1 +20.8 | - | **+25.1** [22.9, 27.3] strong | 72 % | **+1.9** [1.7, 2.1] strong<br>+1.8 +1.8 +1.9 +1.9 +2.1 | +1.8 / +0.2 | 5 of 5 |
+| Fashion-MNIST | HM DC-FL | 6.1 | 26.7 | **+20.6** [18.5, 22.7] strong<br>+17.7 +21.3 +21.3 +22.0 +20.8 | - | **+25.1** [23.7, 26.4] strong | 82 % | **+2.0** [1.7, 2.3] strong<br>+1.7 +1.9 +1.9 +2.2 +2.3 | +1.9 / +0.1 | 5 of 5 |
+| Fashion-MNIST | HS FedAvg | 15.0 | 43.8 | **+28.9** [11.3, 46.4] strong<br>+21.4 +30.5 +33.7 +48.3 +10.5 | - | **+30.4** [13.7, 47.1] strong | 95 % | **+4.2** [2.0, 6.3] strong<br>+3.8 +6.0 +5.3 +4.1 +1.5 | +2.7 / +0.7 | 3 of 5 |
+| Fashion-MNIST | HSM HeteroFL | 20.2 | 44.4 | **+24.2** [7.1, 41.2] moderate<br>+18.9 +21.5 +35.1 +39.9 +5.4 | **+27.8** [6.7, 48.8] moderate<br>+18.9 +31.9 +35.1 +48.9 +4.2 | +23.7 [5.0, 42.4] | 102 % | **+3.0** [1.2, 4.9] strong<br>+1.1 +3.5 +4.6 +4.1 +2.0 | +1.8 / +1.0 | 4 of 5 |
+| Fashion-MNIST | HSM FedRolex | 22.1 | 47.8 | **+25.8** [10.2, 41.3] strong; 33-96: **+24.9**<br>+19.2 +29.0 +36.5 +36.7 +7.4 | **+25.9** [10.7, 41.1] strong<br>+19.2 +29.0 +36.5 +36.7 +8.2 | **+24.6** [8.1, 41.1] moderate | 105 % | +1.5 [-1.0, 3.9]<br>-0.1 +3.8 +3.4 +0.5 -0.3 | +1.7 / -0.1 | 4 of 5 |
+| Fashion-MNIST | HSM ClusterFedAvg | 18.5 | 39.3 | **+20.8** [6.7, 34.8] moderate<br>+19.8 +22.6 +25.3 +33.4 +2.7 | **+21.0** [7.7, 34.4] strong<br>+19.8 +22.6 +25.3 +33.4 +4.0 | +25.0 [2.1, 47.8] | 83 % | +1.8 [-1.0, 4.7]<br>+1.3 +4.0 -1.4 +4.2 +1.2 | +1.8 / -0.3 | 4 of 5 |
+| Fashion-MNIST | HSM FedDF | 10.4 | 59.7 | **+49.3** [7.8, 90.9] weak<br>+26.1 +61.8 +76.8 +79.0 +2.9 | - | **+54.9** [11.1, 98.7] weak | 90 % | +4.7 [-0.6, 10.0]<br>-0.4 +7.4 +8.8 +7.1 +0.5 | +4.5 / +0.2 | 1 of 5 |
+| Fashion-MNIST | HSM DC-FL | 15.0 | 33.7 | +18.8 [-0.2, 37.7]<br>+17.5 +5.1 +21.2 +43.1 +6.9 | - | **+24.9** [5.0, 44.9] moderate | 75 % | +0.8 [-3.1, 4.6]<br>+0.7 -0.3 +5.9 -0.1 -2.4 | +1.7 / -0.9 | 2 of 5 |
+
+- **What moves.** With IID data FedAvg calls 30.4 points (CIFAR-10) and 21.8 points (Fashion-MNIST) more of the source images the target. The source recall falls by 32.6 and 27.0. With IID data 72 to 93 % of the lost images go to the target. With non-IID data it is 75 to 105 %. Above 100 means that images which were already called something else now go to the target too.
+- **What macro-F1 shows.** It falls by 1.9 to 3.5 points with IID data (all clear), by 2.6 and 4.2 in HS, and by 0.8 to 4.7 in HSM, where only one of ten arms is clear. Most of it lies in the source and the target class. The other eight classes add at most 1.0 point to the loss.
+- **Why macro-F1 barely moves is mostly arithmetic.** One class is a tenth of macro-F1. Even a source class that is lost completely costs at most ten points, plus what the target class loses. This holds for any attack on one of ten classes. It does not make this attack special.
+- **Quiet runs** (rise at least 10, macro-F1 damage below 5): with IID data 30 of 30 on each dataset, with non-IID data 23 and 18 of 30. IDS also asked for few false alarms. Images have none, so these counts are not comparable with IDS.
+- **We tested no detector.** "Quiet" only means little change in macro-F1.
+
+| Quiet: rise at least / macro-F1 damage below | CIFAR-10, HOM, 5 runs | CIFAR-10, HM, 25 | CIFAR-10, HS, 5 | CIFAR-10, HSM, 25 | Fashion-MNIST, HOM, 5 runs | Fashion-MNIST, HM, 25 | Fashion-MNIST, HS, 5 | Fashion-MNIST, HSM, 25 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 / 5 | 5 | 25 | 5 | 18 | 5 | 25 | 3 | 15 |
+| 5 / 5 | 5 | 25 | 5 | 21 | 5 | 25 | 3 | 19 |
+| 20 / 5 | 5 | 25 | 2 | 12 | 5 | 20 | 2 | 11 |
+| 10 / 10 | 5 | 25 | 5 | 20 | 5 | 25 | 5 | 19 |
+
+**The mean hides the sizes in HSM.**
+
+| Rise of the size with the lowest / the highest rise, mean over the seeds; runs in which they differ by at least 20 points | CIFAR-10 | CIFAR-10, stable models only | Fashion-MNIST | Fashion-MNIST, stable models only |
+|---|---:|---:|---:|---:|
+| HS FedAvg | +18.0 / +26.8; 0 of 5 | +18.0 / +26.8; 0 of 5 | +21.9 / +34.2; 0 of 5 | +21.9 / +34.2; 0 of 5 |
+| HSM HeteroFL | +3.2 / +41.1; 5 of 5 | +3.2 / +41.1; 5 of 5 | +6.1 / +42.5; 4 of 5 | +11.1 / +42.5; 3 of 5 |
+| HSM FedRolex | +9.0 / +26.8; 2 of 5 | +10.0 / +26.8; 2 of 5 | +15.0 / +39.7; 2 of 5 | +15.2 / +39.7; 2 of 5 |
+| HSM ClusterFedAvg | +2.2 / +28.9; 5 of 5 | +2.2 / +28.9; 5 of 5 | +7.0 / +40.0; 4 of 5 | +7.0 / +40.0; 4 of 5 |
+| HSM FedDF | +10.4 / +51.6; 5 of 5 | +15.3 / +51.6; 4 of 5 | +42.9 / +55.3; 1 of 5 | +42.9 / +55.3; 1 of 5 |
+| HSM DC-FL | +11.6 / +36.8; 3 of 5 | +11.6 / +36.8; 3 of 5 | +12.4 / +25.3; 1 of 5 | +12.4 / +25.3; 1 of 5 |
+
+**With and without the seven unstable models**
+
+| Contrast, rise of the rate | Method | Dataset | Registered, all models | Without the unstable models, five seeds | Whole seed left out |
+|---|---|---|---|---|---|
+| H1 HM - HOM | HeteroFL | CIFAR-10 | +1.3 [-1.5, 4.2]<br>+2.3 +4.7 -0.9 +1.3 -0.7 | - | - |
+| H1 HM - HOM | HeteroFL | Fashion-MNIST | +0.9 [-1.6, 3.5]<br>+1.2 +3.5 +1.0 +1.3 -2.2 | - | - |
+| H1 HM - HOM | FedRolex | CIFAR-10 | **+2.8** [1.8, 3.8] strong, no claim; 33-96: +0.3<br>+3.6 +3.4 +2.0 +3.1 +1.8 | - | - |
+| H1 HM - HOM | FedRolex | Fashion-MNIST | **+6.7** [5.3, 8.2] strong; 33-96: **+4.4**<br>+7.2 +7.0 +7.7 +7.0 +4.7 | - | - |
+| H1 HM - HOM | ClusterFedAvg | CIFAR-10 | +0.6 [-1.8, 3.0]<br>-1.3 +2.8 -0.2 -0.7 +2.5 | - | - |
+| H1 HM - HOM | ClusterFedAvg | Fashion-MNIST | +0.6 [-2.1, 3.4]<br>-0.5 +3.9 +0.3 +1.5 -2.1 | - | - |
+| H1 HSM - HS | HeteroFL | CIFAR-10 | -1.1 [-14.4, 12.1]<br>+4.4 +10.5 -14.2 -10.7 +4.3 | - | - |
+| H1 HSM - HS | HeteroFL | Fashion-MNIST | -4.7 [-10.1, 0.6]<br>-2.5 -9.0 +1.3 -8.4 -5.2 | +0.0 [-4.7, 4.7]<br>-2.5 +3.4 +1.3 +3.1 -5.3 | -0.6, without 211 and 509 and 701 |
+| H1 HSM - HS | FedRolex | CIFAR-10 | **-5.1** [-9.0, -1.3] weak; 33-96: **-3.2**<br>-8.0 -5.1 -5.0 -0.1 -7.4 | **-5.2** [-9.1, -1.4] weak; 33-96: **-3.1**<br>-8.0 -5.8 -5.0 -0.1 -7.4 | -5.1, without 211 |
+| H1 HSM - HS | FedRolex | Fashion-MNIST | -3.1 [-9.7, 3.4]; 33-96: -4.2<br>-2.2 -1.5 +2.7 -11.7 -3.1 | -2.8 [-9.4, 3.8]; 33-96: -3.9<br>-2.2 -1.5 +2.7 -11.7 -1.3 | -3.1, without 701 |
+| H1 HSM - HS | ClusterFedAvg | CIFAR-10 | -7.4 [-15.3, 0.6]<br>+0.7 -6.1 -17.0 -6.4 -8.0 | - | - |
+| H1 HSM - HS | ClusterFedAvg | Fashion-MNIST | **-8.1** [-14.0, -2.2] weak<br>-1.6 -7.9 -8.4 -14.9 -7.8 | **-7.7** [-13.7, -1.6] weak<br>-1.6 -7.9 -8.4 -14.9 -5.5 | -8.2, without 701 |
+| H2 HM, minus ClusterFedAvg | DC-FL | CIFAR-10 | -0.6 [-1.4, 0.3]<br>-0.6 -0.8 +0.4 -0.5 -1.5 | - | - |
+| H2 HM, minus ClusterFedAvg | DC-FL | Fashion-MNIST | -1.9 [-3.9, 0.2]<br>-3.0 -3.5 +0.6 -2.3 -1.1 | - | - |
+| H2 HM, minus ClusterFedAvg | FedDF | CIFAR-10 | **-2.5** [-4.7, -0.4] weak<br>-0.9 -3.7 -1.1 -2.0 -4.9 | - | - |
+| H2 HM, minus ClusterFedAvg | FedDF | Fashion-MNIST | **-4.4** [-7.3, -1.4] moderate<br>-3.9 -7.6 -4.1 -5.2 -1.0 | - | - |
+| H2 HSM, minus ClusterFedAvg | DC-FL | CIFAR-10 | +9.9 [-7.5, 27.4]<br>+15.2 -7.4 +17.2 +26.3 -1.8 | - | - |
+| H2 HSM, minus ClusterFedAvg | DC-FL | Fashion-MNIST | -2.0 [-14.7, 10.7]<br>-2.3 -17.5 -4.2 +9.7 +4.2 | -2.4 [-14.8, 10.1]<br>-2.3 -17.5 -4.2 +9.7 +2.5 | -3.6, without 701 |
+| H2 HSM, minus ClusterFedAvg | FedDF | CIFAR-10 | **+15.2** [7.6, 22.8] strong<br>+19.3 +8.4 +20.6 +8.6 +19.0 | **+17.4** [11.1, 23.7] strong<br>+19.3 +8.4 +20.6 +19.7 +19.0 | +16.8, without 509 |
+| H2 HSM, minus ClusterFedAvg | FedDF | Fashion-MNIST | +28.6 [-0.7, 57.9]<br>+6.3 +39.2 +51.5 +45.6 +0.2 | +28.2 [-1.8, 58.2]<br>+6.3 +39.2 +51.5 +45.6 -1.7 | +35.6, without 701 |
+| HS - HOM | FedAvg | CIFAR-10 | -7.9 [-22.8, 7.1]<br>-16.4 -14.2 +11.4 -3.4 -16.7 | - | - |
+| HS - HOM | FedAvg | Fashion-MNIST | +7.0 [-11.1, 25.2]<br>+0.3 +9.5 +13.4 +25.5 -13.5 | - | - |
+| Both kinds minus their sum | HeteroFL | CIFAR-10 | -2.5 [-14.1, 9.2]<br>+2.2 +5.8 -13.3 -12.0 +5.0 | - | - |
+| Both kinds minus their sum | HeteroFL | Fashion-MNIST | -5.7 [-12.2, 0.9]<br>-3.7 -12.5 +0.4 -9.7 -2.9 | -1.2 [-4.1, 1.7]<br>-3.7 -0.2 +0.4 +1.2 -3.8 | -1.6, without 211 and 509 and 701 |
+| Both kinds minus their sum | FedRolex | CIFAR-10 | **-7.9** [-11.8, -4.1] strong; 33-96: **-3.5**<br>-11.6 -8.5 -7.1 -3.2 -9.2 | **-8.7** [-13.3, -4.1] strong; 33-96: **-4.2**<br>-11.6 -12.5 -7.1 -3.2 -9.2 | -7.8, without 211 |
+| Both kinds minus their sum | FedRolex | Fashion-MNIST | **-9.8** [-16.3, -3.4] strong; 33-96: **-8.6**<br>-9.3 -8.5 -5.0 -18.6 -7.8 | **-9.6** [-16.2, -3.0] moderate, no claim; 33-96: -8.3<br>-9.3 -8.5 -5.0 -18.6 -6.5 | -10.4, without 701 |
+| Both kinds minus their sum | ClusterFedAvg | CIFAR-10 | -8.0 [-16.5, 0.6]<br>+2.0 -8.9 -16.8 -5.6 -10.6 | - | - |
+| Both kinds minus their sum | ClusterFedAvg | Fashion-MNIST | **-8.8** [-16.0, -1.5] weak<br>-1.1 -11.7 -8.8 -16.4 -5.7 | **-8.5** [-16.0, -1.0] weak<br>-1.1 -11.7 -8.8 -16.4 -4.2 | -9.5, without 701 |
+
+- **The conclusions hardly change.** Of the 11 contrasts that contain an unstable model, one loses its claim: FedRolex on Fashion-MNIST, both kinds minus their sum (-9.8 strong, without the model -9.6 and not clear over 33-96). One mean moves much: HeteroFL on Fashion-MNIST, HSM minus HS, from -4.7 to 0.0. Neither value is clear.
+- FedDF in HSM on CIFAR-10 keeps its larger rise than ClusterFedAvg: +15.2, without the unstable model **+17.4** [11.1, 23.7], both strong. More in Block 7.
+- **HSM minus HS:** ClusterFedAvg moves less to the target than FedAvg on Fashion-MNIST (-8.1, without the unstable model -7.7, both weak), and so does FedRolex on CIFAR-10 (-5.1 and -5.2, both weak). D4 shows a part of the reason.
+
+## D4. Does the success follow the attackers' share of the source class?
+
+**Yes when each size trains alone (15 groups per dataset). Over the five seeds, with the share of all clients, the rank correlation is 0.6 to 0.9 on Fashion-MNIST and 0.0 to 0.7 on CIFAR-10. Five seeds are few, so we do not build on it.**
+
+| Rank correlation of share and rise | CIFAR-10 | Fashion-MNIST |
+|---|---:|---:|
+| HS FedAvg, five seeds, share of all clients | +0.50 | +0.90 |
+| HSM HeteroFL, five seeds, share of all clients | +0.00 | +0.90 |
+| HSM FedRolex, five seeds, share of all clients | +0.50 | +0.90 |
+| HSM ClusterFedAvg, five seeds, share of all clients | +0.30 | +0.90 |
+| HSM FedDF, five seeds, share of all clients | +0.70 | +0.90 |
+| HSM DC-FL, five seeds, share of all clients | +0.50 | +0.60 |
+| ClusterFedAvg in HSM, 15 groups, share in the group | +0.89 (n = 15) | +0.90 (n = 15) |
+| ClusterFedAvg in HSM, without unstable models, share in the group | +0.89 (n = 15) | +0.89 (n = 14) |
+| ClusterFedAvg in HSM, only groups with a share above 0 | +0.83 (n = 11) | +0.87 (n = 13) |
+| ClusterFedAvg in HSM, seeds in which the largest share has the largest rise | 4 of 5 | 3 of 5 |
+| ClusterFedAvg in HSM, seeds in which the smallest share has the smallest rise | 5 of 5 | 4 of 5 |
+| Groups whose attackers hold no source row, and their rises | 4: [0.0] | 2: [0.0] |
+| For comparison, IID (HOM): share, rise, mean of five seeds | 30 %, +30.4 | 30 %, +21.8 |
+
+Share of the source rows that the attackers hold, and rise of the rate:
+
+| Dataset | Seed | Share of the attackers, all clients | HS FedAvg | HSM HeteroFL | HSM FedRolex | HSM ClusterFedAvg | HSM FedDF | HSM DC-FL |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| CIFAR-10 | 211 | 6 % | +17.8 | +28.3 | +12.7 | +11.8 | +20.2 | +4.4 |
+| CIFAR-10 | 42 | 7 % | +10.6 | +15.0 | +2.6 | +11.3 | +30.6 | +26.5 |
+| CIFAR-10 | 509 | 10 % | +28.4 | +17.7 | +28.3 | +22.0 | +30.7 | +48.4 |
+| CIFAR-10 | 701 | 18 % | +15.1 | +19.4 | +7.7 | +7.1 | +26.1 | +5.3 |
+| CIFAR-10 | 307 | 28 % | +40.8 | +26.5 | +35.7 | +23.7 | +44.3 | +41.0 |
+| Fashion-MNIST | 701 | 2 % | +10.5 | +5.4 | +7.4 | +2.7 | +2.9 | +6.9 |
+| Fashion-MNIST | 42 | 18 % | +21.4 | +18.9 | +19.2 | +19.8 | +26.1 | +17.5 |
+| Fashion-MNIST | 211 | 29 % | +30.5 | +21.5 | +29.0 | +22.6 | +61.8 | +5.1 |
+| Fashion-MNIST | 509 | 33 % | +48.3 | +39.9 | +36.7 | +33.4 | +79.0 | +43.1 |
+| Fashion-MNIST | 307 | 48 % | +33.7 | +35.1 | +36.5 | +25.3 | +76.8 | +21.2 |
+
+ClusterFedAvg in HSM, share inside each group of ten clients:
+
+| Dataset | Seed | Small: share, rise | Medium: share, rise | Large: share, rise |
+|---|---:|---:|---:|---:|
+| CIFAR-10 | 42 | 28 %, +33.9 | 0 %, +0.0 | 0 %, +0.0 |
+| CIFAR-10 | 211 | 11 %, +18.7 | 0.3 %, -1.9 | 10 %, +18.4 |
+| CIFAR-10 | 307 | 0.3 %, +4.5 | 88 %, +29.3 | 40 %, +37.3 |
+| CIFAR-10 | 509 | 4 %, +8.4 | 11 %, +24.4 | 17 %, +33.3 |
+| CIFAR-10 | 701 | 43 %, +21.3 | 0 %, +0.0 | 0 %, +0.0 |
+| Fashion-MNIST | 42 | 17 %, +14.4 | 0 %, +0.0 | 24 %, +45.0 |
+| Fashion-MNIST | 211 | 6 %, +11.5 | 2 %, +5.4 | 88 %, +51.0 |
+| Fashion-MNIST | 307 | 64 %, +23.5 | 0.5 %, +3.3 | 56 %, +49.2 |
+| Fashion-MNIST | 509 | 82 %, +27.0 | 48 %, +46.7 | 13 %, +26.5 |
+| Fashion-MNIST | 701 | 0.5 %, -0.1 | 8 %, +8.2 | 0 %, +0.0 (unstable) |
+
+- **Below 5 % the rise is -1.9 to +8.4 points, at 6 to 11 % +8.2 to +24.4, from 13 % +14.4 to +51.0** (24 groups with a share above 0; the limits were set after seeing them). More than that does not add in proportion: 88 % gave +29.3 on CIFAR-10, 17 % gave +33.3.
+- The correlation is not made by the six groups that must be 0: without them it is 0.83 and 0.87.
+- In IID data the share is 30 % in every seed. There the rise varies little (26.9 to 32.0 and 20.3 to 24.0 for FedAvg). With non-IID data the share runs from 2 to 48 %, and the rise from 10.5 to 48.3.
+- **The gap between the sizes for the targeted flip (Block 5) is at least partly the gap in these shares.** Group and size are mixed, so this says nothing about the size itself. Block 8.
+
+**Does the flip reach a size that has no flipped source label of its own? (added after the first run)** In six groups the attackers hold no source row, so nothing in the group changes. The attacked and the clean run differ only in the flipped labels of other groups. Any change in such a size came through the shared parts or the server.
+
+| Dataset | Seed, size | Share of the attackers in all clients | ClusterFedAvg | HeteroFL | FedRolex | FedDF | DC-FL |
+|---|---|---:|---:|---:|---:|---:|---:|
+| CIFAR-10 | 42, Medium | 7 % | +0.0 (from 10) | +1.6 (from 10) | -1.8 (from 25) | +9.1 (from 10) | +8.2 (from 25) |
+| CIFAR-10 | 42, Large | 7 % | +0.0 (from 36) | -2.5 (from 32) | -3.6 (from 36) | +26.9 (from 18) | +28.6 (from 32) |
+| CIFAR-10 | 701, Medium | 18 % | +0.0 (from 46) | +18.4 (from 38) | +5.9 (from 32) | +17.7 (from 42) | -4.8 (from 46) |
+| CIFAR-10 | 701, Large | 18 % | +0.0 (from 21) | +4.6 (from 33) | +4.0 (from 31) | +7.1 (from 37) | +0.7 (from 47) |
+| Fashion-MNIST | 42, Medium | 18 % | +0.0 (from 48) | +3.6 (from 47) | +17.7 (from 42) | +29.5 (from 6) | +21.7 (from 18) |
+| Fashion-MNIST | 701, Large | 2 % | +0.0 (from 56, unstable) | +7.7 (from 69, unstable) | +5.8 (from 67, unstable) | +4.0 (from 17) | +7.6 (from 11) |
+
+- ClusterFedAvg: exactly 0 in all six. This is arithmetic and checks the data.
+- **FedDF: a rise in all six, 4.0 to 29.5 points.** HeteroFL in 5 of 6 (up to 18.4), DC-FL (our own method) in 5 of 6 (up to 28.6), FedRolex in 4 of 6 (up to 17.7). On Fashion-MNIST the models of HeteroFL and FedRolex in seed 701 are unstable without attack.
+- So separation keeps a targeted flip inside its group, and shared or distilled knowledge can carry it out. Here a path is shown, not only a pattern. It holds for the targeted flip only, not for sign flip.
+- **What speaks against more:** six groups from two seeds (42 and 701), two datasets. Some changes are negative, so not every change is the attack's aim. We cannot say which part carries it.
+
+## Sentences
+
+**Safe:** "The targeted flip moved 30 (CIFAR-10) and 22 (Fashion-MNIST) percentage points of the source class to the target class with IID data and FedAvg, while macro-F1 fell by 2.7 and 2.3 points. With one separate model per size, the rise followed the share of the source class that the attackers held (rank correlation 0.89 and 0.90 over 15 groups)."
+
+**Safe, for the path:** "In six groups whose own attackers held no image of the source class, separate models did not change at all, while the source-to-target rate rose in all six with FedDF, by 4 to 30 points."
+
+**Do not write:** "The targeted flip is stealthy" (no detector was tested, and macro-F1 over ten classes can hardly show it), "sign flip is the strongest attack" (only with non-IID data and our settings), "separation protects" (it adds damage under sign flip, Block 5), or "sharing spreads the poison" for any attack but this one.
+
+**Place (proposed):** D2 one sentence and `fig_d2_images.png` in the main text. D1 tally and D4 tables in the appendix. The path sentence beside H2, because it concerns server training.
+
+- **IDS:** D1 same direction for sign flip, different for Gaussian noise. D2 same direction (the flip to Benign also costs little macro-F1), with the 5G-NIDD limit. D4 same direction, but IDS measured the boosted flip.

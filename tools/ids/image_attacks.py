@@ -28,6 +28,12 @@ D4. Attackers' share = rows of the source class that the attackers hold, of all 
    the largest share also has the largest rise, and the smallest share the smallest rise. No verdict from a correlation, and no significance test.
    A group whose attackers hold no source row must have a rise of exactly 0 (Block 1). This is arithmetic, not a result.
    IDS measured this for the boosted flip only.
+Added after the first run (exploratory):
+   Does the flip reach a size without a flipped source label of its own? The groups whose attackers hold no source row are the same under every method. Attacked
+   and clean run differ only in these labels. So any rise in such a size came to it through the shared parts or the server. ClusterFedAvg is the check: exactly 0.
+   The targeted flip changes labels of the source class only, so an attacker without a source row sends an honest update.
+   Shares below 1 % are shown with one decimal, because 0.4 % is not 0. The lowest and the highest size per run for the targeted flip,
+   with and without unstable models. The rank correlation without the groups that are 0 by arithmetic.
 """
 import statistics as st
 import sys
@@ -160,6 +166,15 @@ def correlation(x, y):
     return st.correlation(s.ranks(x), s.ranks(y)) if len(set(x)) > 1 and len(set(y)) > 1 else None
 
 
+def empty(tables, d):
+    """[(seed, size)] of the groups in HSM whose attackers hold no row of the source class"""
+    return [(q, z) for q in r.SEEDS for z in r.SIZES if t.owned(tables, d, q, 'non-IID', 30, z, t.SOURCE[d])[0] == 0]
+
+
+def part_of(v):
+    return f'{v:.1f} %' if 0 < v < 1 else f'{v:.0f} %'
+
+
 def signed(v):
     return '-' if v is None else f'{v:+.2f}'
 
@@ -254,7 +269,7 @@ def page(runs, tables):
     for d in r.DATASETS:
         rows = groups(runs, tables, d)
         for q in r.SEEDS:
-            lines.append(f'| {b.NAMES[d]} | {q} | ' + ' | '.join(f"{v[2]:.0f} %, {v[3]:+.1f}{' (unstable)' if (d, q, 'HSM', 'ClusterFedAvg', v[1]) in unstable else ''}" for v in rows if v[0] == q) + ' |')
+            lines.append(f'| {b.NAMES[d]} | {q} | ' + ' | '.join(f"{part_of(v[2])}, {v[3]:+.1f}{' (unstable)' if (d, q, 'HSM', 'ClusterFedAvg', v[1]) in unstable else ''}" for v in rows if v[0] == q) + ' |')
     out['share per group'] = lines
     lines = ['| Rank correlation of share and rise | CIFAR-10 | Fashion-MNIST |', '|---|---:|---:|']
     for arm in (q for q in ARMS if WHERE[q[0]] == 'non-IID'):
@@ -265,11 +280,32 @@ def page(runs, tables):
             x = groups(runs, tables, d, skip)
             row.append(f'{signed(correlation([v[2] for v in x], [v[3] for v in x]))} (n = {len(x)})')
         lines.append(f'| ClusterFedAvg in HSM, {name}, share in the group | ' + ' | '.join(row) + ' |')
+    row = []
+    for d in r.DATASETS:
+        x = [v for v in groups(runs, tables, d) if v[2]]
+        row.append(f'{signed(correlation([v[2] for v in x], [v[3] for v in x]))} (n = {len(x)})')
+    lines.append('| ClusterFedAvg in HSM, only groups with a share above 0 | ' + ' | '.join(row) + ' |')
     for i, name in enumerate(('largest share has the largest rise', 'smallest share has the smallest rise')):
-        lines.append(f'| ClusterFedAvg in HSM, seeds in which the group with the {name} | ' + ' | '.join(f'{order(groups(runs, tables, d))[i]} of 5' for d in r.DATASETS) + ' |')
+        lines.append(f'| ClusterFedAvg in HSM, seeds in which the {name} | ' + ' | '.join(f'{order(groups(runs, tables, d))[i]} of 5' for d in r.DATASETS) + ' |')
     lines.append('| Groups whose attackers hold no source row, and their rises | ' + ' | '.join(f"{len(x)}: {sorted({v[3] for v in x})}" for d in r.DATASETS for x in [[v for v in groups(runs, tables, d) if v[2] == 0]]) + ' |')
     lines.append('| For comparison, IID (HOM): share, rise, mean of five seeds | ' + ' | '.join(f"{st.fmean(share(tables, d, q, 'HOMO') for q in r.SEEDS):.0f} %, {st.fmean(runs.damage(d, q, 'HOMO', 'FedAvg', FLIP) for q in r.SEEDS):+.1f}" for d in r.DATASETS) + ' |')
     out['correlation'] = lines
+    shared = [('HSM', m) for m in ('ClusterFedAvg', 'HeteroFL', 'FedRolex', 'FedDF', 'DCFL-S4')]
+    lines = ['| Dataset | Seed, size | Share of the attackers in all clients | ' + ' | '.join(label(q)[4:] for q in shared) + ' |', '|---|---|---:|' + '---:|' * 5]
+    for d in r.DATASETS:
+        for q, z in empty(tables, d):
+            lines.append(f"| {b.NAMES[d]} | {q}, {z.title()} | {part_of(share(tables, d, q, 'HSM'))} | " + ' | '.join(
+                f"{runs.damage(d, q, *arm, FLIP, sizes=(z,)):+.1f} (from {runs.level(d, q, *arm, 'clean', z, by_evasion=True):.0f}{', unstable' if (d, q, *arm, z) in unstable else ''})" for arm in shared) + ' |')
+    out['empty groups'] = lines
+    lines = ['| Rise of the size with the lowest / the highest rise, mean over the seeds; runs in which they differ by at least 20 points | CIFAR-10 | CIFAR-10, stable models only | Fashion-MNIST | Fashion-MNIST, stable models only |', '|---|---:|---:|---:|---:|']
+    for arm in (q for q in ARMS if WHERE[q[0]] == 'non-IID'):
+        row = []
+        for d in r.DATASETS:
+            for skip in ((), unstable):
+                x = [[runs.damage(d, q, *arm, FLIP, sizes=(z,)) for z in kept(skip, d, q, [arm])] for q in r.SEEDS]
+                row.append(f'{st.fmean(map(min, x)):+.1f} / {st.fmean(map(max, x)):+.1f}; {sum(max(v) - min(v) >= k.WIDE for v in x)} of 5')
+        lines.append(f'| {label(arm)} | ' + ' | '.join(row) + ' |')
+    out['gap'] = lines
     return out
 
 
