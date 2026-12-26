@@ -69,6 +69,11 @@ class Attacks(unittest.TestCase):
             self.assertEqual(a.empty(self.tables, 'cifar10'), [(q, 'large') for q in r.SEEDS])
             self.assertEqual([a.part_of(v) for v in (0, .4, 12.6)], ['0 %', '0.4 %', '13 %'])
             self.assertEqual(len(a.groups(runs, self.tables, 'cifar10', {('cifar10', 42, 'HSM', 'ClusterFedAvg', 'small')})), 14)
+            rise, most, name = a.drift(runs, self.tables, 'cifar10', 42, ('HSM', 'FedDF'), 'large')
+            self.assertAlmostEqual(rise, loss(('cifar10', 42, 'HSM', 'FedDF', a.FLIP), 'large'), 3)
+            self.assertAlmostEqual(most, rise, 3)                                                                    # every class falls by the same in the made-up data
+            self.assertNotIn(name, ('automobile', 'truck'))
+        self.assertEqual(a.same_split(self.tables), (0, 0, 0, 0))
         rows = [(q, z, i, i * 2, 0) for q in r.SEEDS for i, z in enumerate(r.SIZES)]
         self.assertEqual((a.order(rows), a.order([(*v[:3], -v[3], 0) for v in rows])), ((5, 5), (0, 0)))
         self.assertEqual((a.correlation([1, 2, 3], [2, 5, 9]), a.correlation([1, 1, 1], [2, 5, 9])), (1, None))
@@ -80,7 +85,7 @@ class Attacks(unittest.TestCase):
         with b.images(self.path) as runs:
             page = a.page(runs, self.tables)
         self.assertEqual({q: len(v) - 2 for q, v in page.items()},
-                         {'works': 18, 'tally': 9, 'strongest': 8, 'targeted': 24, 'quiet': 4, 'contrasts': 28, 'share per seed': 10, 'share per group': 10, 'correlation': 13, 'empty groups': 10, 'gap': 6})
+                         {'works': 18, 'tally': 9, 'strongest': 8, 'targeted': 24, 'quiet': 4, 'contrasts': 28, 'share per seed': 10, 'share per group': 10, 'correlation': 13, 'empty groups': 10, 'drift': 11, 'gap': 6})
         for lines in page.values():
             self.assertEqual({q.count('|') for q in lines[1:]}, {lines[0].count('|')})
         self.assertNotIn('boosted', said.getvalue().lower())

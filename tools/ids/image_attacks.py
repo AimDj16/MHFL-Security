@@ -34,6 +34,11 @@ Added after the first run (exploratory):
    The targeted flip changes labels of the source class only, so an attacker without a source row sends an honest update.
    Shares below 1 % are shown with one decimal, because 0.4 % is not 0. The lowest and the highest size per run for the targeted flip,
    with and without unstable models. The rank correlation without the groups that are 0 by arithmetic.
+Added after Block 6 was read (owner, 26 December, after seeing the result of the six groups):
+   Drift. Two runs that share information drift apart by chance, so a rise alone does not show that the attack's aim arrived. For every group and method the rise is
+   compared with the largest absolute change of recall among the eight classes that the attack does not touch (same size model, same run, rounds 65-96).
+   "Stands out" = the rise is larger than that. This is a comparison with one number per group, not a test.
+   Same split. CIFAR-10 and Fashion-MNIST by class position: size and attacker level of every client, and the part of each class that every client holds.
 """
 import statistics as st
 import sys
@@ -55,6 +60,8 @@ ARMS = s.CONFIGS
 LIMITS = ((10, 5), (5, 5), (20, 5), (10, 10))                              # rise at least, macro-F1 damage below. IDS limits without the false alarms
 TARGET = {'cifar10': 'truck', 'fashion-mnist': 'Coat'}
 WHERE = {'HOMO': 'IID', 'HM': 'IID', 'HS': 'non-IID', 'HSM': 'non-IID'}
+CLASSES = {'cifar10': ('airplane', 'automobile', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck'),
+           'fashion-mnist': ('T-shirt/top', 'Trouser', 'Pullover', 'Dress', 'Coat', 'Sandal', 'Shirt', 'Sneaker', 'Bag', 'Ankle boot')}
 NAMES = ('rate before', 'rate', 'rise', 'recall before', 'fall', 'damage', 'two classes', 'other eight')
 
 
@@ -169,6 +176,38 @@ def correlation(x, y):
 def empty(tables, d):
     """[(seed, size)] of the groups in HSM whose attackers hold no row of the source class"""
     return [(q, z) for q in r.SEEDS for z in r.SIZES if t.owned(tables, d, q, 'non-IID', 30, z, t.SOURCE[d])[0] == 0]
+
+
+def drift(runs, tables, d, q, arm, z):
+    """(rise of the rate, largest absolute change of recall among the eight untouched classes, that class)"""
+    x, y = (tables.classes[d, q, *arm, cell, z, 'impact'] for cell in ('clean', FLIP))
+    change = {n: abs(y[n][0] - x[n][0]) for n in x if n not in (t.SOURCE[d], TARGET[d])}
+    most = max(change, key=change.get)
+    return runs.damage(d, q, *arm, FLIP, sizes=(z,)), change[most], most
+
+
+def same_split(tables):
+    """Largest difference between the two datasets, by class position: (clients with another size or attacker level, points of a class held by a client,
+    points of a client's rows in a class, points of a class held by the attackers of a size)"""
+    other, held, inside, attackers = 0, 0., 0., 0.
+    for q in r.SEEDS:
+        for split in ('IID', 'non-IID'):
+            tab = []
+            for d in b.DATASETS:
+                rows, names = tables.held[d, q, split], CLASSES[d]
+                n = {(i, names.index(c)): v for i, _, _, c, v in rows}
+                tab.append((n, {i: (z, level) for i, z, level, _, _ in rows}))
+            other += sum(tab[0][1][i] != tab[1][1][i] for i in tab[0][1])
+            total = [[sum(v for (_, k), v in n.items() if k == j) for j in range(10)] for n, _ in tab]
+            size = [{i: sum(v for (k, _), v in n.items() if k == i) for i in who} for n, who in tab]
+            for key in tab[0][0]:
+                held = max(held, abs(100 * tab[0][0][key] / total[0][key[1]] - 100 * tab[1][0][key] / total[1][key[1]]))
+                inside = max(inside, abs(100 * tab[0][0][key] / size[0][key[0]] - 100 * tab[1][0][key] / size[1][key[0]]))
+            for z in r.SIZES:
+                for j in range(10):
+                    x = [100 * sum(v for (i, k), v in n.items() if k == j and who[i][0] == z and who[i][1] <= 30) / total[m][j] for m, (n, who) in enumerate(tab)]
+                    attackers = max(attackers, abs(x[0] - x[1]))
+    return other, held, inside, attackers
 
 
 def part_of(v):
@@ -297,6 +336,18 @@ def page(runs, tables):
             lines.append(f"| {b.NAMES[d]} | {q}, {z.title()} | {part_of(share(tables, d, q, 'HSM'))} | " + ' | '.join(
                 f"{runs.damage(d, q, *arm, FLIP, sizes=(z,)):+.1f} (from {runs.level(d, q, *arm, 'clean', z, by_evasion=True):.0f}{', unstable' if (d, q, *arm, z) in unstable else ''})" for arm in shared) + ' |')
     out['empty groups'] = lines
+    lines = ['| Dataset | Seed, size | ' + ' | '.join(f'{label(q)[4:]}: rise / drift' for q in shared[1:]) + ' |', '|---|---|' + '---:|' * 4]
+    count = Counter()
+    for d in r.DATASETS:
+        for q, z in empty(tables, d):
+            row = f'| {b.NAMES[d]} | {q}, {z.title()} |'
+            for arm in shared[1:]:
+                rise, most, name = drift(runs, tables, d, q, arm, z)
+                count[arm] += rise > most
+                row += f" {'**' if rise > most else ''}{rise:+.1f}{'**' if rise > most else ''} / {most:.1f} ({name}) |"
+            lines.append(row)
+    lines.append('| Rise larger than the drift | |' + ''.join(f' {count[q]} of {len(lines) - 2} |' for q in shared[1:]))
+    out['drift'] = lines
     lines = ['| Rise of the size with the lowest / the highest rise, mean over the seeds; runs in which they differ by at least 20 points | CIFAR-10 | CIFAR-10, stable models only | Fashion-MNIST | Fashion-MNIST, stable models only |', '|---|---:|---:|---:|---:|']
     for arm in (q for q in ARMS if WHERE[q[0]] == 'non-IID'):
         row = []
@@ -315,6 +366,7 @@ def main(argv=None):
     tables = t.Tables(path)
     with b.images(path) as runs:
         print('Unstable clean models:', *(f'{d} {q} {arm} {m} {z} {v:.1f} %' for d, q, arm, m, z, v in c.unstable(runs)), sep='\n  ')
+        print('\nSame split on both datasets, by class position: clients with another size or attacker level, largest difference in points of', same_split(tables), '(class held by a client, client rows in a class, class held by the attackers of a size)')
         for name, lines in page(runs, tables).items():
             print(f'\n## {name}')
             print('\n'.join(lines))

@@ -20,6 +20,10 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 10. **"89 of 116"** (rule 6) is not cited as a sign of robustness.
 11. **Message 4 (gap between the sizes)** uses 10 % sign flip for all four datasets. The table shows 10, 20 and 30 %, the frozen IDS numbers at 20 % stay, and for 5G-NIDD the value without the pair stands beside it. The paper says that 10 % was chosen **after** seeing the results, because the gap can be read there on all four. The larger gap is a gap in **damage**, not in the final score.
 
+## Limits for all blocks
+
+- **CIFAR-10 and Fashion-MNIST use the same client splits (owner, 26 December; confirmed with `image_attacks.py`).** For every seed, each client has the same model size and the same attacker level on both datasets. By class position the class parts of a client differ by at most 0.19 percentage points. So two datasets with the same five splits are not two fully independent confirmations of anything that depends on the split. This changes no result.
+
 ## 1. Collapse prediction (IMG-COLLAPSE-PREDICTION-v1, written 24 December)
 
 15 of 1,440 main runs collapsed, all in HSM with sign flip 30 %.
@@ -1415,7 +1419,7 @@ How often Small / Medium / Large comes first, over the finished seeds.
 
 - The methods differ in more than sharing. In HeteroFL the shared part has 30 contributors, FedRolex moves its parts every round. ClusterFedAvg also changes how many clients and which data train one model.
 - **The gap does not show that the size is the cause (owner).** At 10 % the worst size of ClusterFedAvg changes with the seed on IDS (Small, Medium, Large: 1, 2, 2 on 5G-NIDD and 2, 1, 2 on ToN-IoT). On both image datasets it is Large in 4 of 5 seeds. Each size has its own ten clients, so the group and its data are mixed with the size. Followed up in Block 8 (F1 and F4).
-- **CIFAR-10 and Fashion-MNIST may not be two independent confirmations (owner).** The best size is the same on both in four of five seeds, the worst size in all five. Block 8 checks whether both use the same client split for the same seed.
+- **CIFAR-10 and Fashion-MNIST are not two fully independent confirmations (owner).** The best size is the same on both in four of five seeds, the worst size in all five. Both use the same client splits for the same seed (see the limits at the top), so this agreement does not confirm an effect of the size.
 - **The larger gap is in the damage, not in the final score (owner).** In macro-F1 under attack at 10 % it is not clear on CIFAR-10 (+10.4 [-3.3, 24.0]) and not on 5G-NIDD (+29.3 [-0.2, 58.7]).
 - The worst size is chosen after the fact. HS is treated the same way, and there the gap is only 3.8 (CIFAR-10) and 5.9 (Fashion-MNIST) at 10 %.
 - CIFAR-10 is weaker than its label says. Small and Large of ClusterFedAvg are weak models without attack, so the gap cannot be shown without weak models.
@@ -1644,7 +1648,7 @@ ClusterFedAvg in HSM, share inside each group of ten clients:
 - In IID data the share is 30 % in every seed. There the rise varies little (26.9 to 32.0 and 20.3 to 24.0 for FedAvg). With non-IID data the share runs from 2 to 48 %, and the rise from 10.5 to 48.3.
 - **The gap between the sizes for the targeted flip (Block 5) is at least partly the gap in these shares.** Group and size are mixed, so this says nothing about the size itself. Block 8.
 
-**Does the flip reach a size that has no flipped source label of its own? (added after the first run)** In six groups the attackers hold no source row, so nothing in the group changes. The attacked and the clean run differ only in the flipped labels of other groups. Any change in such a size came through the shared parts or the server.
+**Does the flip reach a size that has no flipped source label of its own? (added after the first run)** In six groups the attackers hold no source row, so nothing in the group changes. The attacked and the clean run differ only in the flipped labels of other groups. Any change in such a size came through the shared parts or the server. That does not yet mean that the attack's aim arrived.
 
 | Dataset | Seed, size | Share of the attackers in all clients | ClusterFedAvg | HeteroFL | FedRolex | FedDF | DC-FL |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -1655,19 +1659,32 @@ ClusterFedAvg in HSM, share inside each group of ten clients:
 | Fashion-MNIST | 42, Medium | 18 % | +0.0 (from 48) | +3.6 (from 47) | +17.7 (from 42) | +29.5 (from 6) | +21.7 (from 18) |
 | Fashion-MNIST | 701, Large | 2 % | +0.0 (from 56, unstable) | +7.7 (from 69, unstable) | +5.8 (from 67, unstable) | +4.0 (from 17) | +7.6 (from 11) |
 
-- ClusterFedAvg: exactly 0 in all six. This is arithmetic and checks the data.
-- **FedDF: a rise in all six, 4.0 to 29.5 points.** HeteroFL in 5 of 6 (up to 18.4), DC-FL (our own method) in 5 of 6 (up to 28.6), FedRolex in 4 of 6 (up to 17.7). On Fashion-MNIST the models of HeteroFL and FedRolex in seed 701 are unstable without attack.
-- So separation keeps a targeted flip inside its group, and shared or distilled knowledge can carry it out. Here a path is shown, not only a pattern. It holds for the targeted flip only, not for sign flip.
-- **What speaks against more:** six groups from two seeds (42 and 701), two datasets. Some changes are negative, so not every change is the attack's aim. We cannot say which part carries it.
+**A rise alone is not enough (owner, added after seeing the result).** Two runs that share information also drift apart by chance. So each rise is compared with the drift: the largest absolute change of recall among the eight classes that the attack does not touch, in the same size model. Bold: the rise is larger.
+
+| Dataset | Seed, size | HeteroFL: rise / drift | FedRolex: rise / drift | FedDF: rise / drift | DC-FL: rise / drift |
+|---|---|---:|---:|---:|---:|
+| CIFAR-10 | 42, Medium | +1.6 / 6.0 (deer) | -1.8 / 9.2 (frog) | **+9.1** / 3.9 (frog) | +8.2 / 10.8 (cat) |
+| CIFAR-10 | 42, Large | -2.5 / 11.0 (ship) | -3.6 / 8.9 (cat) | **+26.9** / 13.7 (ship) | **+28.6** / 14.0 (cat) |
+| CIFAR-10 | 701, Medium | **+18.4** / 2.5 (deer) | +5.9 / 8.9 (frog) | **+17.7** / 14.5 (deer) | -4.8 / 20.2 (ship) |
+| CIFAR-10 | 701, Large | +4.6 / 5.2 (dog) | +4.0 / 7.3 (frog) | +7.1 / 11.6 (airplane) | +0.7 / 17.9 (horse) |
+| Fashion-MNIST | 42, Medium | **+3.6** / 2.4 (Shirt) | **+17.7** / 14.4 (Sandal) | **+29.5** / 1.7 (Sandal) | **+21.7** / 7.7 (Sandal) |
+| Fashion-MNIST | 701, Large | **+7.7** / 6.5 (Sandal) | +5.8 / 9.0 (Trouser) | +4.0 / 7.6 (Sneaker) | +7.6 / 10.7 (Sneaker) |
+| Rise larger than the drift | | 3 of 6 | 1 of 6 | 4 of 6 | 2 of 6 |
+
+- **ClusterFedAvg: exactly 0 in all six.** Without sharing nothing can arrive. This is arithmetic and checks the data.
+- **FedDF: a rise in all six (4.0 to 29.5 points), and in 4 of 6 it stands out from the drift.** HeteroFL 3 of 6, DC-FL (our own method) 2 of 6, FedRolex 1 of 6.
+- Only a rise that stands out supports that the attack's aim arrived. For the other rises we cannot tell it from drift. The first version of this text said "a path is shown" for all methods. That was too much.
+- It holds for the targeted flip only, not for sign flip.
+- **What speaks against more:** six groups from two seeds (42 and 701). On Fashion-MNIST the models of HeteroFL and FedRolex in seed 701 are unstable without attack. The comparison with the drift uses one number per group and is no test. We cannot say which part carries the rise.
 
 ## Sentences
 
 **Safe:** "The targeted flip moved 30 (CIFAR-10) and 22 (Fashion-MNIST) percentage points of the source class to the target class with IID data and FedAvg, while macro-F1 fell by 2.7 and 2.3 points. With one separate model per size, the rise followed the share of the source class that the attackers held (rank correlation 0.89 and 0.90 over 15 groups)."
 
-**Safe, for the path:** "In six groups whose own attackers held no image of the source class, separate models did not change at all, while the source-to-target rate rose in all six with FedDF, by 4 to 30 points."
+**Safe, beside H2, FedDF only:** "In six groups from two seeds, whose own attackers held no image of the source class, separate models did not change at all. With FedDF the source-to-target rate rose in all six, and in 4 of 6 by more than the recall of any class that the attack did not touch."
 
-**Do not write:** "The targeted flip is stealthy" (no detector was tested, and macro-F1 over ten classes can hardly show it), "sign flip is the strongest attack" (only with non-IID data and our settings), "separation protects" (it adds damage under sign flip, Block 5), or "sharing spreads the poison" for any attack but this one.
+**Do not write:** "The targeted flip is stealthy" (no detector was tested, and macro-F1 over ten classes can hardly show it), "sign flip is the strongest attack" (only with non-IID data and our settings), "separation protects" (it adds damage under sign flip, Block 5), or "this shows a path" for all methods that share. Also not "sharing spreads the poison" for any other attack.
 
-**Place (proposed):** D2 one sentence and `fig_d2_images.png` in the main text. D1 tally and D4 tables in the appendix. The path sentence beside H2, because it concerns server training.
+**Place (owner):** the FedDF sentence in the main text beside H2, with "six groups from two seeds" and the 4 of 6 in it. The other methods in the appendix table. D1 tally and D4 tables in the appendix. Whether `fig_d2_images.png` goes into the main text stays open until Block 12, when all main figures are chosen together.
 
 - **IDS:** D1 same direction for sign flip, different for Gaussian noise. D2 same direction (the flip to Benign also costs little macro-F1), with the 5G-NIDD limit. D4 same direction, but IDS measured the boosted flip.
