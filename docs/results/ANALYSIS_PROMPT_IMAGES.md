@@ -59,6 +59,9 @@ Pull repository `AimDj16/MHFL-Security`, branch `feature/unified-attacks`, then 
 **Block 10. Breaking.** H1 where and how often. H2 which size first, does it spread. H3 the prediction exactly as written, with what does not fit (seed 42). H4 low and high values for every average that misses a collapsed run. Why do FedDF and DC-FL collapse so much more often?
 **Block 11. Luck.** A5 number of comparisons and clear results expected by luck (`ids_luck.py`), registered and exploratory apart.
 **Block 12. All four datasets.** I2 one table: which finding holds on all four, on one domain, or on one dataset only. Use the 5G-NIDD numbers with their limit. Then the five main messages: keep, reword or drop, each with its numbers. Propose the wording, the owner decides.
+**Block 13. What it means.** J1 compare each main finding with published work: agrees, disagrees or new. Read the paper before you cite it. J3 practical advice that follows directly from a clear result. J4 limits of the study, for both domains.
+
+**Finish with:** the claims table (claim, evidence, label, datasets, strength), the three to five claims that carry the paper with the figure for each, the results that disagree with our expectations, and the questions our data cannot answer.
 
 Later, when I attach the new file: D3 boosted against plain flip, I3 attackers all in Large or all in Small.
 
