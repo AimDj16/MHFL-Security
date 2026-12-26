@@ -2060,7 +2060,8 @@ Small minus Large, points of macro-F1 damage (rate for the targeted flip). Posit
 | Gaussian 30 % | CIFAR-10 | 15.4, 0 of 5 | 17.6, 1 of 5 | 9.7, 0 of 5 | 13.5, 0 of 5 |
 | Gaussian 30 % | Fashion-MNIST | 8.5, 0 of 5 | 18.3, 0 of 5 | 11.3, 0 of 5 | 16.4, 1 of 5 |
 
-- Sign flip 10 %: the size alone gives 3.8 and 5.9 points with non-IID data, ten clients per size alone (IID data) 0.8 and 0.4, both together **18.0 and 43.7**. HSM minus HS: **+14.2** [5.6, 22.8] (+19.5 +8.7 +23.5 +11.6 +7.9) and **+37.8** [25.8, 49.8] (+51.0 +34.6 +38.2 +40.9 +24.4), as in Block 5. HSM minus HM: **+17.2** [9.8, 24.6] and **+43.3** [33.6, 52.9]. So neither one alone gives a large gap. This answers the owner's question from Block 5 as far as our data can.
+- Sign flip 10 %: the size alone gives 3.8 and 5.9 points with non-IID data, ten clients per size alone (IID data) 0.8 and 0.4, both together **18.0 and 43.7**. HSM minus HS: **+14.2** [5.6, 22.8] (+19.5 +8.7 +23.5 +11.6 +7.9) and **+37.8** [25.8, 49.8] (+51.0 +34.6 +38.2 +40.9 +24.4), as in Block 5. HSM minus HM: **+17.2** [9.8, 24.6] and **+43.3** [33.6, 52.9]. This answers the owner's question from Block 5 as far as our data can.
+- **What this does not show (owner).** With ten clients per size and IID data (HM) the mean damage at sign flip 10 % is only 2.8 [2.1, 3.4] points on CIFAR-10 and 0.7 [0.6, 0.7] on Fashion-MNIST. A large gap is not possible there, so the 0.8 and 0.4 do not show that ten clients alone cannot cause a gap. With Gaussian noise the same setting gives **17.6 and 18.3** at a mean damage of 43.9 and 15.9.
 - At 20 and 30 % sign flip the gap is smaller because all sizes are near the bottom (Block 2).
 
 **Worst size per run** (seeds, Small / Medium / Large):
@@ -2208,7 +2209,7 @@ All possible reasons, for the two attacks of the rule:
 
 ## F4. Lost classes: did attackers own them?
 
-**Answer.** With random flip mostly yes, with sign flip mostly no. Classes are balanced (10 % each), so none is rare, and the question about rarity does not exist here.
+**Answer.** Ownership matters with both attacks. With random flip almost only owned classes are lost. With sign flip owned classes are nearly always lost, but most of the others too on Fashion-MNIST. Classes are balanced (10 % each), so none is rare, and the question about rarity does not exist here.
 
 Lost: recall falls by at least 50 points. Learned: clean recall of at least 50 %. Owned: attackers hold more than half of the class's rows among the clients that train the model (30 for FedAvg, ten for ClusterFedAvg). Size models of all seeds together.
 
@@ -2264,7 +2265,7 @@ Ownership effect: fall of the recall of owned minus not owned classes, learned c
 
 - **IID data:** flips lose no class at all (0 of 3,558 checks in the table, HOM and HM together). Gaussian noise loses 27 of 146 with ClusterFedAvg on CIFAR-10.
 - **Random flip 30 %, HSM:** 6 of 11 owned classes are lost on CIFAR-10 and 12 of 24 on Fashion-MNIST, against **0 of 44 and 5 of 89** of the others. On Fashion-MNIST owned classes fall by 35.7 [26.3, 45.2] points more (strong). On CIFAR-10 one seed has no owned class that was learned, so there is no interval.
-- **Sign flip 20 %, HSM:** owned classes are nearly always lost (5 of 6, 16 of 16), but **79 and 81 % of the lost classes are not owned** (19 of 24, 68 of 84). Sign flip damages the rest of the model too.
+- **Sign flip 20 %, HSM:** owned classes are nearly always lost (5 of 6 on CIFAR-10, 16 of 16 on Fashion-MNIST), but so are many others (19 of 49 and 68 of 97). On Fashion-MNIST owned classes fall by **22.6** [15.9, 29.4] points more (strong). **So ownership matters with both attacks, but sign flip also destroys the other classes (owner).** Of the lost classes 79 and 81 % are not owned, because most classes are not owned.
 - **Rank correlation** of the fall with ownership: clearly positive in 20 of the 23 complete cases with flips. With Gaussian noise in 0 of 4. This fits, because noise uses no labels.
 - **How this fits the test above:** ownership says which class falls inside a model. It does not say which size loses most, because the groups own about equally much, and with sign flip most lost classes are not owned.
 - **CIFAR-10 has few learned classes in HSM:** 55 of 150 for ClusterFedAvg. A class that was never learned cannot be lost, so counts on CIFAR-10 understate the harm of non-IID data.
@@ -2341,16 +2342,16 @@ Ownership effect: fall of the recall of owned minus not owned classes, learned c
 
 ## Sentences
 
-- **Safe (F1):** "Under Gaussian noise with IID data, the smallest model lost more macro-F1 than the largest one with FedAvg, ClusterFedAvg, FedDF and our own method DC-FL on both image datasets." **Do not write:** "Small models are the most vulnerable."
+- **Safe (F1):** "Under Gaussian noise with IID data, the smallest model lost more macro-F1 than the largest one with FedAvg, ClusterFedAvg, FedDF and our own method DC-FL on both image datasets." **Beside it, the exceptions on CIFAR-10 (owner):** HeteroFL shows no clear direction (-2.5 [-5.4, 0.4]). FedRolex goes the other way in points (-16.3 [-19.6, -12.9]) but not in percent of the clean score (+22.5 [19.2, 25.8]), so it carries no claim. **Do not write:** "Small models are the most vulnerable."
 - **Safe (gap):** "With 10 % sign-flipping clients and non-IID data, the best and the worst size differed by 4 points of damage on CIFAR-10 and 6 on Fashion-MNIST when all clients trained one common size (FedAvg), and by 18 and 44 when each size had its own ten clients (ClusterFedAvg)." **Do not write:** "The size causes the gap", or "the data of the group cause the gap."
-- **Safe (F4):** "With 30 % random flipping, ClusterFedAvg lost 12 of 24 classes that attackers mostly owned on Fashion-MNIST, but 5 of 89 others. With 20 % sign flipping most lost classes were not owned by attackers." **Do not write:** "Attackers only hurt the classes they own", or "ownership decides which size suffers."
+- **Safe (F4):** "With 30 % random flipping, ClusterFedAvg lost 12 of 24 classes that attackers mostly owned on Fashion-MNIST, but 5 of 89 others. With 20 % sign flipping on Fashion-MNIST, all 16 classes that attackers mostly owned were lost, but also 68 of 97 others." (owner's wording) **Do not write:** "Attackers only hurt the classes they own", or "ownership decides which size suffers."
 - **Not to be written from the 5G-NIDD row:** "the worst size follows the attackers' classes." One of three splits passes a rule that was made for the images.
 
 **Speaks against it:** 84 and 84 comparisons without correction for luck; HOM and HM share seeds, data and attackers; both image datasets share the split; owned classes are few (11 and 24 learned at 30 %).
 
-**Place (proposed):** F1 one sentence, table in the appendix. The gap sentence as a detail of message 3, as decided in Block 5. F4 one sentence, figure and tables in the appendix. The group test: one sentence in the limits.
+**Place (owner, 26 December):** all of F1 and F4 in the appendix, with one sentence each in the main text. The group values of 5G-NIDD and ToN-IoT stay only in this file.
 
-**IDS, one line each.** F1: partly the same. Flips at 30 % with IID data: IDS 7 for Small and 1 for Large of 24, images 5 and 3 (in points alone, as IDS was counted, 5 and 7). With non-IID data 1 of 24 on both. Gap: same direction on all four. Group test: different (5G-NIDD would pass, the three others not). F4: same direction (rank correlation clear in 21 of 23 on IDS, 20 of 23 here). Lost by all sizes: same direction for FedDF and DC-FL, but much weaker.
+**IDS, one line each.** F1: partly the same. Flips at 30 % with IID data: IDS 7 for Small and 1 for Large of 24, images 5 and 3 (in points alone, as IDS was counted, 5 and 7). With non-IID data 1 of 24 on both. Gap: same direction on all four. Group test: different (5G-NIDD would pass, the three others not). F4: same direction with both attacks (rank correlation clear in 21 of 23 on IDS, 20 of 23 here). Lost by all sizes: same direction for FedDF and DC-FL, but much weaker.
 
 ## Against the first reading (sections 1 to 3)
 
