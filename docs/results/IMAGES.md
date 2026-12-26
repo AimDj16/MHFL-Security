@@ -19,8 +19,9 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 9. **No size is named as the most vulnerable without its method, its dataset and its measure.** Which size keeps the most differs between methods and datasets, and the size that keeps the most can also lose the most points (Block 5).
 10. **"89 of 116"** (rule 6) is not cited as a sign of robustness.
 11. **Message 4 (gap between the sizes)** uses 10 % sign flip for all four datasets. The table shows 10, 20 and 30 %, the frozen IDS numbers at 20 % stay, and for 5G-NIDD the value without the pair stands beside it. The paper says that 10 % was chosen **after** seeing the results, because the gap can be read there on all four. The larger gap is a gap in **damage**, not in the final score.
-12. **Message 5 (server training)** names random flip in HM, names the opposite result on 5G-NIDD, and gives the collapses in HSM beside it: sign flip 30 %, of ten runs each FedDF 8, DC-FL 5, ClusterFedAvg 1. It also says that the help of FedDF under random flip is gone after the attack (+2.1 strong on CIFAR-10 and +0.3 weak on Fashion-MNIST, slightly more damage than ClusterFedAvg), and that DC-FL then leaves the same as ClusterFedAvg.
+12. **Message 5 (server training)** names random flip in HM, names the opposite result on 5G-NIDD, and gives the collapses in HSM beside it: sign flip 30 %, of ten runs each FedDF 8, DC-FL 5, ClusterFedAvg 1. Beside the counts stands: "We found no sign that their models grew faster (five seeds, wide intervals). They stopped at shorter models than ClusterFedAvg in the same dataset and seed in 12 of 13 cases." Not "did not grow faster", and not that the counts show no danger: under our registered rule these runs ended early more often, and that is a practical disadvantage of both methods, whatever the cause. It also says that the help of FedDF under random flip is gone after the attack (+2.1 strong on CIFAR-10 and +0.3 weak on Fashion-MNIST, slightly more damage than ClusterFedAvg), and that DC-FL then leaves the same as ClusterFedAvg.
 13. **Message 4 has two parts, each with its own numbers and attacker share.** "Unequal": the gap between the sizes at 10 %. "Can last": what remains at 20 %, with 10 % beside it. The same paragraph says that the image learning rate falls during training: both arms use the same schedule, so the comparison between them is fair, but the recovery time itself is not general.
+14. **Shared splits, in the main text in two sentences.** Method: all datasets, methods and attacks use the same five random draws for client sizes, attackers and splits, so comparisons inside a seed are paired. Limits: agreement across datasets is not independent confirmation of anything that depends on the split.
 
 ## Limits for all blocks
 
@@ -3348,7 +3349,7 @@ Registered: low = the last score carried forward, high = macro-F1 zero. First li
 
 ## Why do FedDF and DC-FL collapse so much more often?
 
-**Answer.** Not because their models grow faster. They **stop earlier**, at shorter models that ClusterFedAvg still lives through. So the counts 8, 5 and 1 do not show that server training is more dangerous.
+**Answer.** We found no sign that their models grow faster (five seeds, wide intervals). They **stop earlier**, at shorter models that ClusterFedAvg still lives through. Ending early is still a practical disadvantage of both methods under our registered rule, whatever the cause (owner).
 
 | Same dataset and seed, sign flip 30 % | Both collapsed | Only the server method | Only ClusterFedAvg | Neither |
 |---|---:|---:|---:|---:|
@@ -3364,7 +3365,7 @@ Registered: low = the last score carried forward, high = macro-F1 zero. First li
 | DC-FL minus ClusterFedAvg | CIFAR-10 | -0.62 [-2.51, 1.27], no clear direction<br>+0.87 -1.14 -0.05 +0.25 -3.01 | 96 74 96 96 96 | 30 / 25, 21 / 19, 38 / 37, 40 / 37, 36 / 25 |
 | DC-FL minus ClusterFedAvg | Fashion-MNIST | -0.71 [-2.98, 1.56], no clear direction<br>-0.30 -2.70 +1.79 -0.03 -2.32 | 89 75 96 96 92 | 21 / 20, 18 / 16, 37 / 25, 35 / 32, 31 / 24 |
 
-- No clear direction in any of the four comparisons. The means are below zero, so ClusterFedAvg grows rather more. The first size passes 10 at about the same round, never earlier with a server method.
+- No clear direction in any of the four comparisons. The intervals are wide (up to 4.5 powers of ten), so a faster growth cannot be ruled out. The first size passes 10 at about the same round, never earlier with a server method.
 
 **(b) Length of the longest received model.** Bold: last round before the stop. Otherwise the largest value in rounds 1-96:
 
@@ -3397,7 +3398,7 @@ Registered: low = the last score carried forward, high = macro-F1 zero. First li
 - **All 13 collapsed FedDF and DC-FL runs stopped with shorter models than ClusterFedAvg lived through** (7.6e4 to 7.7e8 against up to 1.5e12). In the same dataset and seed this holds in 12 of 13.
 - **The stop message is another one.** All 13 say "non-finite model state", which comes from a check in the server step. ClusterFedAvg stopped with "Nonfinite loss" and HeteroFL with "Nonfinite predictions".
 - **What the code says.** For FedDF the server first computes the BatchNorm statistics of every submitted model anew from 1,024 images, and then checks weights **and** statistics (`kd192.py`, FedAggHub `core/contracts.py`). ClusterFedAvg checks the weights only. Statistics are squares, so they can become infinite while the weights are still finite. DC-FL shows the same message, but its library version was not available here.
-- **This is a likely reason, not a proven one.** What does not fit: one FedDF run stopped at 7.6e4, and another one finished with 1.7e6. **What would show it without any new run:** the last saved round of one collapsed run on the lab PC, to see which number becomes infinite.
+- **Possible, not tested (owner: appendix only, no lab check now).** What does not fit: one FedDF run stopped at 7.6e4, and another one finished with 1.7e6. **What would show it without any new run:** the last saved round of one collapsed run on the lab PC, to see which number becomes infinite.
 
 ## Growing models and recovery (exploratory, found on the way)
 
@@ -3419,12 +3420,12 @@ Registered: low = the last score carried forward, high = macro-F1 zero. First li
 
 ## Sentences
 
-- **Safe (H1):** "On the images 15 of 1,440 runs collapsed, all with 30 % sign-flipping clients, non-IID data and mixed model sizes. None of the 30 matching FedAvg runs with one common size did."
+- **Safe (H1):** "On the images 15 of 1,440 runs collapsed, all with 30 % sign-flipping clients, non-IID data and mixed model sizes. None of the 30 matching FedAvg runs with one common size did. The runs that finished were also at the bottom (2.3 to 4.7 % macro-F1 as means of the methods)."
 - **Safe (H3):** "A measure formulated on ToN-IoT ranked the image seeds in the order in which runs collapsed. Two of the five seeds had not started when it was written. It named the size that exploded first in three of four seeds, but not in seed 42, and a rule that always names the largest size did equally well."
-- **Safe (why):** "FedDF and our own method DC-FL collapsed more often than ClusterFedAvg (8, 5 and 1 of ten runs), but their models did not grow faster. They stopped at shorter models than ClusterFedAvg lived through."
-- **Do not write:** "Server training makes the models explode", "our measure predicts collapses", "the prediction was confirmed on two independent seeds", or "the finished runs were healthy".
+- **Safe (why, owner's wording):** "FedDF and our own method DC-FL collapsed more often than ClusterFedAvg (8, 5 and 1 of ten runs). We found no sign that their models grew faster (five seeds, wide intervals). They stopped at shorter models than ClusterFedAvg in the same dataset and seed in 12 of 13 cases."
+- **Do not write:** "their models did not grow faster", "the counts show no danger", "Server training makes the models explode", "our measure predicts collapses", "the prediction was confirmed on two independent seeds", or "the finished runs were healthy".
 
-**Place (proposed):** H1 one sentence with the counts in the main text beside message 3. H3 in the appendix with the full file. The reason for FedDF and DC-FL as one sentence beside the counts in message 5. H4 in the appendix. The shared splits in the limits of the main text, because they concern all four datasets. `fig_h_images.png` in the appendix.
+**Place (owner, 26 December):** H1 in the main text, with the sentence that the finished runs were also at the bottom. The two sentences on FedDF and DC-FL beside the counts in message 5 (rule 12). The shared splits in the main text, in the method and in the limits (rule 14). H3 in the appendix with the safe sentence and the full file, as weak evidence. H4, the BatchNorm reason and `fig_h_images.png` in the appendix.
 
 **IDS, one line.** H1: same direction (12 of 1,920, all ToN-IoT, HSM, sign flip). H2: partly the same (the seed decides, but on IDS only one separate model explodes, here all three). Methods: **different** (IDS: FedRolex 4, HeteroFL 3, FedDF 2, ClusterFedAvg 2, DC-FL 1; here FedDF and DC-FL most, FedRolex none).
 
