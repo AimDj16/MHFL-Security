@@ -134,6 +134,9 @@ class Trust(unittest.TestCase):
         self.assertLess(gap, .051)
         n, gap, wrong = t.compare_tables(self.t, self.text)
         self.assertEqual((n, wrong), (24 * 3 + 3 * 24 * 8, []))
+        n, gap, wrong = t.compare_messages(self.t, self.text)
+        self.assertEqual((n, wrong), (36, []))
+        self.assertEqual(len(t.compare_messages(self.t, self.text.replace('4 left 161-192, sign flip 20', '4 left 161-192, sign flip 30'))[2]), 2)
         line = next(q for q in self.text.splitlines() if q.startswith('cifar10       sign_flip-20       HeteroFL'))
         broken = line.split('|')
         broken[1] = broken[1].replace(broken[1].split()[2], '99.9')
@@ -152,6 +155,14 @@ class Trust(unittest.TestCase):
                                 self.assertAlmostEqual(p or 0., q or 0., 9)
             table = t.a3(runs)
             self.assertEqual((len(table), sum(t.is_main(q[0], q[3]) for q in table)), (224, 40))
+            page = t.page(runs)
+            self.assertEqual(sum(q.startswith('| H') for q in page.splitlines()), 40)
+            self.assertIn('| H2 DC-FL | Gaussian 30 % |', page)
+            got = t.rotation(runs)
+            self.assertEqual(len(got), 32)
+            for *_, late, early, whole in got:                                           # 33-96 is made of two windows of 32 rounds
+                for p, q, w in zip(late, early, whole):
+                    self.assertAlmostEqual((p + q) / 2, w, 9)
             key = 'cifar10', 42, 'HM', 'HeteroFL', 'sign_flip-30'
             self.assertAlmostEqual(t.score(runs, 'cifar10', 'HM', 'HeteroFL', 'sign_flip-30'),
                                    sum(65 - sum(loss((*key[:1], s, *key[2:]), z) for z in t.SIZES) / 3 for s in t.SEEDS) / 5, 3)

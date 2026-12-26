@@ -23,6 +23,9 @@ four main attacks at 30 %, 40 contrasts.
 Near the bottom: macro-F1 under attack, mean of sizes and finished seeds, is below 15 % in one of the arms. A model that names one class for every
 image has 1.8 %. Such a contrast is marked and its scores are shown, because a further loss is hardly possible.
 Weak size: clean macro-F1 in rounds 65-96 below 30 % in any seed (registered).
+
+Added after A4 was read, because FedRolex changed direction between two windows (exploratory, decides nothing):
+   whole rotation   one FedRolex rotation is 64 rounds, so 65-96 and 33-64 each hold one half of it. Rounds 33-96 hold a whole one.
 """
 import csv
 import io
@@ -271,6 +274,33 @@ def compare(t, text):
     return n, largest, wrong
 
 
+def compare_messages(t, text):
+    """The comparisons behind the five IDS messages: (compared, largest difference, [what does not agree]). Size gap: worst minus best size of a run."""
+    wrong, largest, n = [], 0., 0
+    for line in text[text.index('=== DO THE FIVE'):text.index('=== PLACEMENT')].splitlines():
+        m = re.match(r'(\S+)\s+(\d) (\S+)(.*?) +(-?\d+\.\d|-) .*?\| ([-\d. ]+) \| (.+)$', line)
+        if not m:
+            continue
+        d, number, first, rest, _, seeds, word = m.groups()
+        share = (re.findall(r'(\d\d)$', rest) or ['30'])[0]
+        cell = f'sign_flip-{share}' if 'sign flip' in rest else 'label_random-30' if 'random flip' in rest else rest.strip(' ,') + '-30'
+        arms = {'1': ARMS['Non-IID'][1]('')}.get(number) or ARMS[{'2': 'H1, HM', '3': 'H1, HSM', '4': 'H1, HSM', '5': 'H2, HM'}[number]][1](first.strip(',') if number != '4' else 'ClusterFedAvg')
+        if 'gap' in rest:
+            x = []
+            for s in SEEDS:
+                y = [[own_damage(t, d, s, c, k, cell, sizes=(z,)) for z in SIZES] for c, k, _ in arms]
+                x.append(None if any(None in q for q in y) else (max(y[0]) - min(y[0])) - (max(y[1]) - min(y[1])))
+        else:
+            x = own_contrast(t, d, cell, arms, **(dict(first=161, last=192) if first == 'left' else {}))
+        said = [None if v == '-' else float(v) for v in seeds.split()]
+        n, my_word = n + 1, own_summary(x)[3]
+        gap = max((abs(p - q) for p, q in zip(said, x) if None not in (p, q)), default=0.)
+        largest = max(largest, gap)
+        if gap > TOLERANCE or my_word != word or [v is None for v in said] != [v is None for v in x]:
+            wrong.append((d, number, first + rest, round(gap, 3), word, my_word))
+    return n, largest, wrong
+
+
 def tables(text):
     """[(title, dataset, condition, method, [cell or size], [(value, number of seeds or lowest seed)])] of the four level and damage tables."""
     out, title = [], None
@@ -354,6 +384,37 @@ def a3(runs):
             for name, methods, make in f.CONTRASTS for m in methods for d in b.DATASETS for cell in b.CELLS]
 
 
+def rotation(runs):
+    """[(name, dataset, cell, values in rounds 65-96, 33-64, 33-96)] of the FedRolex contrasts of H1."""
+    return [(name, d, cell, *(f.values(runs, d, cell, make('FedRolex'), w) for w in (r.IMPACT, range(33, 65), range(33, 97))))
+            for name, methods, make in f.CONTRASTS[:2] for d in b.DATASETS for cell in b.CELLS]
+
+
+WORD = {'label_random': 'Random flip', 'sign_flip': 'Sign flip', 'label_targeted': 'Targeted flip', 'gaussian': 'Gaussian'}
+
+
+def named(cell):
+    kind, p = cell.rsplit('-', 1)
+    return f'{WORD[kind]} {p} %'
+
+
+def page(runs):
+    """Markdown: the 40 main contrasts in the registered window and in the two check windows. Bold is clear."""
+    def cell_of(v):
+        return '-' if None in v else f'**{st.fmean(v):+.1f}**' if r.verdict(v) in f.CLEAR else f'{st.fmean(v):+.1f}'
+    out = []
+    for d in b.DATASETS:
+        out += [f'**{b.NAMES[d]}**', '', '| Contrast | Attack | Rounds 65-96, mean [95 %] | Seeds 42, 211, 307, 509, 701 | Strength | 33-64 | 89-96 |', '|---|---|---|---|---|---:|---:|']
+        for name, m, data, cell, x in f.windows(runs):
+            if data == d and is_main(name, cell):
+                v = x['65-96']
+                mean, low, high = r.interval(v)
+                out.append(f"| {name[:2]} {m.replace('DCFL-S4', 'DC-FL')} | {named(cell)} | {cell_of(v)} [{low:.1f}, {high:.1f}] | {' '.join(f'{q:+.1f}' for q in v)} | "
+                           f"{grade(v) or 'no clear direction'} | {cell_of(x['33-64'])} | {cell_of(x['89-96'])} |")
+        out.append('')
+    return '\n'.join(out)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     path = Path(argv[0]) if argv else Path.home() / 'MHFL-IMAGE-ANALYSIS/img-results.zip'
@@ -377,7 +438,11 @@ def main(argv=None):
     print(f'\nA2. {n} registered contrasts recomputed, largest difference {gap:.3f}, not equal: {len(bad)}', *bad[:6], sep='\n  ')
     n, gap, bad = compare_tables(t, text)
     print(f'  {n} levels and damages recomputed, largest difference {gap:.3f}, not equal: {len(bad)}', *bad[:6], sep='\n  ')
+    n, gap, bad = compare_messages(t, text)
+    print(f'  {n} comparisons behind the five messages recomputed, largest difference {gap:.3f}, not equal: {len(bad)}', *bad[:6], sep='\n  ')
     x = second_route(t)
+    main = [(abs(st.fmean(p) - st.fmean(q)), own_summary(p)[3].split(',')[0] == own_summary(q)[3].split(',')[0]) for k, _, cell, _, p, q in x if k in ('H1, HM', 'H2, HM') and cell in b.MAIN]
+    print(f'  second route, main contrasts: {len(main)}, mean differs by at most {max(v for v, _ in main):.2f}, same verdict in {sum(w for _, w in main)}')
     gaps = [abs(st.fmean(p) - st.fmean(q)) for *_, p, q in x]
     turned = [(k, own_summary(p)[3], own_summary(q)[3], round(st.fmean(p), 1), round(st.fmean(q), 1)) for *k, p, q in x if own_summary(p)[3].split(',')[0] != own_summary(q)[3].split(',')[0]]
     print(f'  second route (classes): {len(x)} macro-F1 contrasts, mean differs by {st.median(gaps):.2f} (median) and {max(gaps):.2f} (largest). Another verdict: {len(turned)}', *turned, sep='\n    ')
@@ -399,6 +464,10 @@ def main(argv=None):
             print(f"  {'MAIN ' if is_main(name, cell) else '     '}{name:12}{m:14}{d:14}{cell:18}", r.text(v), f.stays(v) if None not in v else '', '| needs', *(rob.needed(v) if g else ['-']),
                   '| BOTTOM ' + ', '.join(f'{c} {k} {w:.1f}' for (c, k), w in low.items()) if low else '')
 
+        near = Counter((r.verdict(q[4]) if q[5] else 'not clear', bool(q[6])) for q in full)
+        print('\n  Near the bottom in one arm, complete contrasts:', {f'{v}, {"bottom" if w else "not"}': n for (v, w), n in sorted(near.items())},
+              '| main', sum(bool(q[6]) for q in table if is_main(q[0], q[3])))
+
         print('\nA4. Rounds 33-64 and 89-96')
         rows = [q for q in f.windows(runs) if None not in q[4]['65-96']]
         clear = [q for q in rows if r.verdict(q[4]['65-96']) in f.CLEAR]
@@ -413,6 +482,10 @@ def main(argv=None):
         for name, m, d, cell, x in clear:
             print(f"  {'MAIN ' if is_main(name, cell) else '     '}{name:12}{m:14}{d:14}{cell:18}{grade(x['65-96']):9}" + ' | '.join(
                 f"{st.fmean(v):+6.1f}{'*' if r.verdict(v) in f.CLEAR else ' '}" if None not in v else '  coll.' for v in x.values()))
+        print('\n  FedRolex, rounds 65-96 | 33-64 | 33-96, a whole rotation (added after A4 was read)')
+        for name, d, cell, *x in rotation(runs):
+            print(f"  {'MAIN ' if is_main(name, cell) else '     '}{name:12}{d:14}{cell:18}" + ' | '.join(r.text(v) for v in x))
+    print('\nCode versions per attack:', {c: dict(Counter(t.runs[k]['commits'] for k in main_runs if k[4] == c)) for c in ('gaussian-30', 'sign_flip-30', 'clean')})
     return 0
 
 
