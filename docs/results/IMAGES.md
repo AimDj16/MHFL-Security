@@ -13,6 +13,8 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 3. **Message 3** always shows four things together, for all four datasets: the gap without attack, the extra damage in points, the extra damage in percent of the clean score, and both scores under attack. The registered damage in points stays the main measure.
 4. **Two measures, two counts.** Macro-F1 results and source-to-target rates are never put into one count or one range.
 5. **Do the two kinds add up (C4)?** The same comparison is shown for the clean scores beside the damage.
+6. **Two scales.** For every macro-F1 comparison, H2 included, "more" or "less" carries a claim only if it is clear in the same direction in points and in percent of the clean score. The registered points always stay in the table. This rule was made **after** the results of Block 3 had been seen, and the paper must say so. The FedRolex rule applies on top. Source-to-target rates have one scale only.
+7. **Message 2 names its attacks:** random and sign flips. Gaussian noise is reported beside it as the exception.
 
 ## 1. Collapse prediction (IMG-COLLAPSE-PREDICTION-v1, written 24 December)
 
@@ -532,7 +534,7 @@ One of the eight (FedRolex, random flip, Fashion-MNIST) and one of the two rates
 
 ## Why does Gaussian noise hit ClusterFedAvg harder? (exploratory)
 
-**Answer.** Averaging over ten clients instead of 30 leaves three times as much noise in the model. This holds exactly in the data, and the damage of ClusterFedAvg follows it at every size. It does not explain all of HeteroFL.
+**Answer.** Averaging over ten clients instead of 30 leaves three times the noise variance in the model (the size of the noise grows by about 1.7). This holds in the data, and the damage of ClusterFedAvg follows it at every size. It does not explain all of HeteroFL.
 
 **The arithmetic.** With m attackers among n clients the average holds noise with variance m σ² / n² per parameter. FedAvg: 9 of 30, so 0.01 σ². ClusterFedAvg: 3 of 10, so 0.03 σ². In HeteroFL each parameter is averaged over the 30, 20 or 10 clients that hold it. A sign or label flip pushes in the same direction for every attacker, so its weight is 30 % in all of them, and the arithmetic predicts no extra damage.
 
@@ -540,7 +542,7 @@ One of the eight (FedRolex, random flip, Fashion-MNIST) and one of the two rates
 
 **Test 2, does the damage follow?** The order was written down before the damage per size was seen.
 
-| Extra damage against FedAvg of the same size | Noise, relative | Predicted | CIFAR-10 | Fashion-MNIST |
+| Extra damage against FedAvg of the same size | Noise variance, relative | Predicted | CIFAR-10 | Fashion-MNIST |
 |---|---:|---|---|---|
 | ClusterFedAvg Small | 3.0 | more | **+14.7** [13.0, 16.4] | **+13.2** [12.0, 14.5] |
 | ClusterFedAvg Medium | 3.0 | more | **+17.9** [15.4, 20.5] | **+7.8** [6.8, 8.9] |
@@ -553,11 +555,11 @@ All bold results are strong. ClusterFedAvg also loses more than HeteroFL at Smal
 
 **Test 3, does the noise pile up in the same way?** Yes. In rounds 65-96 the extra squared length of the ClusterFedAvg model is still 2.99 to 3.04 times that of FedAvg.
 
-- **What does not fit:** HeteroFL Small has half the noise and should lose less. On CIFAR-10 it does in four of five seeds, on Fashion-MNIST in only two. HeteroFL Medium has nearly the same noise and still loses more. So something other than the amount of noise also matters in HeteroFL. What it is, is open.
+- **What does not fit:** HeteroFL Small has half the noise variance and should lose less. On CIFAR-10 it does in four of five seeds, on Fashion-MNIST in only two. HeteroFL Medium has nearly the same noise variance and still loses more. So something other than the amount of noise also matters in HeteroFL. What it is, is open.
 - **What speaks against it:** ten clients also hold only a third of the data. But that is the same for the sign and random flips, and there ClusterFedAvg loses only 0.8 to 4.2 points more.
-- **What would test it:** FedAvg with 30 clients and √3 times the noise should lose as much as ClusterFedAvg. No run is proposed.
+- **What would test it:** FedAvg with 30 clients and √3 times the noise (three times the variance) should lose as much as ClusterFedAvg. No run is proposed.
 - FedRolex: only its Large model has a calculable noise (3.0 and 3.1). Its large damage on Fashion-MNIST in Small and Medium is not explained here.
-- Safe: "Averaging over ten clients instead of 30 leaves three times as much noise in the model, and ClusterFedAvg lost more than FedAvg at every size." Do not write: "The noise explains the damage of all mixed-size methods."
+- Safe: "Averaging over ten clients instead of 30 leaves three times the noise variance in the model, and ClusterFedAvg lost more than FedAvg at every size." Do not write: "The noise explains the damage of all mixed-size methods."
 - Place: one sentence in the main text, `fig_noise_images.png` in the appendix.
 - **IDS: different.** The same split adds only +1.3 (not clear) and +0.2 there, because this noise hardly harms the IDS models.
 
@@ -598,7 +600,7 @@ All bold results are strong. ClusterFedAvg also loses more than HeteroFL at Smal
 
 ## C3. Mixed sizes with non-IID data, HSM minus HS (registered secondary)
 
-**Answer.** With sign flips at 10 and 20 % mixed sizes add damage, strongly on Fashion-MNIST and weakly on CIFAR-10. At the registered 30 % there is no clear direction, because both arms are near the bottom.
+**Answer.** With sign flips at 10 and 20 % mixed sizes add damage, strongly on Fashion-MNIST and weakly on CIFAR-10. At the registered 30 % there is no clear direction on the images, because both arms are near the bottom there. On IDS they are not (29.2 and 59.5 on 5G-NIDD).
 
 **Message 3 on all four datasets.** ClusterFedAvg (HSM) against FedAvg (HS), sign flip. 30 % is registered, stressing 20 % is exploratory.
 
@@ -754,9 +756,9 @@ Zero means that the two kinds simply add up. Clean score and score under attack:
 - **Counts.** 40 complete macro-F1 contrasts: 13 more than the sum, 13 less. All 13 "more" stay in percent of the clean score. Of the 13 "less" 11 do not. The other two (Gaussian on CIFAR-10, ClusterFedAvg and FedRolex) have no room in five and three seeds. So nothing shows that the two kinds weaken each other. Rates: 6 contrasts, 3 less.
 - **No room at sign flip 30 %:** in 3 to 5 of 5 seeds in every row. For ClusterFedAvg on CIFAR-10 the sum would be 44.8 points of damage, but the clean model has only 35.3.
 - **What speaks against it:** the result at 20 % was seen before it was stressed. Clean cost and damage come from the same runs, so they are not two independent confirmations.
-- Safe: "With 20 % sign-flipping clients, splitting a non-IID federation by model size (ClusterFedAvg) cost more macro-F1 than the two kinds of heterogeneity cost separately: 32.5 points on Fashion-MNIST and 9.5 on CIFAR-10, where the result is weak. Without attack the clean score was already 11.4 and 16.5 points lower than the two separate costs predict." Do not write: "Data and model heterogeneity reinforce each other."
+- Safe: "With 20 % sign-flipping clients, the damage of ClusterFedAvg was larger than the two separate effects predict, by 32.5 points on Fashion-MNIST and by 9.5 on CIFAR-10, where the result is weak." (owner) Do not write: "Data and model heterogeneity reinforce each other."
 - Place: appendix, one sentence in the main text, as for IDS.
-- **IDS: same direction** (20 %, ClusterFedAvg: +25.7 strong, +20.4 moderate). From the frozen means the clean score there is 16.1 and 6.5 points lower than the sum.
+- **IDS: same direction** (20 %, ClusterFedAvg: +25.7 strong, +20.4 moderate). From the values per seed the clean score there is 16.2 and 6.4 points lower than the sum.
 
 ## H1 in HM at 10 and 20 % (registered secondary, for C2)
 

@@ -23,7 +23,7 @@ FedRolex rule: 65-96 and 33-96, a claim only if clear in the same direction in b
 
 Gaussian noise as arithmetic. An attacker adds noise with standard deviation sigma = 64 x reference of its width to every parameter
 (IMG-SIGMA-PER-WIDTH-v1). The average over n clients with m attackers then holds noise with variance m sigma^2 / n^2 per parameter:
-   HOM FedAvg      m = 9, n = 30: 0.01 sigma^2         ClusterFedAvg   m = 3, n = 10: 0.03 sigma^2, three times as much
+   HOM FedAvg      m = 9, n = 30: 0.01 sigma^2         ClusterFedAvg   m = 3, n = 10: 0.03 sigma^2, three times the variance
    HeteroFL        parameters that all sizes hold: 9 attackers with three different sigmas over 30 clients; Medium and Large only: 6 over 20; Large only: 3 over 10
    A sign flip or a label flip pushes in the same direction for every attacker, so its weight in the average is m / n = 30 % in all of them.
  Test 1, does the noise arrive as calculated? Attacked and clean run are identical until the first average. So the squared length of the model that
