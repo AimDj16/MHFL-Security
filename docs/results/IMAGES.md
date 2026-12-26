@@ -1688,3 +1688,294 @@ ClusterFedAvg in HSM, share inside each group of ten clients:
 **Place (owner):** the FedDF sentence in the main text beside H2, with "six groups from two seeds" and the 4 of 6 in it. The other methods in the appendix table. D1 tally and D4 tables in the appendix. Whether `fig_d2_images.png` goes into the main text stays open until Block 12, when all main figures are chosen together.
 
 - **IDS:** D1 same direction for sign flip, different for Gaussian noise. D2 same direction (the flip to Benign also costs little macro-F1), with the 5G-NIDD limit. D4 same direction, but IDS measured the boosted flip.
+
+# Block 7: server training and the balance of the methods (E1, E2, E4)
+
+Tool: `tools/ids/image_methods.py` with `test_image_methods.py`. The definitions and the three predictions of E2 were pushed (dcb0b0a) before the run. Figures: `fig_h2_images.png` and `fig_e2_classes.png` (`notebooks/image_figure_methods.ipynb`). **DC-FL is our own method. The paper must say so.** H2 = damage of FedDF or DC-FL minus damage of ClusterFedAvg. HM is the main condition and HSM is secondary; they are never counted together.
+
+**Server training needs trusted data that ClusterFedAvg does not have:** 2,250 images on CIFAR-10 and 2,700 on Fashion-MNIST for distillation, and for DC-FL the same number again to choose the teacher and to accept models. H2 compares methods with and without this help.
+
+## E1. HM, the main condition (IID data, mixed sizes)
+
+**Answer.** Under random flip at 30 % both methods lose less than ClusterFedAvg on both datasets and end higher under attack. DC-FL also loses less under sign flip and Gaussian noise. FedDF does not. No macro-F1 result says that server training costs more.
+
+Points are the registered measure. A claim needs both scales. "Difference under attack": macro-F1 under attack, method minus ClusterFedAvg. Bold is clear.
+
+| Attack | Dataset | Method | Points (registered) | Seeds 42, 211, 307, 509, 701 | % of the clean score | Macro-F1 under attack: method and ClusterFedAvg | Difference under attack | Difference without attack | Claim |
+|---|---|---|---|---|---|---:|---:|---:|---|
+| Sign flip 30 % | CIFAR-10 | DC-FL | **-2.1** [-3.6, -0.5] moderate | -3.3 -3.6 -1.2 -1.4 -0.9 | **-2.7** [-4.7, -0.7] moderate | 63.6 and 61.9 | **+1.6** | **-0.5** | yes |
+| Sign flip 30 % | CIFAR-10 | FedDF | **-1.2** [-2.3, -0.2] weak | -1.7 -2.2 -0.6 -0.1 -1.5 | -1.3 [-2.7, 0.1] | 61.9 and 61.9 | -0.1 | **-1.3** | no: percent |
+| Sign flip 30 % | Fashion-MNIST | DC-FL | **-1.3** [-1.5, -1.0] strong | -1.3 -1.0 -1.1 -1.3 -1.6 | **-1.4** [-1.7, -1.1] strong | 89.2 and 87.7 | **+1.4** | **+0.2** | yes |
+| Sign flip 30 % | Fashion-MNIST | FedDF | -0.1 [-0.5, 0.3] | -0.2 +0.1 -0.1 +0.3 -0.5 | -0.1 [-0.5, 0.3] | 87.4 and 87.7 | -0.3 | **-0.4** | - |
+| Sign flip 20 % | CIFAR-10 | DC-FL | **-0.7** [-1.3, -0.2] weak | -0.8 -1.0 -0.5 -1.2 -0.1 | **-1.0** [-1.7, -0.2] weak | 70.4 and 70.1 | +0.3 | **-0.5** | yes |
+| Sign flip 20 % | CIFAR-10 | FedDF | -0.1 [-0.7, 0.6] | -0.7 +0.1 +0.5 -0.6 +0.3 | +0.1 [-0.8, 0.9] | 68.9 and 70.1 | **-1.2** | **-1.3** | - |
+| Sign flip 20 % | Fashion-MNIST | DC-FL | **-0.3** [-0.5, -0.2] strong | -0.2 -0.4 -0.4 -0.2 -0.3 | **-0.3** [-0.5, -0.2] strong | 90.4 and 90.0 | **+0.5** | **+0.2** | yes |
+| Sign flip 20 % | Fashion-MNIST | FedDF | +0.0 [-0.1, 0.2] | -0.1 +0.0 +0.1 -0.1 +0.2 | +0.0 [-0.1, 0.2] | 89.6 and 90.0 | **-0.4** | **-0.4** | - |
+| Sign flip 10 % | CIFAR-10 | DC-FL | -0.3 [-0.9, 0.3] | -0.4 -0.9 -0.4 -0.4 +0.4 | -0.5 [-1.3, 0.3] | 74.3 and 74.4 | -0.1 | **-0.5** | - |
+| Sign flip 10 % | CIFAR-10 | FedDF | -0.0 [-0.6, 0.6] | -0.1 -0.5 -0.3 +0.3 +0.7 | +0.0 [-0.8, 0.9] | 73.1 and 74.4 | **-1.3** | **-1.3** | - |
+| Sign flip 10 % | Fashion-MNIST | DC-FL | **-0.1** [-0.2, -0.0] weak | -0.1 -0.1 -0.3 -0.2 -0.1 | **-0.1** [-0.3, -0.0] weak | 91.3 and 91.0 | **+0.3** | **+0.2** | yes |
+| Sign flip 10 % | Fashion-MNIST | FedDF | +0.0 [-0.0, 0.1] | +0.1 +0.0 +0.0 +0.1 -0.1 | +0.0 [-0.0, 0.1] | 90.6 and 91.0 | **-0.4** | **-0.4** | - |
+| Random flip 30 % | CIFAR-10 | DC-FL | **-2.2** [-2.5, -1.8] strong | -1.9 -2.5 -2.1 -1.8 -2.5 | **-2.9** [-3.3, -2.4] strong | 67.1 and 65.4 | **+1.7** | **-0.5** | yes |
+| Random flip 30 % | CIFAR-10 | FedDF | **-3.5** [-4.3, -2.8] strong | -3.0 -4.3 -3.0 -4.1 -3.3 | **-4.4** [-5.4, -3.4] strong | 67.7 and 65.4 | **+2.3** | **-1.3** | yes |
+| Random flip 30 % | Fashion-MNIST | DC-FL | **-5.5** [-7.4, -3.7] strong | -6.0 -5.6 -6.8 -3.0 -6.3 | **-6.1** [-8.1, -4.0] strong | 84.7 and 79.0 | **+5.7** | **+0.2** | yes |
+| Random flip 30 % | Fashion-MNIST | FedDF | **-8.5** [-9.9, -7.2] strong | -9.5 -7.9 -9.8 -7.1 -8.3 | **-9.3** [-10.8, -7.8] strong | 87.1 and 79.0 | **+8.2** | **-0.4** | yes |
+| Random flip 20 % | CIFAR-10 | DC-FL | **-1.2** [-1.9, -0.6] strong | -0.8 -1.1 -2.1 -1.3 -0.9 | **-1.7** [-2.6, -0.8] strong | 72.0 and 71.3 | **+0.8** | **-0.5** | yes |
+| Random flip 20 % | CIFAR-10 | FedDF | -1.5 [-2.6, -0.4] | -1.8 -2.1 -2.1 -1.5 +0.0 | -1.8 [-3.3, -0.3] | 71.4 and 71.3 | +0.2 | **-1.3** | - |
+| Random flip 20 % | Fashion-MNIST | DC-FL | **-2.4** [-3.1, -1.7] strong | -2.4 -2.2 -3.2 -2.6 -1.6 | **-2.7** [-3.4, -1.9] strong | 89.1 and 86.4 | **+2.6** | **+0.2** | yes |
+| Random flip 20 % | Fashion-MNIST | FedDF | **-3.1** [-3.7, -2.4] strong | -3.3 -2.4 -3.7 -3.1 -2.8 | **-3.3** [-4.0, -2.7] strong | 89.1 and 86.4 | **+2.7** | **-0.4** | yes |
+| Random flip 10 % | CIFAR-10 | DC-FL | **-0.6** [-0.9, -0.4] strong | -0.6 -1.0 -0.4 -0.5 -0.8 | **-0.9** [-1.3, -0.5] strong | 75.1 and 74.9 | +0.2 | **-0.5** | yes |
+| Random flip 10 % | CIFAR-10 | FedDF | -0.4 [-0.9, 0.1] | -0.3 -0.8 -0.2 +0.2 -0.8 | -0.5 [-1.2, 0.3] | 74.0 and 74.9 | **-0.9** | **-1.3** | - |
+| Random flip 10 % | Fashion-MNIST | DC-FL | **-0.4** [-0.6, -0.2] strong | -0.3 -0.3 -0.6 -0.3 -0.5 | **-0.4** [-0.6, -0.2] strong | 91.0 and 90.4 | **+0.6** | **+0.2** | yes |
+| Random flip 10 % | Fashion-MNIST | FedDF | **-0.4** [-0.6, -0.3] strong | -0.4 -0.4 -0.6 -0.3 -0.5 | **-0.5** [-0.6, -0.3] strong | 90.5 and 90.4 | +0.1 | **-0.4** | yes |
+| Gaussian 30 % | CIFAR-10 | DC-FL | **-5.8** [-7.0, -4.6] strong | -5.9 -7.3 -4.7 -5.6 -5.5 | **-7.5** [-8.9, -6.1] strong | 38.6 and 33.2 | **+5.3** | **-0.5** | yes |
+| Gaussian 30 % | CIFAR-10 | FedDF | -0.3 [-1.2, 0.6] | +0.5 -0.6 +0.2 -0.4 -1.3 | +0.2 [-0.9, 1.3] | 32.3 and 33.2 | **-1.0** | **-1.3** | - |
+| Gaussian 30 % | Fashion-MNIST | DC-FL | **-5.5** [-6.5, -4.5] strong | -4.7 -6.6 -5.4 -5.9 -4.8 | **-6.1** [-7.1, -5.0] strong | 81.4 and 75.8 | **+5.7** | **+0.2** | yes |
+| Gaussian 30 % | Fashion-MNIST | FedDF | -0.8 [-1.8, 0.3] | +0.4 -0.3 -1.0 -1.6 -1.4 | -0.8 [-2.0, 0.3] | 76.2 and 75.8 | +0.4 | **-0.4** | - |
+| Targeted flip 30 %, rate | CIFAR-10 | DC-FL | -0.6 [-1.4, 0.3] | -0.6 -0.8 +0.4 -0.5 -1.5 | one scale | 73.9 and 74.2 | -0.3 | **-0.5** | - |
+| Targeted flip 30 %, rate | CIFAR-10 | FedDF | **-2.5** [-4.7, -0.4] weak | -0.9 -3.7 -1.1 -2.0 -4.9 | one scale | 72.8 and 74.2 | **-1.3** | **-1.3** | yes |
+| Targeted flip 30 %, rate | Fashion-MNIST | DC-FL | -1.9 [-3.9, 0.2] | -3.0 -3.5 +0.6 -2.3 -1.1 | one scale | 89.9 and 89.3 | **+0.5** | **+0.2** | - |
+| Targeted flip 30 %, rate | Fashion-MNIST | FedDF | **-4.4** [-7.3, -1.4] moderate | -3.9 -7.6 -4.1 -5.2 -1.0 | one scale | 89.4 and 89.3 | +0.0 | **-0.4** | yes |
+
+Small / Medium / Large under attack:
+
+| Attack | Dataset | ClusterFedAvg | DC-FL | FedDF |
+|---|---|---:|---:|---:|
+| Sign flip 30 % | CIFAR-10 | 56.9 / 63.2 / 65.8 | 59.2 / 64.9 / 66.6 | 59.1 / 62.5 / 64.1 |
+| Sign flip 30 % | Fashion-MNIST | 86.5 / 88.0 / 88.6 | 88.4 / 89.5 / 89.6 | 86.7 / 87.7 / 87.9 |
+| Sign flip 20 % | CIFAR-10 | 64.3 / 70.8 / 75.3 | 64.7 / 71.7 / 74.9 | 64.8 / 70.2 / 71.8 |
+| Sign flip 20 % | Fashion-MNIST | 88.6 / 90.3 / 91.0 | 89.5 / 90.8 / 91.0 | 88.9 / 89.8 / 90.1 |
+| Sign flip 10 % | CIFAR-10 | 67.6 / 75.5 / 80.2 | 67.7 / 75.5 / 79.7 | 68.6 / 74.4 / 76.4 |
+| Sign flip 10 % | Fashion-MNIST | 89.7 / 91.2 / 92.1 | 90.2 / 91.6 / 92.2 | 89.7 / 90.9 / 91.2 |
+| Random flip 30 % | CIFAR-10 | 58.6 / 66.0 / 71.6 | 61.3 / 68.4 / 71.6 | 61.4 / 67.6 / 74.1 |
+| Random flip 30 % | Fashion-MNIST | 74.7 / 80.1 / 82.0 | 83.4 / 85.2 / 85.4 | 85.9 / 87.4 / 88.0 |
+| Random flip 20 % | CIFAR-10 | 63.6 / 72.5 / 77.7 | 65.7 / 73.3 / 77.1 | 65.0 / 72.5 / 76.8 |
+| Random flip 20 % | Fashion-MNIST | 84.0 / 87.1 / 88.3 | 88.2 / 89.2 / 89.7 | 88.3 / 89.1 / 90.1 |
+| Random flip 10 % | CIFAR-10 | 68.0 / 75.9 / 80.9 | 68.1 / 76.2 / 81.0 | 68.8 / 75.2 / 78.2 |
+| Random flip 10 % | Fashion-MNIST | 88.8 / 90.8 / 91.7 | 90.0 / 91.2 / 91.8 | 89.3 / 90.9 / 91.3 |
+| Gaussian 30 % | CIFAR-10 | 18.8 / 31.9 / 49.1 | 27.4 / 39.9 / 48.4 | 20.7 / 32.2 / 43.9 |
+| Gaussian 30 % | Fashion-MNIST | 64.5 / 77.6 / 85.2 | 75.7 / 83.4 / 85.2 | 70.2 / 78.3 / 80.0 |
+| Targeted flip 30 % | CIFAR-10 | 66.6 / 75.7 / 80.2 | 66.3 / 75.3 / 80.0 | 67.7 / 74.3 / 76.4 |
+| Targeted flip 30 % | Fashion-MNIST | 87.7 / 89.5 / 90.9 | 88.5 / 90.2 / 90.9 | 88.5 / 89.7 / 89.9 |
+
+| Condition | Method | Macro-F1: complete | Clear in points: less / more | With a claim: less / more | Less damage and ends higher | Less damage only | More damage only | More damage and ends lower | Damage and score disagree | Rate: less / more of 2 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| HM | DC-FL | 14 of 14 | 13 / 0 | 13 / 0 | 11 | 2 | 0 | 0 | 0 | 0 / 0 |
+| HM | FedDF | 14 of 14 | 5 / 0 | 4 / 0 | 3 | 1 | 0 | 0 | 0 | 2 / 0 |
+| HSM | DC-FL | 12 of 14 | 0 / 1 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| HSM | FedDF | 12 of 14 | 0 / 4 | 0 / 1 | 0 | 0 | 0 | 1 | 0 | 0 / 1 |
+
+- **DC-FL (our method), registered main at 30 %:** less damage in all six macro-F1 contrasts, all with a claim (five strong, sign flip on CIFAR-10 moderate). In all six it also ends higher, by 1.4 to 5.7 points. Over all shares: 13 of 14 with a claim.
+- **FedDF, registered main at 30 %:** a claim for random flip only (-3.5 and -8.5, both strong). Sign flip: weak and in one scale only on CIFAR-10, no clear direction on Fashion-MNIST. Gaussian noise: no clear direction. Over all shares: 4 of 14 with a claim, all random flip.
+- **Targeted flip (rate):** FedDF moves less to the target (-2.5 weak, -4.4 moderate). DC-FL shows no clear direction.
+- **Size of the effect:** under flips it is small on CIFAR-10 (at most 3.5 points). Without attack FedDF starts 1.3 and 0.4 points lower than ClusterFedAvg, DC-FL 0.5 lower and 0.2 higher.
+- **Under Gaussian noise the gain of DC-FL lies in Small and Medium.** On CIFAR-10 they keep 27.4 and 39.9 instead of 18.8 and 31.9, Large about the same (48.4 and 49.1). There the sizes of ClusterFedAvg differ by 30 points, so the mean alone would mislead.
+
+## E1. HSM, secondary (non-IID data, mixed sizes)
+
+**Answer.** Hardly anything is clear. Of 24 complete macro-F1 contrasts one carries a claim, and it says more damage: FedDF on Fashion-MNIST at sign flip 10 % (+19.6 strong, it ends 8.0 points lower).
+
+| Attack | Dataset | Method | Points (registered) | Seeds 42, 211, 307, 509, 701 | % of the clean score | Macro-F1 under attack: method and ClusterFedAvg | Difference under attack | Difference without attack | Claim |
+|---|---|---|---|---|---|---:|---:|---:|---|
+| Sign flip 30 % | CIFAR-10 | DC-FL | smallest **+3.8** [1.4, 6.2] strong; largest **+4.1** [2.2, 5.9] strong | +5.0 - +3.6 +5.7 +4.1 | smallest **+1.0** [0.3, 1.6] strong; largest **+1.7** [0.3, 3.0] weak | **2.3** and **2.3** | -0.4 - -0.1 -0.1 +0.0 | **+3.7** | collapsed runs |
+| Sign flip 30 % | CIFAR-10 | FedDF | smallest **+7.0** [2.7, 11.3] strong; largest **+7.8** [3.6, 12.0] strong | - - +7.0 - - | smallest +1.2 [-0.4, 2.8]; largest **+3.0** [1.4, 4.5] strong | **2.3** and **2.3** | - - +0.1 - - | **+7.0** | collapsed runs |
+| Sign flip 30 % | Fashion-MNIST | DC-FL | smallest **+6.6** [0.3, 12.9] weak; largest **+7.2** [1.1, 13.3] weak | - - +14.8 +2.4 - | smallest +0.5 [-0.2, 1.3]; largest +1.3 [-0.1, 2.7] | **3.6** and **3.3** | - - -0.1 -0.2 - | **+6.6** | collapsed runs |
+| Sign flip 30 % | Fashion-MNIST | FedDF | smallest **+11.3** [6.2, 16.4] strong; largest **+12.7** [8.1, 17.3] strong | - - +16.9 +7.9 - | smallest +0.4 [-1.6, 2.4]; largest **+2.1** [0.7, 3.5] strong | **3.7** and **3.3** | - - +0.5 -0.8 - | **+11.6** | collapsed runs |
+| Sign flip 20 % | CIFAR-10 | DC-FL | +2.6 [-1.8, 7.0] | +5.6 -3.6 +3.7 +4.2 +3.1 | -2.5 [-11.9, 6.8] | **7.0** and **5.9** | +1.1 | **+3.7** | - |
+| Sign flip 20 % | CIFAR-10 | FedDF | **+7.2** [2.8, 11.7] strong | +10.0 +6.3 +8.1 +1.4 +10.3 | +2.1 [-3.0, 7.2] | **5.7** and **5.9** | -0.2 | **+7.0** | no: percent |
+| Sign flip 20 % | Fashion-MNIST | DC-FL | +3.5 [-6.8, 13.8] | +0.7 -6.5 +15.0 +0.0 +8.4 | -3.2 [-11.8, 5.3] | **12.4** and **9.4** | +3.1 | **+6.6** | - |
+| Sign flip 20 % | Fashion-MNIST | FedDF | **+12.6** [9.1, 16.2] strong | +8.4 +13.1 +16.5 +12.5 +12.8 | +2.9 [-0.9, 6.7] | **8.3** and **9.4** | -1.0 | **+11.6** | no: percent |
+| Sign flip 10 % | CIFAR-10 | DC-FL | +1.7 [-5.0, 8.3] | +3.1 -7.4 +1.9 +6.2 +4.6 | -3.7 [-19.5, 12.2] | 18.1 and 16.1 | +2.0 | **+3.7** | - |
+| Sign flip 10 % | CIFAR-10 | FedDF | +8.4 [-0.3, 17.0] | +15.5 +3.0 +7.3 +0.4 +15.5 | +8.7 [-5.2, 22.6] | **14.8** and 16.1 | -1.3 | **+7.0** | - |
+| Sign flip 10 % | Fashion-MNIST | DC-FL | -5.5 [-26.7, 15.6] | -5.9 -34.2 +10.4 +1.5 +0.6 | -14.2 [-40.4, 12.1] | 34.8 and 22.7 | +12.1 | **+6.6** | - |
+| Sign flip 10 % | Fashion-MNIST | FedDF | **+19.6** [15.0, 24.1] strong | +14.9 +22.5 +19.5 +17.2 +23.6 | **+13.9** [10.6, 17.3] strong | **14.7** and 22.7 | **-8.0** | **+11.6** | yes |
+| Random flip 30 % | CIFAR-10 | DC-FL | +1.8 [-0.9, 4.6] | +5.4 +0.1 +0.1 +2.3 +1.2 | -0.2 [-6.9, 6.6] | 24.0 and 22.1 | +1.9 | **+3.7** | - |
+| Random flip 30 % | CIFAR-10 | FedDF | +3.8 [-1.0, 8.5] | +4.9 +8.6 +1.4 -1.3 +5.3 | +2.2 [-8.9, 13.3] | 25.4 and 22.1 | +3.3 | **+7.0** | - |
+| Random flip 30 % | Fashion-MNIST | DC-FL | -4.6 [-13.9, 4.7] | +1.7 -10.4 +3.8 -13.5 -4.5 | -9.5 [-20.7, 1.7] | 58.2 and 47.0 | **+11.2** | **+6.6** | - |
+| Random flip 30 % | Fashion-MNIST | FedDF | -6.4 [-13.4, 0.6] | -2.1 -7.1 -9.6 -13.6 +0.3 | **-13.0** [-22.2, -3.9] weak | 65.0 and 47.0 | **+18.0** | **+11.6** | - |
+| Random flip 20 % | CIFAR-10 | DC-FL | +4.3 [-0.7, 9.3] | +7.3 -0.9 +2.2 +9.3 +3.5 | +8.2 [-4.6, 21.0] | 25.6 and 26.2 | -0.6 | **+3.7** | - |
+| Random flip 20 % | CIFAR-10 | FedDF | +2.7 [-1.9, 7.4] | +3.9 +8.1 +2.3 -2.2 +1.5 | +2.9 [-6.8, 12.6] | 30.5 and 26.2 | +4.3 | **+7.0** | - |
+| Random flip 20 % | Fashion-MNIST | DC-FL | -1.1 [-12.3, 10.0] | -6.0 -10.4 +12.6 -4.4 +2.4 | -3.2 [-16.4, 10.0] | 63.7 and 55.9 | **+7.7** | **+6.6** | - |
+| Random flip 20 % | Fashion-MNIST | FedDF | -2.4 [-10.6, 5.7] | +3.6 -1.1 -9.3 -9.3 +3.9 | -5.8 [-17.5, 5.8] | 70.0 and 55.9 | **+14.0** | **+11.6** | - |
+| Random flip 10 % | CIFAR-10 | DC-FL | +1.0 [-1.7, 3.6] | +3.1 +0.3 +0.9 +2.8 -2.2 | +0.3 [-5.8, 6.3] | 33.6 and 30.8 | +2.7 | **+3.7** | - |
+| Random flip 10 % | CIFAR-10 | FedDF | +0.1 [-5.0, 5.2] | +0.8 +5.2 +0.2 -6.3 +0.7 | -1.9 [-14.8, 11.1] | 37.8 and 30.8 | +6.9 | **+7.0** | - |
+| Random flip 10 % | Fashion-MNIST | DC-FL | -2.1 [-6.1, 1.9] | -3.9 -2.4 +2.6 -0.6 -5.9 | -3.7 [-8.5, 1.1] | 70.9 and 62.3 | **+8.6** | **+6.6** | - |
+| Random flip 10 % | Fashion-MNIST | FedDF | -0.6 [-6.8, 5.7] | -0.8 -0.8 -7.2 -1.1 +7.0 | -1.9 [-10.9, 7.1] | 74.5 and 62.3 | **+12.2** | **+11.6** | - |
+| Gaussian 30 % | CIFAR-10 | DC-FL | **+2.8** [0.2, 5.4] weak | +2.8 +0.3 +1.3 +5.4 +4.2 | +1.6 [-3.2, 6.4] | **13.5** and **12.6** | +0.9 | **+3.7** | no: percent |
+| Gaussian 30 % | CIFAR-10 | FedDF | **+6.1** [2.1, 10.1] strong | +8.7 +3.0 +5.3 +3.2 +10.1 | +4.4 [-0.6, 9.4] | **13.6** and **12.6** | +1.0 | **+7.0** | no: percent |
+| Gaussian 30 % | Fashion-MNIST | DC-FL | -2.9 [-8.1, 2.4] | -8.3 -1.4 +2.6 -5.6 -1.6 | **-7.2** [-11.9, -2.4] moderate | 53.1 and 43.6 | **+9.5** | **+6.6** | - |
+| Gaussian 30 % | Fashion-MNIST | FedDF | +6.3 [-0.6, 13.1] | +2.7 +7.5 +14.4 -0.2 +6.9 | +2.6 [-4.0, 9.2] | 49.0 and 43.6 | **+5.3** | **+11.6** | - |
+| Targeted flip 30 %, rate | CIFAR-10 | DC-FL | +9.9 [-7.5, 27.4] | +15.2 -7.4 +17.2 +26.3 -1.8 | one scale | 36.3 and 34.4 | +1.9 | **+3.7** | - |
+| Targeted flip 30 %, rate | CIFAR-10 | FedDF | **+15.2** [7.6, 22.8] strong | +19.3 +8.4 +20.6 +8.6 +19.0 | one scale | 40.3 and 34.4 | **+5.9** | **+7.0** | yes |
+| Targeted flip 30 %, rate | Fashion-MNIST | DC-FL | -2.0 [-14.7, 10.7] | -2.3 -17.5 -4.2 +9.7 +4.2 | one scale | 73.6 and 65.9 | **+7.6** | **+6.6** | - |
+| Targeted flip 30 %, rate | Fashion-MNIST | FedDF | +28.6 [-0.7, 57.9] | +6.3 +39.2 +51.5 +45.6 +0.2 | one scale | 74.7 and 65.9 | **+8.7** | **+11.6** | - |
+
+Small / Medium / Large under attack:
+
+| Attack | Dataset | ClusterFedAvg | DC-FL | FedDF |
+|---|---|---:|---:|---:|
+| Sign flip 30 % | CIFAR-10 | **2.4** / **2.5** / **2.1** | **2.4** / **2.4** / **2.1** | **2.1** / **2.7** / **2.1** |
+| Sign flip 30 % | Fashion-MNIST | **2.6** / **4.2** / **3.0** | **2.2** / **4.5** / **4.2** | **2.6** / **4.6** / **3.9** |
+| Sign flip 20 % | CIFAR-10 | **5.2** / **7.9** / **4.7** | **4.8** / **8.2** / **8.0** | **5.3** / **7.7** / **4.2** |
+| Sign flip 20 % | Fashion-MNIST | **5.7** / 16.9 / **5.6** | **8.3** / 18.7 / **10.4** | **6.5** / **13.4** / **5.0** |
+| Sign flip 10 % | CIFAR-10 | **13.8** / 24.6 / **9.9** | 16.3 / 22.8 / 15.2 | **13.2** / 19.7 / **11.5** |
+| Sign flip 10 % | Fashion-MNIST | 15.3 / 46.0 / **6.7** | 36.0 / 48.2 / 20.2 | 17.5 / 20.5 / **6.3** |
+| Random flip 30 % | CIFAR-10 | 17.0 / 26.9 / 22.4 | 21.8 / 25.0 / 25.2 | 22.0 / 27.3 / 26.8 |
+| Random flip 30 % | Fashion-MNIST | 42.0 / 53.2 / 45.9 | 56.5 / 59.0 / 59.1 | 62.3 / 65.2 / 67.6 |
+| Random flip 20 % | CIFAR-10 | 22.2 / 28.7 / 27.5 | 24.7 / 25.1 / 26.9 | 27.0 / 31.4 / 33.0 |
+| Random flip 20 % | Fashion-MNIST | 49.4 / 59.3 / 59.1 | 61.5 / 64.8 / 64.6 | 66.4 / 71.4 / 72.1 |
+| Random flip 10 % | CIFAR-10 | 25.5 / 33.9 / 33.2 | 31.2 / 33.1 / 36.5 | 32.9 / 39.0 / 41.5 |
+| Random flip 10 % | Fashion-MNIST | 55.7 / 67.7 / 63.5 | 69.5 / 71.7 / 71.6 | 73.2 / 74.9 / 75.3 |
+| Gaussian 30 % | CIFAR-10 | **8.7** / **12.8** / 16.4 | **11.3** / **13.7** / 15.6 | **9.9** / **13.7** / 17.3 |
+| Gaussian 30 % | Fashion-MNIST | 31.5 / 44.9 / 54.5 | 49.1 / 53.5 / 56.7 | 37.7 / 52.4 / 56.9 |
+| Targeted flip 30 % | CIFAR-10 | 29.8 / 38.9 / 34.7 | 34.6 / 36.0 / 38.3 | 34.7 / 42.2 / 44.1 |
+| Targeted flip 30 % | Fashion-MNIST | 62.6 / 70.1 / 65.1 | 72.3 / 74.4 / 74.0 | 73.7 / 75.2 / 75.0 |
+
+- **Higher score, but not less damage.** Under random flip on Fashion-MNIST both end clearly higher than ClusterFedAvg at every share (FedDF by 12.2 to 18.0, DC-FL by 7.7 to 11.2 points). They were already 11.6 and 6.6 higher without attack. The difference in damage is not clear.
+- **Four results of FedDF and one of DC-FL are clear in points as more damage.** Four of these five are not clear in percent. In all of them the method starts higher than ClusterFedAvg.
+- **Sign flip 30 %:** both methods have collapsed runs, and what is left is at the bottom (2.3 to 3.7 %). No conclusion.
+
+## E2. Why does it help here and hurt on 5G-NIDD?
+
+**Answer.** On 5G-NIDD the extra damage lies in the five rare classes. In the common classes server training makes no clear difference there. On the images, which have no rare class, the smaller damage is spread over nearly all classes. This shows where the difference lies, not why.
+
+IDS found that distillation erases ICMPFlood (0.1 % of the rows). Three predictions were written down before the run:
+
+| Prediction (random flip 30 %, HM) | Result |
+|---|---|
+| P1. Images: neither method loses a class | **Holds**, 0 lost class models. But ClusterFedAvg loses none either, so this alone says little |
+| P2. 5G-NIDD: the extra damage lies in the rare classes, and the common classes show no clearly larger damage | **Holds** for both methods |
+| P3. Images and ToN-IoT: at least half of the classes have clearly smaller damage, none clearly larger | **Holds** on CIFAR-10 and Fashion-MNIST for both, and on ToN-IoT for FedDF. **Fails for DC-FL on ToN-IoT:** only 2 of 10 classes are clear |
+
+| Random flip 30 %, HM | Method | All classes | Rare classes | Common classes | Of these UDPFlood and Benign | Classes with clearly smaller / larger damage |
+|---|---|---|---|---|---|---:|
+| CIFAR-10 | DC-FL | **-2.2** [-2.5, -1.8] strong<br>-1.9 -2.4 -2.1 -1.8 -2.5 | no rare class | **-2.2** [-2.5, -1.8] strong<br>-1.9 -2.4 -2.1 -1.8 -2.5 | - | 9 / 0 of 10 |
+| CIFAR-10 | FedDF | **-3.5** [-4.3, -2.8] strong<br>-3.0 -4.3 -3.0 -4.0 -3.2 | no rare class | **-3.5** [-4.3, -2.8] strong<br>-3.0 -4.3 -3.0 -4.0 -3.2 | - | 8 / 0 of 10 |
+| Fashion-MNIST | DC-FL | **-5.4** [-7.2, -3.6] strong<br>-5.8 -5.4 -6.6 -3.0 -6.1 | no rare class | **-5.4** [-7.2, -3.6] strong<br>-5.8 -5.4 -6.6 -3.0 -6.1 | - | 10 / 0 of 10 |
+| Fashion-MNIST | FedDF | **-8.3** [-9.6, -7.0] strong<br>-9.2 -7.8 -9.5 -6.9 -8.0 | no rare class | **-8.3** [-9.6, -7.0] strong<br>-9.2 -7.8 -9.5 -6.9 -8.0 | - | 10 / 0 of 10 |
+| ToN-IoT | DC-FL | **-4.1** [-6.4, -1.9] strong<br>-3.7 -3.7 -4.2 -7.0 -2.0 | -0.1 [-0.7, 0.4]<br>+0.3 -0.9 +0.1 -0.1 -0.1 | **-4.0** [-6.3, -1.7] strong<br>-4.0 -2.9 -4.3 -6.9 -1.9 | - | 2 / 0 of 10 |
+| ToN-IoT | FedDF | **-8.5** [-11.8, -5.2] strong<br>-7.4 -7.0 -13.1 -8.3 -6.5 | **-1.7** [-2.7, -0.7] strong<br>-1.8 -2.2 -2.6 -0.5 -1.3 | **-6.8** [-9.7, -3.8] strong<br>-5.6 -4.8 -10.5 -7.8 -5.2 | - | 10 / 0 of 10 |
+| 5G-NIDD | DC-FL | **+9.8** [4.4, 15.1] strong<br>+9.5 +8.5 +8.8 +16.9 +5.3 | **+8.9** [6.0, 11.8] strong<br>+9.1 +8.3 +9.0 +12.3 +5.8 | +0.9 [-1.7, 3.5]<br>+0.4 +0.2 -0.2 +4.6 -0.6 | +0.7 [-1.8, 3.2]<br>+0.3 -0.1 -0.5 +4.2 -0.5 | 0 / 3 of 9 |
+| 5G-NIDD | FedDF | **+6.7** [2.0, 11.4] weak<br>+5.2 +9.5 +7.8 +10.0 +0.8 | **+7.2** [3.0, 11.5] strong<br>+6.4 +11.1 +9.2 +7.5 +2.0 | -0.6 [-2.7, 1.6]<br>-1.2 -1.6 -1.4 +2.5 -1.2 | -0.4 [-2.5, 1.8]<br>-0.8 -1.6 -1.2 +2.8 -0.9 | 0 / 1 of 9 |
+
+F1 per class from recall and precision over rounds 65-96 together. Rare and common add up to all classes. Rare: ICMPFlood, SYNFlood, UDPScan, SYNScan, TCPConnectScan on 5G-NIDD, mitm on ToN-IoT. The IDS values here are new, use this route by classes and change no frozen number (registered: +9.8 and +6.4 on 5G-NIDD, -4.1 and -8.5 on ToN-IoT).
+
+Lost class models (recall falls by at least 50 points and was at least 50 before, limit from IDS), of the learned ones:
+
+| Random flip 30 %, HM | ClusterFedAvg | HeteroFL | FedRolex | FedDF | DC-FL |
+|---|---:|---:|---:|---:|---:|
+| CIFAR-10: lost class models | 0 of 146 | 0 of 143 | 0 of 87 | 0 of 147 | 0 of 145 |
+| Fashion-MNIST: lost class models | 0 of 150 | 0 of 150 | 0 of 140 | 0 of 150 | 0 of 150 |
+| 5G-NIDD: lost class models | 9 of 126 (ICMPFlood 8, TCPConnectScan 1) | 7 of 126 (ICMPFlood 7) | 7 of 114 (ICMPFlood 7) | 18 of 129 (ICMPFlood 15, TCPConnectScan 3) | 22 of 135 (ICMPFlood 15, TCPConnectScan 7) |
+| ToN-IoT: lost class models | 8 of 149 (mitm 6, injection 1, password 1) | 7 of 149 (mitm 6, backdoor 1) | 0 of 138 | 1 of 150 (mitm 1) | 2 of 150 (mitm 2) |
+
+| HM, 30 % | Dataset | Method | Classes with clearly smaller / larger damage than ClusterFedAvg | Lost class models: method and ClusterFedAvg |
+|---|---|---|---:|---:|
+| Random flip 30 % | CIFAR-10 | DC-FL | 9 / 0 of 10 | 0 and 0 |
+| Random flip 30 % | CIFAR-10 | FedDF | 8 / 0 of 10 | 0 and 0 |
+| Random flip 30 % | Fashion-MNIST | DC-FL | 10 / 0 of 10 | 0 and 0 |
+| Random flip 30 % | Fashion-MNIST | FedDF | 10 / 0 of 10 | 0 and 0 |
+| Sign flip 30 % | CIFAR-10 | DC-FL | 5 / 0 of 10 | 0 and 0 |
+| Sign flip 30 % | CIFAR-10 | FedDF | 2 / 0 of 10 | 0 and 0 |
+| Sign flip 30 % | Fashion-MNIST | DC-FL | 10 / 0 of 10 | 0 and 0 |
+| Sign flip 30 % | Fashion-MNIST | FedDF | 1 / 1 of 10 | 0 and 0 |
+| Gaussian 30 % | CIFAR-10 | DC-FL | 10 / 0 of 10 | 6 and 27 |
+| Gaussian 30 % | CIFAR-10 | FedDF | 2 / 1 of 10 | 27 and 27 |
+| Gaussian 30 % | Fashion-MNIST | DC-FL | 10 / 0 of 10 | 2 and 0 |
+| Gaussian 30 % | Fashion-MNIST | FedDF | 3 / 0 of 10 | 0 and 0 |
+
+- **Rarity explains where the harm is, not why the help is missing.** On ToN-IoT and the images the common classes gain 2.2 to 8.3 points. On 5G-NIDD they gain nothing clear (-0.6 and +0.9). So something else must differ too. Our data cannot say what.
+- **What speaks against more:** the datasets differ in much more than rare classes (kind of data, model, number of classes, server data). For DC-FL the extra damage on 5G-NIDD was seen only in the version with validation (IDS, E3). A test would need one dataset with and without a rare class. No such run exists, and none is planned.
+
+**What does the DC-FL server do?** Rounds 65-96, mean and range over the finished seeds:
+
+| Condition | Runs | CIFAR-10: Large teaches, and all accepted | Fashion-MNIST: Large teaches, and all accepted |
+|---|---|---:|---:|
+| HM | without attack | 100 % (100 to 100) ; 11 % (0 to 34) | 84 % (62 to 97) ; 39 % (6 to 69) |
+| HM | Sign flip 30 % | 95 % (91 to 100) ; 6 % (0 to 22) | 73 % (50 to 91) ; 22 % (9 to 44) |
+| HM | Sign flip 20 % | 100 % (100 to 100) ; 2 % (0 to 3) | 55 % (6 to 88) ; 11 % (0 to 19) |
+| HM | Sign flip 10 % | 100 % (100 to 100) ; 6 % (0 to 19) | 82 % (50 to 97) ; 16 % (6 to 28) |
+| HM | Random flip 30 % | 99 % (97 to 100) ; 88 % (75 to 100) | 66 % (53 to 78) ; 53 % (34 to 59) |
+| HM | Random flip 20 % | 100 % (100 to 100) ; 81 % (72 to 94) | 70 % (53 to 84) ; 48 % (34 to 59) |
+| HM | Random flip 10 % | 100 % (100 to 100) ; 57 % (22 to 81) | 82 % (56 to 94) ; 60 % (31 to 84) |
+| HM | Gaussian 30 % | 100 % (100 to 100) ; 89 % (84 to 91) | 100 % (100 to 100) ; 95 % (91 to 100) |
+| HM | Targeted flip 30 % | 100 % (100 to 100) ; 6 % (3 to 19) | 79 % (56 to 97) ; 36 % (22 to 66) |
+| HSM | without attack | 52 % (0 to 100) ; 42 % (0 to 78) | 54 % (0 to 91) ; 51 % (0 to 84) |
+| HSM | Sign flip 30 % | 18 % (6 to 28) ; 16 % (6 to 28) | 42 % (16 to 69) ; 38 % (16 to 59) |
+| HSM | Sign flip 20 % | 35 % (0 to 100) ; 14 % (0 to 44) | 15 % (0 to 56) ; 7 % (0 to 28) |
+| HSM | Sign flip 10 % | 19 % (0 to 97) ; 4 % (0 to 19) | 4 % (0 to 22) ; 4 % (0 to 22) |
+| HSM | Random flip 30 % | 41 % (0 to 100) ; 25 % (0 to 84) | 41 % (0 to 84) ; 31 % (0 to 72) |
+| HSM | Random flip 20 % | 29 % (0 to 100) ; 21 % (0 to 97) | 51 % (0 to 91) ; 31 % (0 to 72) |
+| HSM | Random flip 10 % | 52 % (0 to 100) ; 31 % (0 to 75) | 62 % (0 to 100) ; 56 % (0 to 97) |
+| HSM | Gaussian 30 % | 64 % (9 to 100) ; 36 % (6 to 69) | 79 % (9 to 100) ; 75 % (6 to 97) |
+| HSM | Targeted flip 30 % | 46 % (0 to 100) ; 27 % (0 to 59) | 19 % (0 to 78) ; 17 % (0 to 72) |
+
+- In HM Large teaches in 55 to 100 % of the rounds. All models are accepted in 48 to 95 % of the rounds under random flip and Gaussian noise, but in only 2 to 22 % under sign flip and 11 to 39 % without attack. Most is accepted under the two attacks under which DC-FL gains most. This is a pattern over a few settings and no cause.
+- In HSM the teacher changes with the seed (0 to 100 %), so no mean describes it.
+
+## E4. Which method has the best balance?
+
+**Answer.** No method is best everywhere. In HM DC-FL (our own method) most often ends higher than the others and almost never lower. In HSM this is not so. FedRolex is behind in every comparison with a direction.
+
+Clean score, damage (points and percent) and score under attack of every method stand side by side in the table of Block 2 (B2). Here: comparisons with the other four methods in macro-F1 under attack. Entries: clearly higher / clearly lower, of the complete comparisons. "At the bottom": both below 15 %, counted apart. FedRolex needs the same direction in rounds 33-96.
+
+Four main attacks at 30 %:
+
+| Method | HM, CIFAR-10 | HM, Fashion-MNIST | HSM, CIFAR-10 | HSM, Fashion-MNIST |
+|---|---:|---:|---:|---:|
+| HeteroFL | 6 / 7 of 16 | 7 / 8 of 16 | 8 / 1 of 12, 2 at the bottom, 2 incomplete | 4 / 4 of 12, 4 incomplete |
+| FedRolex | 0 / 16 of 16 | 0 / 16 of 16 | 0 / 6 of 9, 5 at the bottom, 2 incomplete | 0 / 12 of 12, 4 incomplete |
+| ClusterFedAvg | 8 / 5 of 16 | 6 / 7 of 16 | 1 / 4 of 9, 5 at the bottom, 2 incomplete | 3 / 7 of 12, 4 incomplete |
+| FedDF | 7 / 6 of 16 | 9 / 4 of 16 | 3 / 1 of 9, 3 at the bottom, 4 incomplete | 8 / 0 of 12, 4 incomplete |
+| DC-FL | 13 / 0 of 16 | 14 / 1 of 16 | 1 / 1 of 9, 3 at the bottom, 4 incomplete | 8 / 0 of 12, 4 incomplete |
+
+All eight settings, without the comparisons against FedRolex:
+
+| Method | HM, CIFAR-10 | HM, Fashion-MNIST | HSM, CIFAR-10 | HSM, Fashion-MNIST |
+|---|---:|---:|---:|---:|
+| HeteroFL | 2 / 17 of 24 | 3 / 19 of 24 | 8 / 1 of 17, 5 at the bottom, 2 incomplete | 1 / 8 of 17, 4 at the bottom, 3 incomplete |
+| ClusterFedAvg | 11 / 6 of 24 | 7 / 12 of 24 | 0 / 6 of 16, 6 at the bottom, 2 incomplete | 1 / 11 of 18, 3 at the bottom, 3 incomplete |
+| FedDF | 5 / 12 of 24 | 10 / 9 of 24 | 2 / 1 of 15, 6 at the bottom, 3 incomplete | 9 / 1 of 17, 4 at the bottom, 3 incomplete |
+| DC-FL | 17 / 0 of 24 | 21 / 1 of 24 | 0 / 2 of 16, 5 at the bottom, 3 incomplete | 9 / 0 of 18, 3 at the bottom, 3 incomplete |
+
+Without attack (mean macro-F1, clearly higher / lower than the other four):
+
+| Without attack | HM, CIFAR-10 | HM, Fashion-MNIST | HSM, CIFAR-10 | HSM, Fashion-MNIST |
+|---|---:|---:|---:|---:|
+| HeteroFL | 75.3, 1 / 2 of 4 | 90.8, 1 / 3 of 4 | 38.4, 1 / 0 of 4 | 69.5, 1 / 2 of 4 |
+| FedRolex | 56.7, 0 / 4 of 4 | 79.1, 0 / 4 of 4 | 28.6, 0 / 4 of 4 | 53.1, 0 / 4 of 4 |
+| ClusterFedAvg | 77.2, 4 / 0 of 4 | 91.7, 3 / 1 of 4 | 35.3, 1 / 2 of 4 | 67.8, 1 / 2 of 4 |
+| FedDF | 75.9, 1 / 2 of 4 | 91.3, 2 / 2 of 4 | 42.3, 2 / 0 of 4 | 79.4, 4 / 0 of 4 |
+| DC-FL | 76.7, 3 / 1 of 4 | 91.8, 4 / 0 of 4 | 39.0, 2 / 0 of 4 | 74.3, 3 / 1 of 4 |
+
+Check of the route by classes, HM, random flip 30 %: registered | by classes
+  cifar10       DCFL-S4    -2.2 [  -2.5,   -1.8] |   -1.9   -2.5   -2.1   -1.8   -2.5 | LESS |   -2.2 [  -2.5,   -1.8] |   -1.9   -2.4   -2.1   -1.8   -2.5 | LESS
+  cifar10       FedDF      -3.5 [  -4.3,   -2.8] |   -3.0   -4.3   -3.0   -4.1   -3.3 | LESS |   -3.5 [  -4.3,   -2.8] |   -3.0   -4.3   -3.0   -4.0   -3.2 | LESS
+  fashion-mnist DCFL-S4    -5.5 [  -7.4,   -3.7] |   -6.0   -5.6   -6.8   -3.0   -6.3 | LESS |   -5.4 [  -7.2,   -3.6] |   -5.8   -5.4   -6.6   -3.0   -6.1 | LESS
+  fashion-mnist FedDF      -8.5 [  -9.9,   -7.2] |   -9.5   -7.9   -9.8   -7.1   -8.3 | LESS |   -8.3 [  -9.6,   -7.0] |   -9.2   -7.8   -9.5   -6.9   -8.0 | LESS
+  5g-nidd       DCFL-S4     9.8 [   4.4,   15.1] |    9.7    8.5    8.6   16.9    5.1 | MORE |    9.8 [   4.4,   15.1] |    9.5    8.5    8.8   16.9    5.3 | MORE
+  5g-nidd       FedDF       6.4 [   1.8,   11.1] |    4.7    9.4    7.5    9.9    0.8 | MORE |    6.7 [   2.0,   11.4] |    5.2    9.5    7.8   10.0    0.8 | MORE
+  ton-iot       DCFL-S4    -4.1 [  -6.4,   -1.9] |   -3.7   -3.7   -4.2   -7.0   -2.0 | LESS |   -4.1 [  -6.4,   -1.9] |   -3.7   -3.7   -4.2   -7.0   -2.0 | LESS
+  ton-iot       FedDF      -8.5 [ -11.8,   -5.1] |   -7.5   -6.9  -13.1   -8.3   -6.6 | LESS |   -8.5 [ -11.8,   -5.2] |   -7.4   -7.0  -13.1   -8.3   -6.5 | LESS
+
+- **HM:** DC-FL ends higher in 13 of 16 and 14 of 16 comparisons, lower in 0 and 1. ClusterFedAvg has the highest clean score on CIFAR-10, DC-FL on Fashion-MNIST.
+- **HSM:** on CIFAR-10 HeteroFL ends higher most often (8 of 12), on Fashion-MNIST FedDF and DC-FL (8 of 12 each). Sign flip at 30 % does not separate the methods.
+- **FedRolex:** lowest without attack in all four columns, never clearly higher under attack.
+- **What speaks against a ranking:** many comparisons share runs, the shares of one attack are not independent, both datasets use the same client splits, and DC-FL and FedDF have trusted server data. The counts describe the results and are no test.
+
+## Sentences
+
+**Safe (H2, main):** "With IID data and mixed model sizes, 30 % randomly flipping clients cost less macro-F1 with server training on trusted data than with ClusterFedAvg: 3.5 (CIFAR-10) and 8.5 points (Fashion-MNIST) less with FedDF, 2.2 and 5.5 points less with our own method DC-FL. Both methods also ended higher under attack."
+
+**Safe (E2):** "On 5G-NIDD the extra damage of server training under random flipping lay in the five rare classes (7.2 points with FedDF, 8.9 with our own method DC-FL). In the common classes there was no clear difference."
+
+**Safe (E4):** "No method gave the best balance in all settings. With IID data our own method DC-FL, which also uses trusted server data, most often kept the highest macro-F1 under attack."
+
+**Do not write:** "Server training protects in general", "DC-FL is the most robust method", "DC-FL is better than FedDF" (H2 compares each with ClusterFedAvg, not with each other), "rare classes are the reason" (we show where, not why), or anything on HSM from the HM numbers.
+
+**Place (proposed):** the HM table and one sentence on HSM in the H2 section. The E2 sentence beside it. HSM table, sizes, server decisions and the counts of E4 in the appendix. `fig_h2_images.png` and `fig_e2_classes.png` are candidates for Block 12.
+
+- **IDS:** HM, random flip: same direction as ToN-IoT, opposite to 5G-NIDD. HSM: different for DC-FL (less damage in 6 of 23 comparisons on IDS, in none of 12 here). E4: same direction, no method is best and FedRolex is behind.
+
+## Against the first reading (sections 1 to 3)
+
+- Message 5 ("helps, as on ToN-IoT"): the numbers agree. They hold for **random flip** in HM. For sign flip and Gaussian noise only DC-FL shows it. The message should name the attack.
