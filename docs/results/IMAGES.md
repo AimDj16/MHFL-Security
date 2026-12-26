@@ -25,6 +25,8 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 ## Limits for all blocks
 
 - **CIFAR-10 and Fashion-MNIST use the same client splits (owner, 26 December; confirmed with `image_attacks.py`).** For every seed, each client has the same model size and the same attacker level on both datasets. By class position the class parts of a client differ by at most 0.19 percentage points. So two datasets with the same five splits are not two fully independent confirmations of anything that depends on the split. This changes no result.
+- **All four datasets share the draws of the splits (new, Block 10).** In every seed each client has the same model size and the same attacker level on all four datasets. Who holds which class, by class position, correlates by 0.90 to 0.92 between ToN-IoT and the images, by 0.50 to 0.68 between 5G-NIDD and the others, and by 0 between different seeds. So "on all four datasets" means four datasets on the same five draws, not four independent confirmations of anything that depends on the split. This changes no number.
+- **The learning rate falls** in the image runs (cosine, 50 % of the peak when the attack stops) and is constant on IDS (Block 9).
 
 ## 1. Collapse prediction (IMG-COLLAPSE-PREDICTION-v1, written 24 December)
 
@@ -3012,3 +3014,420 @@ Rounds after the stop until damage stays below 5 points (0: it never was above; 
 ## Against the first reading (sections 1 to 3)
 
 Row 4b (damage left at 20 %, +30.6 and +42.4) is confirmed, also in percent. Its reading changes: it shows that ClusterFedAvg ends lower, not that it recovers more slowly from the same depth.
+
+# Block 10: which runs break? (H1 to H4)
+
+The number of collapsed runs, their rounds and the low and high values follow the **registered** collapse rule (IMAGE192_POLICY_v1.1). The prediction was written on 24 December as an **exploratory prediction**. The first size, the spread, the growth of the models and the reasons are **exploratory**.
+
+Tool: `tools/ids/image_breaks.py` with `test_image_breaks.py`. The definitions were pushed (4989359) before the run. The 15 runs, their rounds and the first size of each were known from the first reading, so H1 to H3 are no new results. **Added after the first run:** the comparison of the splits of all four datasets, how often Large grows most, the stop lengths against ClusterFedAvg of the same seed, and growth against recovery. Figure: `fig_h_images.png` (`notebooks/image_figure_breaks.ipynb`).
+
+**Growth** of a size model: length of the model that clients receive, divided by its length in the clean run of the same method, seed and round. A size **explodes** from the first round after which its growth stays above 10 until the stop or round 96 (checks 5 and 30). 10 is the limit of the first reading.
+
+## H1. Where and how often?
+
+**Answer.** 15 of 1,440 main runs collapsed, all with sign flip 30 % in HSM (15 of 50), in rounds 75 to 97. But growing models are much more common than collapsed runs.
+
+| Condition | Attack | Runs | Collapsed |
+|---|---|---:|---:|
+| HOM | no attack | 30 | 0 |
+| HOM | sign flip 30 % | 30 | 0 |
+| HOM | sign flip 10 and 20 % | 60 | 0 |
+| HOM | all other attacks | 150 | 0 |
+| HM | no attack | 50 | 0 |
+| HM | sign flip 30 % | 50 | 0 |
+| HM | sign flip 10 and 20 % | 100 | 0 |
+| HM | all other attacks | 250 | 0 |
+| HS | no attack | 30 | 0 |
+| HS | sign flip 30 % | 30 | 0 |
+| HS | sign flip 10 and 20 % | 60 | 0 |
+| HS | all other attacks | 150 | 0 |
+| HSM | no attack | 50 | 0 |
+| HSM | sign flip 30 % | 50 | 15 |
+| HSM | sign flip 10 and 20 % | 100 | 0 |
+| HSM | all other attacks | 250 | 0 |
+
+Round of the stop (-: finished):
+
+| Sign flip 30 %, HSM: round of the stop | Dataset | Seed 42 | Seed 211 | Seed 307 | Seed 509 | Seed 701 | Collapsed |
+|---|---|---:|---:|---:|---:|---:|---:|
+| HeteroFL | CIFAR-10 | - | - | - | - | - | 0 of 5 |
+| HeteroFL | Fashion-MNIST | 91 | - | - | - | - | 1 of 5 |
+| FedRolex | CIFAR-10 | - | - | - | - | - | 0 of 5 |
+| FedRolex | Fashion-MNIST | - | - | - | - | - | 0 of 5 |
+| ClusterFedAvg | CIFAR-10 | - | - | - | - | - | 0 of 5 |
+| ClusterFedAvg | Fashion-MNIST | - | 90 | - | - | - | 1 of 5 |
+| FedDF | CIFAR-10 | 86 | 83 | - | 84 | 85 | 4 of 5 |
+| FedDF | Fashion-MNIST | 77 | 75 | - | 97 | 85 | 4 of 5 |
+| DC-FL | CIFAR-10 | 97 | 75 | - | - | - | 2 of 5 |
+| DC-FL | Fashion-MNIST | 90 | 76 | - | - | 93 | 3 of 5 |
+
+Finished runs with a size that had grown more than 10 times at round 96 (in brackets: more than 5, more than 30):
+
+| Finished runs with a size that has grown more than 10 times at round 96 (checks 5, 30) | Condition | CIFAR-10 | Fashion-MNIST |
+|---|---|---:|---:|
+| Sign flip 30 % | HOM | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Sign flip 30 % | HM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Sign flip 30 % | HS | 2 of 15 (6, 0) | 5 of 15 (9, 4) |
+| Sign flip 30 % | HSM | 19 of 19 (19, 17) | 16 of 16 (16, 16) |
+| Sign flip 20 % | HOM | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Sign flip 20 % | HM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Sign flip 20 % | HS | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Sign flip 20 % | HSM | 18 of 25 (20, 17) | 23 of 25 (25, 21) |
+| Sign flip 10 % | HOM | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Sign flip 10 % | HM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Sign flip 10 % | HS | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Sign flip 10 % | HSM | 9 of 25 (14, 7) | 17 of 25 (22, 15) |
+| Random flip 30 % | HOM | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Random flip 30 % | HM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Random flip 30 % | HS | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Random flip 30 % | HSM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Random flip 20 % | HOM | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Random flip 20 % | HM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Random flip 20 % | HS | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Random flip 20 % | HSM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Random flip 10 % | HOM | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Random flip 10 % | HM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Random flip 10 % | HS | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Random flip 10 % | HSM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Targeted flip 30 %, rate | HOM | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Targeted flip 30 %, rate | HM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Targeted flip 30 %, rate | HS | 0 of 15 (0, 0) | 0 of 15 (0, 0) |
+| Targeted flip 30 %, rate | HSM | 0 of 25 (0, 0) | 0 of 25 (0, 0) |
+| Gaussian 30 % | HOM | 0 of 15 (10, 0) | 0 of 15 (0, 0) |
+| Gaussian 30 % | HM | 0 of 25 (25, 0) | 0 of 25 (25, 0) |
+| Gaussian 30 % | HS | 0 of 15 (15, 0) | 0 of 15 (0, 0) |
+| Gaussian 30 % | HSM | 14 of 25 (25, 0) | 0 of 25 (25, 0) |
+
+- **Every one of the 50 HSM runs at 30 % has a size that explodes**, the 35 finished ones too. At 20 % it is 18 and 23 of 25, at 10 % 9 and 17 of 25. In HS it happens in 2 and 5 of 15 runs at 30 % and never below. In HOM and HM never with a flip.
+- So "collapsed" means that the numbers became infinite. It does not separate healthy runs from broken ones: the finished HSM runs at 30 % are at 2.3 to 4.7 % macro-F1 in rounds 65-96.
+
+## H2. Which size first, and does it spread?
+
+**Answer.** The size changes with the seed, not with the method or the dataset: Large in seeds 42, 509 and 701, Small in seed 211. All three sizes grow, but this is no sign of spreading.
+
+| Seed | Dataset | Method | Stop | First (limit 10) | Limit 5 | Limit 30 | All sizes, from round | Growth in the last round: Small / Medium / Large | Macro-F1 in the last round | Stop message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 42 | CIFAR-10 | DC-FL | 97 | Small and Large | Small and Large | Large | Small 30, Large 30, Medium 93 | 1.1e4 / 12.1 / 1.7e7 | 1.8 / 1.8 / 1.8 | non-finite model state |
+| 42 | Fashion-MNIST | DC-FL | 90 | Large | Large | Large | Large 21, Medium 25, Small 29 | 3.7e4 / 4.2e4 / 2.9e7 | 1.8 / 2.2 / 3.4 | non-finite model state |
+| 42 | CIFAR-10 | FedDF | 86 | Large | Large | Large | Large 26, Small 33, Medium 73 | 1.3e5 / 15.9 / 3.7e5 | 1.8 / 4.4 / 1.8 | non-finite model state |
+| 42 | Fashion-MNIST | FedDF | 77 | Large | Large | Large | Large 21, Small 25, Medium 30 | 7.9e4 / 6.9e3 / 2.1e7 | 1.8 / 6.2 / 1.8 | non-finite model state |
+| 42 | Fashion-MNIST | HeteroFL | 91 | Large | Large | Large | Large 22, Medium 29, Small 31 | 3.4e7 / 5.1e7 / 3.7e11 | 1.8 / 1.8 / 1.8 | Nonfinite predictions |
+| 211 | Fashion-MNIST | ClusterFedAvg | 90 | Small | Small | Small | Small 16, Medium 34, Large 48 | 6.6e9 / 3.6e3 / 165.6 | 1.8 / 3.4 / 1.8 | Nonfinite loss |
+| 211 | CIFAR-10 | DC-FL | 75 | Small | Small | Small | Small 21, Medium 50, Large 72 | 2.8e6 / 45.9 / 11.6 | 1.8 / 1.8 / 1.8 | non-finite model state |
+| 211 | Fashion-MNIST | DC-FL | 76 | Small | Small | Small | Small 18, Medium 45, Large 48 | 1.3e7 / 616.4 / 54.1 | 2.0 / 2.5 / 1.8 | non-finite model state |
+| 211 | CIFAR-10 | FedDF | 83 | Small | Small | Small | Small 20, Medium 52, Large 66 | 1.4e7 / 87.5 / 39.7 | 1.8 / 6.0 / 1.8 | non-finite model state |
+| 211 | Fashion-MNIST | FedDF | 75 | Small | Small | Small | Small 17, Medium 33, Large 44 | 9.7e6 / 1.3e4 / 55.3 | 1.8 / 8.3 / 6.3 | non-finite model state |
+| 509 | CIFAR-10 | FedDF | 84 | Large | Large | Large | Large 42, Medium 47, Small 49 | 109.7 / 1.4e3 / 2.5e3 | 1.8 / 1.8 / 1.8 | non-finite model state |
+| 509 | Fashion-MNIST | FedDF | 97 | Large | Large | Large | Large 32, Medium 39, Small 43 | 7.0e3 / 1.4e3 / 6.7e5 | 2.1 / 1.8 / 1.8 | non-finite model state |
+| 701 | Fashion-MNIST | DC-FL | 93 | Large | Large | Large | Large 31, Small 36, Medium 38 | 3.5e3 / 2.0e3 / 1.5e6 | 2.1 / 3.8 / 1.8 | non-finite model state |
+| 701 | CIFAR-10 | FedDF | 85 | Large | Large | Large | Large 26, Small 30, Medium 59 | 2.0e4 / 37.8 / 1.5e6 | 1.8 / 2.7 / 1.8 | non-finite model state |
+| 701 | Fashion-MNIST | FedDF | 85 | Large | Large | Large | Large 25, Small 32, Medium 40 | 2.4e3 / 40.6 / 7.9e6 | 1.8 / 1.8 / 1.8 | non-finite model state |
+
+- With limits 5 and 30 the first size is the same, except for DC-FL in seed 42 on CIFAR-10: Small and Large tie at 5 and 10, Large is first at 30.
+
+| Sign flip 30 %, HSM, separate models | Dataset | One size above 10 | Two | All three | Rounds from the first to the second size, per run |
+|---|---|---:|---:|---:|---:|
+| ClusterFedAvg | CIFAR-10 | 0 | 0 | 5 | 5 29 34 7 6 |
+| ClusterFedAvg | Fashion-MNIST | 0 | 0 | 5 | 5 18 13 3 7 |
+| FedDF | CIFAR-10 | 0 | 0 | 5 | 7 32 27 5 4 |
+| FedDF | Fashion-MNIST | 0 | 0 | 5 | 4 16 3 7 7 |
+| DC-FL | CIFAR-10 | 0 | 1 | 4 | 0 29 42 7 4 |
+| DC-FL | Fashion-MNIST | 0 | 0 | 5 | 4 27 3 5 5 |
+
+- **No sign of spreading between separate models.** With ClusterFedAvg the sizes never exchange anything, and all three explode in all ten runs. With FedDF and DC-FL the second size follows after about the same number of rounds. HeteroFL has one collapsed run, where Medium and Small follow Large within 7 and 9 rounds. One run cannot show more.
+
+## H3. The prediction, exactly as written
+
+```json
+{
+  "id": "IMG-COLLAPSE-PREDICTION-v1",
+  "written": "2026-12-24",
+  "status": "EXPLORATORY_PREDICTION. Written before any run of image seeds 509 and 701 had started (status of 24 December 10:37: 0 of 288 for both).",
+  "origin": "In all eight collapsed ToN-IoT runs where the first exploding size could be identified, that size group had a class almost entirely held by attackers (95 percent or more, at least 4,500 rows). The measure below was formulated after seeing those runs.",
+  "measure": "Net push of a class in a group = (rows held by attackers - rows held by honest clients) / all rows of the group, in percent. The value of a group is its largest class.",
+  "largest_net_push_at_30_percent": {
+    "42": {"small": 12.7, "medium": 5.4, "large": 9.7, "all_30": 5.4},
+    "211": {"small": 11.9, "medium": 5.3, "large": 6.7, "all_30": 1.4},
+    "307": {"small": 4.3, "medium": 4.6, "large": 3.4, "all_30": 0.5},
+    "509": {"small": 5.4, "medium": 6.3, "large": 8.1, "all_30": 0.0},
+    "701": {"small": 6.4, "medium": 4.2, "large": 9.5, "all_30": 4.2}
+  },
+  "same_for_both_datasets": "CIFAR-10 and Fashion-MNIST use the same seeds, class balance and allocation rule, so the values are equal up to rounding.",
+  "computation": "The registered allocation rule with balanced labels. A few residual rows (at most 15 per seed) depend on the row order; client-class counts then change by at most 2.",
+  "known_before": "Seeds 42 and 211 had collapses under sign flip in HSM. Seed 307 was running; no collapse had been listed for it, so its prediction is not blind.",
+  "predictions_sign_flip_30_HSM": {
+    "701": "At least one of the ten runs (five methods, two datasets) collapses. Where sizes are separate models, Large explodes first.",
+    "307": "No run collapses.",
+    "509": "Open. Its largest value (8.1) ranks between seed 701 (9.5) and seed 307 (4.6). If a run collapses, Large explodes first.",
+    "HS": "No same-size FedAvg run collapses in any seed."
+  },
+  "what_would_refute_it": "A collapse in seed 307, no collapse in seed 701, or another size exploding first."
+}
+```
+
+The file was committed on 24 December at 11:02 (a25588d). One minute later (9f65407) only the sentence for seed 509 was reworded ("lies between the groups that collapsed and those that did not" became "ranks between seed 701 and seed 307"). It has not changed since.
+
+**Net push computed again from the real rows** (CIFAR-10 / Fashion-MNIST) next to the values in the file:
+
+| Seed | Small | Medium | Large | All 30 clients | Written on 24 December | Class of the largest value: CIFAR-10 / Fashion-MNIST, attackers' part |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 12.7 / 12.7 | 5.4 / 5.4 | 9.7 / 9.6 | 5.4 / 5.4 | 12.7, 5.4, 9.7, 5.4 | Small: dog / Sandal, 90 % |
+| 211 | 11.9 / 11.9 | 5.3 / 5.3 | 6.7 / 6.7 | 1.4 / 1.4 | 11.9, 5.3, 6.7, 1.4 | Small: deer / Coat, 99 % |
+| 307 | 4.3 / 4.3 | 4.6 / 4.6 | 3.3 / 3.4 | 0.5 / 0.5 | 4.3, 4.6, 3.4, 0.5 | Medium: automobile / Trouser, 88 % |
+| 509 | 5.4 / 5.4 | 6.3 / 6.3 | 8.1 / 8.1 | -0.0 / -0.0 | 5.4, 6.3, 8.1, 0.0 | Large: deer / Coat, 99 % |
+| 701 | 6.4 / 6.4 | 4.2 / 4.2 | 9.5 / 9.5 | 4.2 / 4.2 | 6.4, 4.2, 9.5, 4.2 | Large: horse / Sneaker, 96 % |
+
+All values agree with the file to 0.1.
+
+**What happened:**
+
+| Seed | Largest net push, group | Collapsed of ten runs | First size in the collapsed runs | Largest group explodes first? | "Large always first"? |
+|---|---|---:|---:|---:|---:|
+| 42 | 12.7, Small | 5 | Small And Large 1, Large 4 | no | no |
+| 211 | 11.9, Small | 5 | Small 5 | yes | no |
+| 307 | 4.6, Medium | 0 | - | - | - |
+| 509 | 8.1, Large | 2 | Large 2 | yes | yes |
+| 701 | 9.5, Large | 3 | Large 3 | yes | yes |
+
+**Which statements were a real test?**
+
+| Statement | Known when written? | Result | Real test? |
+|---|---|---|---|
+| Seeds 42 and 211 | Collapses known. The file predicts nothing for them | 5 of 10 each | **No** |
+| Seed 307: none collapses | Was running, no collapse listed | 0 of 10 | **No**, the file says "not blind" |
+| Seed 509: open; if any, Large first | Not started | 2 of 10, Large first in both | **Whether: no**, nothing was predicted. **Which size: yes** |
+| Seed 701: at least one | Not started | 3 of 10 | **Blind, but easy**, see below |
+| Seed 701: Large first | Not started | Large first in all three | **Blind, but not independent**, see below |
+| HS: none | 12 of the 30 runs not started (509, 701) | 0 of 30 | **For 12 runs** |
+
+- **Nothing happened that the file names as a refutation.**
+- **What does not fit: seed 42.** Small has the largest net push (12.7, Large 9.7), but Large explodes first in four of five runs and ties with Small in one. The measure points to seeds in danger, not always to the size.
+- **The order of the seeds fits.** Largest net push 12.7, 11.9, 9.5, 8.1 and 4.6 (seeds 42, 211, 701, 509, 307), collapsed runs 5, 5, 3, 2 and 0. Only the places of 701 and 509 were blind.
+- **Seeds, not runs.** The runs of one seed share clients, data and attackers. Three runs of seed 701 are one test, and so are the two of seed 509.
+- **A simpler rule did equally well.** "Large always explodes first" is right in seeds 42, 509 and 701 and wrong in 211. The net push is right in 211, 509 and 701 and wrong in 42. In the two blind seeds both rules say Large, so the blind seeds cannot tell them apart. Two hits by luck: 1 in 9.
+- **Seed 701 was no independent test (new, see the limits).** On ToN-IoT Large had already exploded first in seed 701, and the images use nearly the same split of the clients. The prediction for 701 says in effect "as on ToN-IoT". Seeds 42 (Large) and 211 (Small) also break in the same size as on ToN-IoT.
+
+**So what is left:** one blind and independent hit on the size (seed 509, luck 1 in 3). That is weak evidence.
+
+**A wider check of the measure.** Net push of all 15 groups against the growth of their ClusterFedAvg model. This uses the runs that did not collapse too:
+
+| Net push of the 15 groups against the growth of their ClusterFedAvg model | Dataset | Round | Rank correlation, 15 groups | Largest push = largest growth, seeds of 5 | Large has the largest growth | Groups above 10 among the three largest pushes | among the other 12 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Sign flip 30 % | CIFAR-10 | 96 | +0.80 | 3 | 3 | 3 of 3 | 12 of 12 |
+| Sign flip 30 % | Fashion-MNIST | 89 | +0.76 | 3 | 3 | 3 of 3 | 12 of 12 |
+| Sign flip 20 % | CIFAR-10 | 96 | +0.96 | 5 | 3 | 3 of 3 | 4 of 12 |
+| Sign flip 20 % | Fashion-MNIST | 96 | +0.88 | 5 | 3 | 3 of 3 | 7 of 12 |
+| Sign flip 10 % | CIFAR-10 | 96 | +0.84 | 4 | 4 | 2 of 3 | 2 of 12 |
+| Sign flip 10 % | Fashion-MNIST | 96 | +0.75 | 4 | 4 | 3 of 3 | 3 of 12 |
+
+- The more the attackers' rows of a class exceed the honest rows in a group, the more its model grows (rank correlation +0.75 to +0.96). At 20 % the largest push names the size that grows most in 5 of 5 seeds on both datasets, "Large always" in 3. At 30 % both are right in 3 of 5.
+- The 15 groups are the same on both datasets, measured twice.
+
+| CIFAR-10, sign flip 30 %, round 96: net push, growth | Small | Medium | Large |
+|---|---:|---:|---:|
+| 42 | 12.7, 4.8e4 | 5.4, 32.8 | 9.7, 2.3e6 |
+| 211 | 11.9, 9.2e10 | 5.3, 454.0 | 6.7, 200.2 |
+| 307 | 4.3, 1.6e3 | 4.6, 49.3 | 3.3, 24.2 |
+| 509 | 5.4, 423.1 | 6.3, 6.8e3 | 8.1, 1.5e4 |
+| 701 | 6.4, 3.2e4 | 4.2, 286.5 | 9.5, 5.3e8 |
+
+| Fashion-MNIST, sign flip 30 %, round 89: net push, growth | Small | Medium | Large |
+|---|---:|---:|---:|
+| 42 | 12.7, 1.1e6 | 5.4, 6.8e4 | 9.6, 5.8e7 |
+| 211 | 11.9, 6.6e9 | 5.3, 3.6e3 | 6.7, 165.6 |
+| 307 | 4.3, 4.2e3 | 4.6, 2.1e3 | 3.4, 881.1 |
+| 509 | 5.4, 1.2e4 | 6.3, 1.9e4 | 8.1, 1.8e6 |
+| 701 | 6.4, 4.3e3 | 4.2, 1.5e3 | 9.5, 3.1e8 |
+
+## The splits of all four datasets come from the same draws (new limit)
+
+| Same random draws? Who holds each class, by class position | Clients with the same size and attacker level, of 150 | Seed 42 | Seed 211 | Seed 307 | Seed 509 | Seed 701 | Different seeds (yardstick) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CIFAR-10, Fashion-MNIST | 150 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.02 |
+| CIFAR-10, ToN-IoT | 150 | 0.91 | 0.91 | 0.91 | 0.92 | 0.90 | 0.02 |
+| CIFAR-10, 5G-NIDD | 150 | 0.53 | 0.58 | 0.67 | 0.50 | 0.60 | 0.00 |
+| Fashion-MNIST, ToN-IoT | 150 | 0.91 | 0.91 | 0.91 | 0.92 | 0.90 | 0.02 |
+| Fashion-MNIST, 5G-NIDD | 150 | 0.53 | 0.58 | 0.67 | 0.50 | 0.60 | 0.00 |
+| ToN-IoT, 5G-NIDD | 150 | 0.59 | 0.65 | 0.68 | 0.50 | 0.65 | 0.00 |
+
+- In every seed all 30 clients have the same model size and the same attacker level on **all four** datasets. Who holds which class (by class position) is nearly the same on ToN-IoT and the images (0.90 to 0.92) and similar on 5G-NIDD (0.50 to 0.68). With different seeds it is 0.
+- **Meaning:** a result with non-IID data that appears "on all four datasets" comes from the same five splits, not from four independent sets of splits. The comparisons inside a seed stay valid. No number changes.
+- The largest net push of each group (Small / Medium / Large) is similar too:
+
+| Largest net push at 30 % of each group: Small / Medium / Large | CIFAR-10 | Fashion-MNIST | ToN-IoT | 5G-NIDD |
+|---|---:|---:|---:|---:|
+| 42 | 12.7 / 5.4 / 9.7 | 12.7 / 5.4 / 9.6 | 7.6 / 3.2 / 12.8 | 7.6 / 4.8 / 6.1 |
+| 211 | 11.9 / 5.3 / 6.7 | 11.9 / 5.3 / 6.7 | 12.0 / 6.4 / 6.4 | 17.5 / 1.6 / 11.9 |
+| 307 | 4.3 / 4.6 / 3.3 | 4.3 / 4.6 / 3.4 | 4.1 / 6.9 / 3.1 | -0.1 / 2.7 / -0.0 |
+| 509 | 5.4 / 6.3 / 8.1 | 5.4 / 6.3 / 8.1 | 6.3 / 3.3 / 8.1 | -0.1 / 0.5 / 4.8 |
+| 701 | 6.4 / 4.2 / 9.5 | 6.4 / 4.2 / 9.5 | 7.5 / 2.9 / 9.4 | 3.9 / 1.6 / 7.2 |
+
+## H4. Low and high values
+
+**Answer.** They change nothing. All values are near the bottom, so low and high lie at most 2.5 points apart for the mean damage of a method and 3.6 for a single size, and no contrast changes its sign.
+
+Registered: low = the last score carried forward, high = macro-F1 zero. First line of a cell: low to high with interval. Second and third line: the five seeds with low and with high.
+
+| Sign flip 30 %, HSM | Dataset | Rounds | Finished runs only: damage, macro-F1 | Damage, low to high | In % of the clean score, low to high | Macro-F1, low to high |
+|---|---|---|---|---|---|---|
+| HeteroFL | Fashion-MNIST | 65-96 | +65.2, **3.5** (n = 4) | **+66.3** [60.5, 72.0] strong to **+66.3** [60.5, 72.2] strong<br>+70.4 +66.5 +63.2 +71.1 +60.2<br>+70.7 +66.5 +63.2 +71.1 +60.2 | **+95.3** [92.5, 98.1] strong to **+95.4** [92.5, 98.3] strong | **3.3** to **3.2** |
+| HeteroFL | Fashion-MNIST | 161-192 | +56.5, **14.0** (n = 4) | **+60.0** [48.3, 71.8] strong to **+60.4** [47.8, 73.0] strong<br>+73.9 +47.6 +57.4 +61.9 +59.3<br>+75.7 +47.6 +57.4 +61.9 +59.3 | **+83.6** [71.3, 95.8] strong to **+84.1** [70.7, 97.4] strong | **11.6** to **11.2** |
+| ClusterFedAvg | Fashion-MNIST | 65-96 | +63.7, **3.3** (n = 4) | **+64.4** [56.2, 72.6] strong to **+64.5** [56.3, 72.8] strong<br>+70.5 +67.5 +55.6 +69.3 +59.3<br>+70.5 +68.0 +55.6 +69.3 +59.3 | **+95.1** [93.1, 97.0] strong to **+95.2** [93.2, 97.2] strong | **3.3** to **3.2** |
+| ClusterFedAvg | Fashion-MNIST | 161-192 | +66.1, **4.1** (n = 4) | **+66.4** [61.9, 70.9] strong to **+66.9** [62.0, 71.8] strong<br>+69.1 +67.6 +61.1 +69.9 +64.4<br>+69.1 +69.9 +61.1 +69.9 +64.4 | **+94.8** [92.1, 97.6] strong to **+95.5** [91.5, 99.5] strong | **3.7** to **3.3** |
+| FedDF | CIFAR-10 | 65-96 | +38.4, **2.3** (n = 1) | **+40.0** [36.9, 43.0] strong to **+40.7** [37.5, 43.9] strong<br>+44.2 +38.7 +38.4 +38.6 +40.0<br>+45.1 +40.1 +38.4 +39.3 +40.8 | **+94.4** [93.6, 95.2] strong to **+96.2** [94.7, 97.7] strong | **2.3** to **1.6** |
+| FedDF | CIFAR-10 | 161-192 | +38.1, **2.4** (n = 1) | **+41.3** [37.5, 45.0] strong to **+43.2** [38.6, 47.9] strong<br>+45.9 +39.2 +38.1 +41.7 +41.4<br>+48.6 +42.4 +38.1 +43.6 +43.6 | **+94.4** [92.9, 95.9] strong to **+98.8** [95.5, 102.1] strong | **2.5** to **0.5** |
+| FedDF | Fashion-MNIST | 65-96 | +74.8, **3.7** (n = 2) | **+75.8** [72.6, 79.1] strong to **+77.1** [72.4, 81.9] strong<br>+78.3 +77.6 +72.5 +77.2 +73.5<br>+80.4 +81.4 +72.5 +77.2 +74.2 | **+95.6** [93.3, 97.8] strong to **+97.2** [94.4, 99.9] strong | **3.5** to **2.2** |
+| FedDF | Fashion-MNIST | 161-192 | +75.5, **2.3** (n = 1) | **+76.4** [71.3, 81.5] strong to **+78.9** [74.3, 83.5] strong<br>+80.5 +70.4 +75.5 +79.9 +75.5<br>+83.8 +75.9 +75.5 +81.9 +77.3 | **+96.3** [93.7, 98.8] strong to **+99.4** [97.8, 101.0] strong | **3.0** to **0.5** |
+| DC-FL | CIFAR-10 | 65-96 | +37.0, **2.3** (n = 4) | **+36.7** [32.7, 40.8] strong to **+37.0** [33.1, 40.9] strong<br>+39.4 +35.7 +34.9 +40.7 +33.0<br>+39.4 +37.0 +34.9 +40.7 +33.0 | **+94.2** [93.6, 94.8] strong to **+94.9** [92.6, 97.2] strong | **2.2** to **2.0** |
+| DC-FL | CIFAR-10 | 161-192 | +45.1, **2.2** (n = 3) | **+44.8** [42.1, 47.6] strong to **+45.6** [42.7, 48.4] strong<br>+42.0 +47.0 +43.4 +47.0 +44.7<br>+43.8 +48.8 +43.4 +47.0 +44.7 | **+95.6** [95.1, 96.1] strong to **+97.2** [94.0, 100.4] strong | **2.0** to **1.3** |
+| DC-FL | Fashion-MNIST | 65-96 | +71.0, **3.6** (n = 2) | **+71.2** [68.2, 74.2] strong to **+71.6** [68.2, 75.0] strong<br>+73.4 +73.1 +70.4 +71.7 +67.4<br>+73.9 +74.4 +70.4 +71.7 +67.8 | **+95.7** [94.4, 97.1] strong to **+96.3** [94.4, 98.3] strong | **3.2** to **2.7** |
+| DC-FL | Fashion-MNIST | 161-192 | +78.9, **3.2** (n = 2) | **+80.5** [77.7, 83.2] strong to **+81.9** [77.9, 85.9] strong<br>+82.3 +81.8 +76.7 +81.1 +80.4<br>+84.7 +83.9 +76.7 +81.1 +83.0 | **+96.7** [95.2, 98.3] strong to **+98.4** [95.5, 101.4] strong | **2.7** to **1.3** |
+
+| Sign flip 30 %, HSM | Dataset | Rounds | Small | Medium | Large |
+|---|---|---|---|---|---|
+| HeteroFL | Fashion-MNIST | 65-96 | **+59.5** [51.5, 67.5] strong to **+59.5** [51.4, 67.6] strong | **+70.6** [63.6, 77.6] strong to **+70.7** [63.7, 77.7] strong | **+68.8** [59.7, 77.8] strong to **+68.8** [59.7, 78.0] strong |
+| HeteroFL | Fashion-MNIST | 161-192 | **+63.9** [58.2, 69.5] strong to **+64.2** [57.9, 70.5] strong | **+63.9** [40.9, 86.9] strong to **+64.3** [40.9, 87.6] strong | **+52.3** [30.2, 74.4] strong to **+52.7** [29.8, 75.6] strong |
+| ClusterFedAvg | Fashion-MNIST | 65-96 | **+59.4** [49.1, 69.6] strong to **+59.5** [49.2, 69.7] strong | **+67.8** [56.9, 78.7] strong to **+68.0** [57.0, 79.0] strong | **+66.1** [53.4, 78.8] strong to **+66.2** [53.5, 78.9] strong |
+| ClusterFedAvg | Fashion-MNIST | 161-192 | **+67.3** [61.1, 73.5] strong to **+67.7** [61.7, 73.7] strong | **+63.6** [54.6, 72.6] strong to **+64.3** [55.3, 73.3] strong | **+68.3** [57.2, 79.4] strong to **+68.7** [57.1, 80.3] strong |
+| FedDF | CIFAR-10 | 65-96 | **+34.6** [31.0, 38.3] strong to **+35.2** [31.3, 39.0] strong | **+40.0** [34.1, 45.9] strong to **+41.2** [34.3, 48.1] strong | **+45.2** [38.1, 52.4] strong to **+45.8** [38.9, 52.8] strong |
+| FedDF | CIFAR-10 | 161-192 | **+39.9** [35.6, 44.3] strong to **+41.4** [36.6, 46.1] strong | **+40.5** [37.9, 43.2] strong to **+43.5** [39.0, 48.1] strong | **+43.3** [38.2, 48.5] strong to **+44.8** [39.0, 50.6] strong |
+| FedDF | Fashion-MNIST | 65-96 | **+75.3** [71.5, 79.0] strong to **+75.9** [71.6, 80.2] strong | **+75.4** [71.8, 79.1] strong to **+77.5** [72.0, 83.0] strong | **+76.8** [72.9, 80.8] strong to **+78.1** [72.9, 83.2] strong |
+| FedDF | Fashion-MNIST | 161-192 | **+76.6** [72.6, 80.7] strong to **+78.2** [73.8, 82.5] strong | **+75.5** [69.7, 81.4] strong to **+79.1** [74.5, 83.8] strong | **+77.0** [70.9, 83.1] strong to **+79.3** [74.4, 84.3] strong |
+| DC-FL | CIFAR-10 | 65-96 | **+34.5** [28.6, 40.3] strong to **+34.7** [28.7, 40.7] strong | **+37.0** [29.9, 44.0] strong to **+37.2** [29.7, 44.8] strong | **+38.8** [30.0, 47.6] strong to **+39.1** [30.8, 47.3] strong |
+| DC-FL | CIFAR-10 | 161-192 | **+42.8** [41.0, 44.6] strong to **+43.5** [41.3, 45.7] strong | **+46.1** [36.4, 55.7] strong to **+46.8** [36.7, 56.9] strong | **+45.6** [39.9, 51.3] strong to **+46.3** [41.4, 51.3] strong |
+| DC-FL | Fashion-MNIST | 65-96 | **+70.8** [65.9, 75.6] strong to **+71.2** [66.0, 76.3] strong | **+71.4** [69.6, 73.3] strong to **+71.9** [69.4, 74.4] strong | **+71.4** [68.4, 74.3] strong to **+71.8** [68.4, 75.1] strong |
+| DC-FL | Fashion-MNIST | 161-192 | **+79.7** [76.7, 82.7] strong to **+80.9** [77.0, 84.8] strong | **+80.8** [78.6, 82.9] strong to **+82.5** [79.1, 85.8] strong | **+80.9** [77.1, 84.7] strong to **+82.3** [77.2, 87.4] strong |
+
+| Contrast, sign flip 30 % | Dataset | Rounds | Points, smallest to largest | In % of the clean score, smallest to largest | Claim on both scales, either way? |
+|---|---|---|---|---|---|
+| HSM HeteroFL - HS (H1) | Fashion-MNIST | 65-96 | -2.0 [-11.2, 7.3] to -1.9 [-11.1, 7.3]<br>-6.8 +1.3 -5.1 +9.6 -8.7<br>-6.4 +1.3 -5.1 +9.6 -8.7 | +9.5 [-0.1, 19.0] to **+9.6** [0.2, 19.0] weak | no |
+| HSM HeteroFL - HS (H1) | Fashion-MNIST | 161-192 | +19.7 [-10.0, 49.4] to +20.1 [-9.3, 49.5]<br>+7.8 +32.0 +16.8 +52.5 -10.5<br>+9.6 +32.0 +16.8 +52.5 -10.5 | **+36.5** [2.0, 71.1] weak to **+37.0** [2.8, 71.2] weak | no |
+| HSM ClusterFedAvg - HS (H1, separation) | Fashion-MNIST | 65-96 | -3.8 [-14.4, 6.8] to -3.7 [-14.4, 7.0]<br>-6.7 +2.3 -12.7 +7.8 -9.6<br>-6.7 +2.8 -12.7 +7.8 -9.6 | +9.2 [-0.5, 18.9] to +9.4 [-0.5, 19.3] | no |
+| HSM ClusterFedAvg - HS (H1, separation) | Fashion-MNIST | 161-192 | +26.1 [-10.1, 62.4] to +26.6 [-10.3, 63.5]<br>+2.9 +52.0 +20.6 +60.6 -5.4<br>+2.9 +54.3 +20.6 +60.6 -5.4 | **+47.8** [6.6, 89.0] weak to **+48.5** [6.3, 90.7] weak | no |
+| HSM HeteroFL - ClusterFedAvg | Fashion-MNIST | 65-96 | +1.7 [-2.6, 6.1] to +1.9 [-2.2, 6.0]<br>-0.1 -1.5 +7.6 +1.8 +0.9<br>+0.2 -1.0 +7.6 +1.8 +0.9 | +0.1 [-1.6, 1.8] to +0.4 [-1.0, 1.8] | no |
+| HSM HeteroFL - ClusterFedAvg | Fashion-MNIST | 161-192 | -6.9 [-19.1, 5.4] to -6.0 [-17.9, 5.8]<br>+4.9 -22.3 -3.7 -8.1 -5.1<br>+6.7 -19.9 -3.7 -8.1 -5.1 | -11.9 [-28.1, 4.2] to -10.8 [-26.6, 5.1] | no |
+| HSM FedRolex - ClusterFedAvg | Fashion-MNIST | 65-96 | **-16.1** [-21.2, -10.9] strong to **-16.0** [-21.0, -11.0] strong<br>-18.1 -19.8 -9.0 -17.0 -16.5<br>-18.1 -19.3 -9.0 -17.0 -16.5 | **-4.4** [-6.4, -2.4] strong to **-4.2** [-6.0, -2.5] strong | yes, less |
+| HSM FedRolex - ClusterFedAvg | Fashion-MNIST | 161-192 | **-14.3** [-18.8, -9.8] strong to **-13.8** [-17.6, -10.0] strong<br>-9.9 -18.3 -15.1 -11.4 -16.9<br>-9.9 -16.0 -15.1 -11.4 -16.9 | -7.7 [-19.6, 4.2] to -7.0 [-17.8, 3.8] | no |
+| HSM FedDF - ClusterFedAvg (H2) | CIFAR-10 | 65-96 | **+7.0** [2.7, 11.3] strong to **+7.8** [3.6, 12.0] strong<br>+9.7 +3.6 +7.0 +3.6 +11.1<br>+10.6 +5.0 +7.0 +4.3 +11.9 | +1.2 [-0.4, 2.8] to **+3.0** [1.4, 4.5] strong | no |
+| HSM FedDF - ClusterFedAvg (H2) | CIFAR-10 | 161-192 | -2.6 [-8.2, 2.9] to -0.7 [-6.2, 4.9]<br>-1.3 -8.8 -4.3 -2.3 +3.5<br>+1.3 -5.5 -4.3 -0.4 +5.7 | +0.2 [-2.6, 2.9] to **+4.6** [2.4, 6.8] strong | no |
+| HSM FedDF - ClusterFedAvg (H2) | Fashion-MNIST | 65-96 | **+11.3** [6.2, 16.4] strong to **+12.7** [8.1, 17.3] strong<br>+7.9 +9.6 +16.9 +7.9 +14.2<br>+9.9 +13.9 +16.9 +7.9 +14.9 | +0.4 [-1.6, 2.4] to **+2.1** [0.7, 3.5] strong | no |
+| HSM FedDF - ClusterFedAvg (H2) | Fashion-MNIST | 161-192 | **+9.5** [2.9, 16.0] weak to **+12.5** [9.3, 15.6] strong<br>+11.5 +0.5 +14.4 +10.0 +11.0<br>+14.7 +8.3 +14.4 +11.9 +12.9 | +0.7 [-5.1, 6.6] to **+4.6** [0.9, 8.3] weak | no |
+| HSM DC-FL - ClusterFedAvg (H2) | CIFAR-10 | 65-96 | **+3.8** [1.4, 6.2] strong to **+4.1** [2.2, 5.9] strong<br>+5.0 +0.6 +3.6 +5.7 +4.1<br>+5.0 +1.9 +3.6 +5.7 +4.1 | **+1.0** [0.3, 1.6] strong to **+1.7** [0.3, 3.0] weak | yes, more |
+| HSM DC-FL - ClusterFedAvg (H2) | CIFAR-10 | 161-192 | +0.9 [-4.7, 6.5] to +1.7 [-3.0, 6.3]<br>-5.3 -1.0 +1.0 +3.0 +6.8<br>-3.5 +0.8 +1.0 +3.0 +6.8 | +1.4 [-0.5, 3.2] to **+3.0** [0.8, 5.2] weak | no |
+| HSM DC-FL - ClusterFedAvg (H2) | Fashion-MNIST | 65-96 | **+6.6** [0.3, 12.9] weak to **+7.2** [1.1, 13.3] weak<br>+2.9 +5.0 +14.8 +2.4 +8.1<br>+3.4 +6.9 +14.8 +2.4 +8.4 | +0.5 [-0.2, 1.3] to +1.3 [-0.1, 2.7] | no |
+| HSM DC-FL - ClusterFedAvg (H2) | Fashion-MNIST | 161-192 | **+13.6** [10.9, 16.2] strong to **+15.5** [12.1, 18.8] strong<br>+13.2 +11.9 +15.5 +11.2 +16.0<br>+15.7 +16.4 +15.5 +11.2 +18.6 | +1.2 [-3.2, 5.6] to +3.6 [-1.0, 8.2] | no |
+| both kinds together, HeteroFL (C4) | Fashion-MNIST | 65-96 | -3.7 [-13.1, 5.7] to -3.6 [-12.9, 5.7]<br>-8.6 -0.2 -6.6 +7.9 -10.8<br>-8.3 -0.2 -6.6 +7.9 -10.8 | +7.6 [-2.2, 17.3] to +7.7 [-2.0, 17.3] | no |
+| both kinds together, HeteroFL (C4) | Fashion-MNIST | 161-192 | +19.4 [-10.3, 49.1] to +19.8 [-9.6, 49.2]<br>+7.7 +31.4 +16.6 +52.4 -10.8<br>+9.5 +31.4 +16.6 +52.4 -10.8 | **+36.2** [1.7, 70.8] weak to **+36.7** [2.5, 70.9] weak | no |
+| both kinds together, ClusterFedAvg (C4) | Fashion-MNIST | 65-96 | -5.3 [-16.0, 5.4] to -5.2 [-16.0, 5.6]<br>-8.0 +0.8 -14.2 +6.3 -11.4<br>-8.0 +1.4 -14.2 +6.3 -11.4 | +7.6 [-2.2, 17.4] to +7.7 [-2.3, 17.7] | no |
+| both kinds together, ClusterFedAvg (C4) | Fashion-MNIST | 161-192 | +26.2 [-9.9, 62.3] to +26.7 [-10.1, 63.5]<br>+3.0 +52.0 +20.9 +60.3 -5.2<br>+3.0 +54.4 +20.9 +60.3 -5.2 | **+47.9** [6.8, 88.9] weak to **+48.5** [6.5, 90.6] weak | no |
+
+| Other averages, sign flip 30 % | Dataset | Method in HSM | Finished runs only | Smallest | Largest |
+|---|---|---|---|---|---|
+| Small minus Large (F1) | Fashion-MNIST | HeteroFL | finished seeds: -9.1, -14.9, -8.4, -5.9 | **-9.4** [-13.5, -5.2] strong<br>-8.6 -9.1 -14.9 -8.4 -5.9 | **-9.2** [-13.4, -5.0] strong<br>-7.9 -9.1 -14.9 -8.4 -5.9 |
+| Growth, rounds 65-96 minus 1-32 (G1) | Fashion-MNIST | HeteroFL | finished seeds: +30.2, +32.1, +31.1, +25.3 | **+30.4** [26.6, 34.2] strong<br>+33.3 +30.2 +32.1 +31.1 +25.3 | **+30.4** [26.5, 34.4] strong<br>+33.6 +30.2 +32.1 +31.1 +25.3 |
+| Runs with 10 points or more left (G2) | Fashion-MNIST | HeteroFL | 4 of 4 | 5 of 5 | 5 of 5 |
+| Small minus Large (F1) | Fashion-MNIST | ClusterFedAvg | finished seeds: -6.0, -20.2, -7.2, +7.4 | -6.8 [-19.0, 5.4]<br>-6.0 -8.1 -20.2 -7.2 +7.4 | -6.7 [-18.8, 5.5]<br>-6.0 -7.3 -20.2 -7.2 +7.4 |
+| Growth, rounds 65-96 minus 1-32 (G1) | Fashion-MNIST | ClusterFedAvg | finished seeds: +26.9, +23.8, +31.0, +31.0 | **+28.4** [24.6, 32.2] strong<br>+26.9 +29.4 +23.8 +31.0 +31.0 | **+28.5** [24.7, 32.4] strong<br>+26.9 +29.9 +23.8 +31.0 +31.0 |
+| Runs with 10 points or more left (G2) | Fashion-MNIST | ClusterFedAvg | 4 of 4 | 5 of 5 | 5 of 5 |
+| Small minus Large (F1) | CIFAR-10 | FedDF | finished seeds: -16.7 | **-11.2** [-18.7, -3.7] strong<br>-17.5 -10.9 -16.7 -7.7 -3.1 | **-10.1** [-18.1, -2.1] weak<br>-16.2 -9.3 -16.7 -6.2 -1.8 |
+| Growth, rounds 65-96 minus 1-32 (G1) | CIFAR-10 | FedDF | finished seeds: +24.3 | **+24.5** [22.1, 26.8] strong<br>+24.7 +25.4 +24.3 +21.4 +26.6 | **+25.3** [22.7, 27.8] strong<br>+25.6 +26.8 +24.3 +22.2 +27.4 |
+| Runs with 10 points or more left (G2) | CIFAR-10 | FedDF | 1 of 1 | 5 of 5 | 5 of 5 |
+| Small minus Large (F1) | Fashion-MNIST | FedDF | finished seeds: +1.1, -4.3 | -2.8 [-5.6, 0.0]<br>-3.0 -4.3 +1.1 -4.3 -3.6 | -1.0 [-3.9, 2.0]<br>-0.7 +1.3 +1.1 -4.3 -2.2 |
+| Growth, rounds 65-96 minus 1-32 (G1) | Fashion-MNIST | FedDF | finished seeds: +20.3, +23.2 | **+21.9** [20.1, 23.6] strong<br>+20.5 +22.3 +20.3 +23.2 +23.1 | **+23.2** [20.6, 25.8] strong<br>+22.5 +26.1 +20.3 +23.2 +23.8 |
+| Runs with 10 points or more left (G2) | Fashion-MNIST | FedDF | 1 of 1 | 5 of 5 | 5 of 5 |
+| Small minus Large (F1) | CIFAR-10 | DC-FL | finished seeds: -2.3, -12.8, -8.2, -5.8 | -4.6 [-13.5, 4.3]<br>-2.3 +6.2 -12.8 -8.2 -5.8 | -4.1 [-14.2, 6.0]<br>-2.3 +8.7 -12.8 -8.2 -5.8 |
+| Growth, rounds 65-96 minus 1-32 (G1) | CIFAR-10 | DC-FL | finished seeds: +24.7, +26.9, +26.9, +20.6 | **+24.3** [20.8, 27.8] strong<br>+24.7 +22.4 +26.9 +26.9 +20.6 | **+24.6** [21.3, 27.8] strong<br>+24.7 +23.6 +26.9 +26.9 +20.6 |
+| Runs with 10 points or more left (G2) | CIFAR-10 | DC-FL | 3 of 3 | 5 of 5 | 5 of 5 |
+| Small minus Large (F1) | Fashion-MNIST | DC-FL | finished seeds: +0.6, -1.0 | -1.0 [-3.2, 1.1]<br>-1.0 +0.2 +0.6 -1.0 -3.8 | -0.2 [-2.9, 2.6]<br>+0.1 +2.7 +0.6 -1.0 -3.3 |
+| Growth, rounds 65-96 minus 1-32 (G1) | Fashion-MNIST | DC-FL | finished seeds: +36.1, +30.6 | **+32.5** [28.8, 36.3] strong<br>+32.8 +34.7 +36.1 +30.6 +28.6 | **+33.0** [29.0, 37.0] strong<br>+33.3 +36.1 +36.1 +30.6 +29.0 |
+| Runs with 10 points or more left (G2) | Fashion-MNIST | DC-FL | 2 of 2 | 5 of 5 | 5 of 5 |
+
+- **No mean changes its sign.** Two contrasts carry a claim whichever value is used, both in rounds 65-96. DC-FL minus ClusterFedAvg on CIFAR-10 is +3.8 to +4.1: DC-FL starts higher (clean 39.0 against 35.3) and both end at 2 %. FedRolex minus ClusterFedAvg on Fashion-MNIST is -16.1 to -16.0 (rounds 33-96: -17.2): FedRolex starts lower, and both are at the bottom (4.7 and 3.3 %). Neither says anything about protection.
+- **FedDF minus ClusterFedAvg** is clear in points (+7.0 to +7.8 and +11.3 to +12.7), but not in percent with the low value. No claim.
+- **Block 9 with all runs:** all 15 collapsed runs keep more than 10 points with either value. So in HSM 139 of 150 sign-flip runs keep 10 points or more, and ClusterFedAvg at 30 % has 5 of 5 on both datasets.
+
+## Why do FedDF and DC-FL collapse so much more often?
+
+**Answer.** Not because their models grow faster. They **stop earlier**, at shorter models that ClusterFedAvg still lives through. So the counts 8, 5 and 1 do not show that server training is more dangerous.
+
+| Same dataset and seed, sign flip 30 % | Both collapsed | Only the server method | Only ClusterFedAvg | Neither |
+|---|---:|---:|---:|---:|
+| FedDF against ClusterFedAvg | 1 | 7 | 0 | 2 |
+| DC-FL against ClusterFedAvg | 1 | 4 | 0 | 5 |
+
+**(a) Growth at the last round that both runs have** (log10; +1 would be ten times more):
+
+| Growth at the last common round, log10 | Dataset | Difference, five seeds | Rounds compared | Round in which the first size passes 10: server method / ClusterFedAvg |
+|---|---|---|---|---|
+| FedDF minus ClusterFedAvg | CIFAR-10 | -0.53 [-2.01, 0.95], no clear direction<br>-0.23 -0.45 +0.62 -0.05 -2.53 | 85 82 96 83 84 | 26 / 25, 20 / 19, 40 / 37, 42 / 37, 26 / 25 |
+| FedDF minus ClusterFedAvg | Fashion-MNIST | -0.14 [-1.44, 1.16], no clear direction<br>+0.14 -0.11 +1.33 -0.46 -1.58 | 76 74 96 96 84 | 21 / 20, 17 / 16, 31 / 25, 32 / 32, 25 / 24 |
+| DC-FL minus ClusterFedAvg | CIFAR-10 | -0.62 [-2.51, 1.27], no clear direction<br>+0.87 -1.14 -0.05 +0.25 -3.01 | 96 74 96 96 96 | 30 / 25, 21 / 19, 38 / 37, 40 / 37, 36 / 25 |
+| DC-FL minus ClusterFedAvg | Fashion-MNIST | -0.71 [-2.98, 1.56], no clear direction<br>-0.30 -2.70 +1.79 -0.03 -2.32 | 89 75 96 96 92 | 21 / 20, 18 / 16, 37 / 25, 35 / 32, 31 / 24 |
+
+- No clear direction in any of the four comparisons. The means are below zero, so ClusterFedAvg grows rather more. The first size passes 10 at about the same round, never earlier with a server method.
+
+**(b) Length of the longest received model.** Bold: last round before the stop. Otherwise the largest value in rounds 1-96:
+
+| Sign flip 30 %, HSM: length of the largest received model | Dataset | Seed 42 | Seed 211 | Seed 307 | Seed 509 | Seed 701 |
+|---|---|---|---|---|---|---|
+| HeteroFL | CIFAR-10 | 5.6e7 | 3.8e3 | 700.9 | 3.4e5 | 8.3e9 |
+| HeteroFL | Fashion-MNIST | **stop at 9.7e12** | 6.1e3 | 3.8e4 | 7.1e8 | 1.1e12 |
+| FedRolex | CIFAR-10 | 1.9e4 | 308.0 | 972.0 | 1.0e3 | 1.0e5 |
+| FedRolex | Fashion-MNIST | 4.2e6 | 865.5 | 2.7e3 | 3.2e3 | 1.2e6 |
+| ClusterFedAvg | CIFAR-10 | 6.1e7 | 1.5e12 | 2.7e4 | 4.3e5 | 1.4e10 |
+| ClusterFedAvg | Fashion-MNIST | 7.1e9 | **stop at 1.2e11** | 7.8e4 | 4.6e7 | 8.9e10 |
+| FedDF | CIFAR-10 | **stop at 1.1e7** | **stop at 2.5e8** | 1.3e5 | **stop at 7.6e4** | **stop at 4.6e7** |
+| FedDF | Fashion-MNIST | **stop at 6.0e8** | **stop at 1.9e8** | 1.7e6 | **stop at 1.9e7** | **stop at 2.2e8** |
+| DC-FL | CIFAR-10 | **stop at 5.5e8** | **stop at 5.8e7** | 2.9e4 | 8.8e5 | 2.5e7 |
+| DC-FL | Fashion-MNIST | **stop at 7.7e8** | **stop at 2.9e8** | 6.4e6 | 5.6e7 | **stop at 6.2e7** |
+
+| Method | Longest model of a finished run, rounds 1-96 | Collapsed runs that stopped with a shorter model than the longest one ClusterFedAvg lived through |
+|---|---:|---:|
+| HeteroFL | 1.1e12 | 0 of 1 |
+| FedRolex | 4.2e6 | - |
+| ClusterFedAvg | 1.5e12 | 1 of 1 |
+| FedDF | 1.7e6 | 8 of 8 |
+| DC-FL | 5.6e7 | 5 of 5 |
+
+| Collapsed run stopped with a shorter model than ClusterFedAvg of the same dataset and seed reached | Runs |
+|---|---:|
+| FedDF | 8 of 8 |
+| DC-FL | 4 of 5 |
+
+- **All 13 collapsed FedDF and DC-FL runs stopped with shorter models than ClusterFedAvg lived through** (7.6e4 to 7.7e8 against up to 1.5e12). In the same dataset and seed this holds in 12 of 13.
+- **The stop message is another one.** All 13 say "non-finite model state", which comes from a check in the server step. ClusterFedAvg stopped with "Nonfinite loss" and HeteroFL with "Nonfinite predictions".
+- **What the code says.** For FedDF the server first computes the BatchNorm statistics of every submitted model anew from 1,024 images, and then checks weights **and** statistics (`kd192.py`, FedAggHub `core/contracts.py`). ClusterFedAvg checks the weights only. Statistics are squares, so they can become infinite while the weights are still finite. DC-FL shows the same message, but its library version was not available here.
+- **This is a likely reason, not a proven one.** What does not fit: one FedDF run stopped at 7.6e4, and another one finished with 1.7e6. **What would show it without any new run:** the last saved round of one collapsed run on the lab PC, to see which number becomes infinite.
+
+## Growing models and recovery (exploratory, found on the way)
+
+| Growth at round 96: size models with less than 5 points left / 10 or more left, of all | Dataset | below 5 | 5 to 10 | 10 to 30 | 30 and more |
+|---|---|---:|---:|---:|---:|
+| HS FedAvg | CIFAR-10 | 31 / 2 of 39 | 0 / 4 of 4 | 0 / 2 of 2 | - |
+| HS FedAvg | Fashion-MNIST | 27 / 3 of 36 | 0 / 4 of 4 | 0 / 1 of 1 | 0 / 4 of 4 |
+| HSM ClusterFedAvg | CIFAR-10 | 6 / 7 of 15 | 0 / 4 of 4 | 0 / 4 of 4 | 0 / 22 of 22 |
+| HSM ClusterFedAvg | Fashion-MNIST | 6 / 4 of 11 | 0 / 3 of 3 | 0 / 2 of 2 | 0 / 26 of 26 |
+| HSM, other four methods | CIFAR-10 | 20 / 39 of 73 | 0 / 18 of 18 | 0 / 16 of 16 | 0 / 55 of 55 |
+| HSM, other four methods | Fashion-MNIST | 3 / 33 of 39 | 0 / 17 of 17 | 0 / 16 of 16 | 0 / 84 of 84 |
+
+- **No size model that had grown at least 5 times at round 96 recovered: 0 of 282.** All 282 keep 10 points or more, in HS (15), with ClusterFedAvg (61) and with the other methods (206). Below 5 times the picture is mixed.
+- This goes with the depth from Block 9 and could be its reason: with BatchNorm a longer model changes less per step. It is not tested, and other models fail without growing. With Gaussian noise growth and recovery do not fit together as well. Nothing for the paper unless the owner wants it.
+
+## Speaks against it
+
+(1) Few seeds: 15 runs come from four groups of clients. (2) Growth compares lengths only. It does not say which layer grows. (3) At 30 % nearly all HSM runs are at the bottom, so collapse and survival hardly differ in the score. (4) The prediction, the measure and the wider check use the same splits as ToN-IoT, where the measure was found.
+
+## Sentences
+
+- **Safe (H1):** "On the images 15 of 1,440 runs collapsed, all with 30 % sign-flipping clients, non-IID data and mixed model sizes. None of the 30 matching FedAvg runs with one common size did."
+- **Safe (H3):** "A measure formulated on ToN-IoT ranked the image seeds in the order in which runs collapsed. Two of the five seeds had not started when it was written. It named the size that exploded first in three of four seeds, but not in seed 42, and a rule that always names the largest size did equally well."
+- **Safe (why):** "FedDF and our own method DC-FL collapsed more often than ClusterFedAvg (8, 5 and 1 of ten runs), but their models did not grow faster. They stopped at shorter models than ClusterFedAvg lived through."
+- **Do not write:** "Server training makes the models explode", "our measure predicts collapses", "the prediction was confirmed on two independent seeds", or "the finished runs were healthy".
+
+**Place (proposed):** H1 one sentence with the counts in the main text beside message 3. H3 in the appendix with the full file. The reason for FedDF and DC-FL as one sentence beside the counts in message 5. H4 in the appendix. The shared splits in the limits of the main text, because they concern all four datasets. `fig_h_images.png` in the appendix.
+
+**IDS, one line.** H1: same direction (12 of 1,920, all ToN-IoT, HSM, sign flip). H2: partly the same (the seed decides, but on IDS only one separate model explodes, here all three). Methods: **different** (IDS: FedRolex 4, HeteroFL 3, FedDF 2, ClusterFedAvg 2, DC-FL 1; here FedDF and DC-FL most, FedRolex none).
+
+## Against the first reading (sections 1 to 3)
+
+Section 1 stays correct in its numbers. Three things change. (1) The hit in seed 701 is no independent test. (2) "Large always first" does as well as the net push. (3) Seed 42 has one tie, so Large is first in four of five runs, not in all.

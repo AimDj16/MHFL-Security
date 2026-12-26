@@ -77,6 +77,15 @@ class Breaks(unittest.TestCase):
         self.assertEqual((len(rows), i), (15, 79))
         self.assertAlmostEqual(max(rows, key=lambda v: v[3])[3], 21)
 
+    def test_splits_and_growth(self):
+        rows = self.tables.held
+        self.assertEqual((len(w.held(rows, 'cifar10', 42)), sum(map(sum, w.held(rows, 'cifar10', 42)))), (10, 40500))
+        self.assertAlmostEqual(w.alike((rows, 'cifar10'), (rows, 'fashion-mnist'), 42, 211), 1)
+        self.assertEqual(w.marks(rows, 'cifar10', 42)[1], ('small', 20))
+        with b.images(self.path) as runs, w.late.windows():
+            x = w.bins(self.data, runs, 'cifar10', (('HSM', 'FedDF'),))
+            self.assertEqual({k: len(v) for k, v in x.items()}, {'below 5': 44, '5 to 10': 0, '10 to 30': 0, '30 and more': 1})
+
     def test_low_and_high(self):
         with b.images(self.path) as runs:
             low, high = (w.k.damage(runs, 'cifar10', w.CELL, {('HSM', 'ClusterFedAvg'): 1}, fill=v)[4] for v in ('low', 'high'))
@@ -89,10 +98,12 @@ class Breaks(unittest.TestCase):
 
     def test_the_whole_report_runs(self):
         with b.images(self.path) as runs, contextlib.redirect_stdout(io.StringIO()):
-            page = w.page(self.data, runs, self.tables)
+            other = {('ton-iot' if k[0] == 'cifar10' else '5g-nidd', *k[1:]): v for k, v in self.tables.held.items()}
+            page = w.page(self.data, runs, self.tables, other)
         self.assertEqual({k: len(v) - 2 for k, v in page.items() if k != 'prediction'},
                          {'where': 16, 'rounds': 10, 'grown': 32, 'first': 1, 'spread': 6, 'push': 5, 'outcome': 5, 'wider': 6, 'groups cifar10': 5, 'groups fashion-mnist': 5, 'levels low and high': 2,
-                          'sizes low and high': 2, 'contrasts low and high': 12, 'others low and high': 3, 'pairs': 2, 'faster': 4, 'length': 10, 'survived': 5})
+                          'sizes low and high': 2, 'contrasts low and high': 12, 'others low and high': 3, 'pairs': 2, 'faster': 4, 'length': 10, 'survived': 5, 'stop length': 2, 'splits': 6, 'push of four': 5, 'growth and recovery': 6})
+        self.assertIn('| 150 | 1.00 |', page['splits'][2])
         for name, lines in page.items():
             if name != 'prediction':
                 self.assertEqual({v.count('|') for v in lines[1:]}, {lines[0].count('|')}, name)
