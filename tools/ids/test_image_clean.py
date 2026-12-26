@@ -77,6 +77,18 @@ class Clean(unittest.TestCase):
             for damage, left in x.values():                                              # same clean score, so what is lost more is missing later
                 self.assertAlmostEqual(damage[0], -left[0], 6)
             self.assertEqual(len(c.rule(runs)), 48)
+            before, damage, left = c.split(runs, 'cifar10', 'FedRolex', 'gaussian-30')
+            self.assertAlmostEqual(before[0], -35 / 3)
+            self.assertAlmostEqual(before[0] - damage[0], left[0], 6)
+            place = c.positions(self.path)
+            key = 'cifar10', 42, 'HM', 96, 'small'
+            want = max(abs(30 + n % 64 - (60 + 5 * i - (35 if k == 'HSM' and i == 0 else 0))) for n in (96, 192) for i in range(3) for k in ('HM', 'HSM'))
+            self.assertAlmostEqual(c.placed(runs, place), want)
+            self.assertAlmostEqual(c.placed(runs, {key: ([60.], 60.)}), 0)
+            page = c.page(runs, self.tables)
+            self.assertEqual({k: len(v) for k, v in page.items() if k != 'weak'}, {'clean': 14, **{f'{k} {d}': n for d in b.DATASETS for k, n in (('cost', 22), ('classes', 12), ('scores', 14))}})
+            self.assertIn('1 coll.', next(q for q in page['scores cifar10'] if q.startswith('| HSM ClusterFedAvg')))
+            self.assertIn('25.0 (25.0)*', next(q for q in page['clean'] if q.startswith('| HSM FedRolex')))
         up, down, none = [5, 5.1, 5.2, 4.9, 5], [-5, -5.1, -5.2, -4.9, -5], [1, 1, 1, 1, -1]
         self.assertEqual([c.carries(*q) for q in ((up, up), (up, down), (up, none), (none, up), (none, none), (down, down))], [True, False, False, False, False, True])
 

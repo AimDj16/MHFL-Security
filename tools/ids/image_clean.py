@@ -25,6 +25,11 @@ FedRolex rule (owner, 26 December, made after seeing A4): a FedRolex result carr
    65-96 and over a whole rotation, rounds 33-96. The registered number always stays. Both are printed.
 Below 15 % macro-F1 under attack the score is always shown beside the damage (owner).
 Server training against ClusterFedAvg under attack belongs to Block 7.
+
+Added after the first run (exploratory; the relative damage itself is registered, IMAGE192_POLICY_v1.1 rule 7):
+   split      macro-F1 under attack, HSM - HS = clean difference - difference in damage: how much of the gap was there without an attack?
+   relative   the same contrasts with the damage in percent of the clean macro-F1 of each size
+   place      the "used" FedRolex position must give the score of img-rounds.csv in that round
 """
 import csv
 import io
@@ -156,9 +161,81 @@ def rule(runs):
             for name, methods, make in f.CONTRASTS if 'FedRolex' in methods for d in r.DATASETS for cell in f.CELLS]
 
 
+def split(runs, d, m, cell):
+    """HSM method minus HS FedAvg: (clean macro-F1, damage, macro-F1 under attack), five values each. Third = first - second."""
+    return [[None if None in q else q[0] - q[1] for q in zip(x, y)] for x, y in
+            zip(*(s_three(runs, d, c, k, cell) for c, k in (('HSM', m), ('HS', 'FedAvg'))))]
+
+
+def s_three(runs, d, c, m, cell):
+    """ids_score.three, always in macro-F1."""
+    before, left = clean(runs, d, c, m), [s.score(runs, d, q, c, m, cell, 'sign_flip') for q in r.SEEDS]
+    return before, [None if v is None else u - v for u, v in zip(before, left)], left
+
+
+def placed(runs, place):
+    """Largest difference between the used position and the score of that round in img-rounds.csv."""
+    return max(abs(used - runs.v[d, q, c, 'FedRolex', 'clean', z][1][n]) for (d, q, c, n, z), (_, used) in place.items())
+
+
 def mean(x):
     got = [v for v in x if v is not None]
     return f'{st.fmean(got):6.1f}' if got else '     -'
+
+
+def label(c, m=None):
+    return f"{'HOM' if c == 'HOMO' else c} {(m or '').replace('DCFL-S4', 'DC-FL')}".strip()
+
+
+def bold(x, digits=1):
+    """Mean, bold if clear."""
+    v = f'{st.fmean(x):+.{digits}f}'
+    return f'**{v}**' if r.verdict(x) in f.CLEAR else v
+
+
+def full(x):
+    _, low, high = r.interval(x)
+    return f"{bold(x)} [{low:.1f}, {high:.1f}] | {' '.join(f'{v:+.1f}' for v in x)} | {t.grade(x) or 'no clear direction'}"
+
+
+def page(runs, tables):
+    """Markdown tables for docs/results/IMAGES.md: {name: lines}."""
+    out = {}
+    lines = ['| Condition, method | ' + ' | '.join(f'{b.NAMES[d]}: mean | Small | Medium | Large | 161-192' for d in r.DATASETS) + ' |', '|---|' + '---:|' * 10]
+    for c, m in s.CONFIGS:
+        row = f'| {label(c, m)}'
+        for d in r.DATASETS:
+            sizes = [clean(runs, d, c, m, (z,)) for z in r.SIZES]
+            row += f' | {st.fmean(clean(runs, d, c, m)):.1f} | ' + ' | '.join(f"{st.fmean(v):.1f} ({min(v):.1f}){'*' if min(v) < t.WEAK else ''}" for v in sizes) + f' | {st.fmean(clean(runs, d, c, m, window=b.RESIDUAL)):.1f}'
+        lines.append(row + ' |')
+    out['clean'] = lines
+    for d in r.DATASETS:
+        lines = ['| Clean macro-F1 | Rounds 65-96, mean [95 %] | Seeds 42, 211, 307, 509, 701 | Strength | Rounds 161-192 |', '|---|---|---|---|---:|']
+        lines += [f"| {name.replace('HOMO', 'HOM').replace('DCFL-S4', 'DC-FL').replace('both kinds, ', 'Both kinds minus their sum, ')} | {full(cost(runs, d, terms))} | {bold(cost(runs, d, terms, window=b.RESIDUAL))} |" for name, terms in COST]
+        out[f'cost {d}'] = lines
+        x = {a: by_class(tables, d, *a) for a in s.CONFIGS}
+        lines = ['| Class | ' + ' | '.join(label(*a) for a in s.CONFIGS) + ' |', '|---|' + '---:|' * len(s.CONFIGS)]
+        out[f'classes {d}'] = lines + [f'| {k} | ' + ' | '.join(f'{st.fmean(x[a][k]):.1f}' for a in s.CONFIGS) + ' |' for k in x[FED[0]]]
+        lines = ['| Condition, method | ' + ' | '.join(t.named(cell) for cell in SHOWN) + ' |', '|---|' + '---:|' * len(SHOWN)]
+        for c, m in s.CONFIGS:
+            row = f'| {label(c, m)}'
+            for cell in SHOWN:
+                before, damage, left = s_three(runs, d, c, m, cell)
+                gone, (low, high) = left.count(None), spread(runs, d, c, m, cell)
+                same = [u for u, v in zip(before, left) if v is not None]
+                damage, left = ([v for v in x if v is not None] for x in (damage, left))
+                share = st.fmean(v for q in r.SEEDS if (v := t.own_damage(tables, d, q, c, m, cell, column='f1', share=True)) is not None)
+                score = f'{st.fmean(left):.1f} ({low:.0f} to {high:.0f})'
+                row += f" | {st.fmean(same):.1f} / {st.fmean(damage):.1f} ({share:.0f} %) / {f'**{score}**' if st.fmean(left) < t.FLOOR else score}" + (f', {gone} coll.' if gone else '')
+            lines.append(row + ' |')
+        out[f'scores {d}'] = lines
+    lines = ['| Contrast | Dataset | Attack | All sizes | Without the weak sizes | Sizes left |', '|---|---|---|---:|---:|---|']
+    for section, d, cell, m, kept, x, y in without_weak(tables):
+        if None not in x and y and (r.verdict(x) in f.CLEAR or r.verdict(y) in f.CLEAR):
+            grades = [f'{bold(v)} {t.grade(v)}'.strip() for v in (x, y)]
+            lines.append(f"| {section.replace('Both kinds', 'Both kinds minus their sum')}, {m.replace('DCFL-S4', 'DC-FL')} | {b.NAMES[d]} | {t.named(cell)} | {grades[0]} | {grades[1]} | {', '.join(kept)} |")
+    out['weak'] = lines
+    return out
 
 
 def main(argv=None):
@@ -269,6 +346,23 @@ def main(argv=None):
                     x, y = ([s.score(runs, d, q, *a, cell, 'sign_flip') for q in r.SEEDS] for a in (('HSM', m), ('HS', 'FedAvg')))
                     v = [None if None in q else q[0] - q[1] for q in zip(x, y)]
                     print(f'  {cell:18}{d:14}{m:14}', show(v), '| scores', mean(x), mean(y))
+
+        print('\nB2 split: macro-F1, HSM minus HS: clean | damage | under attack | share of the gap that was there without attack')
+        for cell in ('sign_flip-20', 'sign_flip-10', 'sign_flip-30', 'label_random-30'):
+            for d in r.DATASETS:
+                for m in s.METHODS:
+                    x = split(runs, d, m, cell)
+                    if None in x[2]:
+                        continue
+                    print(f'  {cell:18}{d:14}{m:14}', *(f'{mean(v)} |' for v in x), f'{100 * st.fmean(x[0]) / st.fmean(x[2]):.0f} %')
+        print('\nB2 relative damage, difference in percent of the clean macro-F1')
+        for cell in ('sign_flip-30', 'sign_flip-20', 'sign_flip-10'):
+            for d in b.DATASETS:
+                rows = [('HS - HOM', t.ARMS['Non-IID'][1](''))] + [(f'HSM {m} - HS', t.ARMS['H1, HSM'][1](m)) for m in t.SHARED]
+                for name, arms in rows:
+                    print(f'  {cell:14}{d:14}{name:22}', r.text(x := t.own_contrast(tables, d, cell, arms, column='f1', share=True)), f.stays(x) if None not in x else '')
+        print('\nFedRolex: used position against img-rounds.csv, largest difference', placed(runs, place))
+        print('Never recognised:', *never(tables), sep='\n  ')
 
         print('\nFedRolex rule: damage contrasts, rounds 65-96 and 33-96')
         tally = Counter()

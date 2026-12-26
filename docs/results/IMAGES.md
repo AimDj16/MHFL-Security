@@ -229,3 +229,238 @@ H1: mixed sizes minus FedAvg of the same sizes. H2: server training minus Cluste
 | H2 FedDF | Random flip 30 % | **-8.5** [-9.9, -7.2] | -9.5 -7.9 -9.8 -7.1 -8.3 | strong | **-14.5** | **-6.1** |
 | H2 FedDF | Targeted flip 30 % | **-4.4** [-7.3, -1.4] | -3.9 -7.6 -4.1 -5.2 -1.0 | moderate | **-4.6** | **-4.1** |
 | H2 FedDF | Gaussian 30 % | -0.8 [-1.8, 0.3] | +0.4 -0.3 -1.0 -1.6 -1.4 | no clear direction | **-0.6** | -1.1 |
+
+# Block 2: what does heterogeneity cost without attack, and which models are weak? (B1, B2)
+
+Tool: `tools/ids/image_clean.py` with `test_image_clean.py`. The definitions were pushed (409f912) before the run. The split of the gap and the relative damage were added after the first run. Figure: `fig_b2_images.png`, `notebooks/image_figure_score.ipynb`.
+
+Labels: the clean scores and the relative damage are registered (secondary). Everything else is exploratory.
+
+## B1. Clean macro-F1 by condition, method, size and class
+
+**Answer.** Non-IID data cost much without any attack. Mixed sizes cost little with IID data (FedRolex excepted) and much more with non-IID data.
+
+Clean macro-F1 (%), rounds 65-96, mean of five seeds, lowest seed in brackets. \* = weak, below 30 % in at least one seed.
+
+| Condition, method | CIFAR-10: mean | Small | Medium | Large | 161-192 | Fashion-MNIST: mean | Small | Medium | Large | 161-192 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| HOM FedAvg | 78.9 | 71.2 (70.9) | 80.0 (79.5) | 85.4 (85.1) | 83.2 | 92.2 | 90.6 (90.4) | 92.3 (92.1) | 93.5 (93.2) | 93.3 |
+| HM HeteroFL | 75.3 | 67.2 (65.6) | 76.1 (75.5) | 82.6 (82.4) | 79.3 | 90.8 | 88.4 (87.8) | 91.1 (91.0) | 92.8 (92.3) | 92.1 |
+| HM FedRolex | 56.7 | 32.4 (31.4) | 57.4 (56.6) | 80.5 (80.1) | 63.3 | 79.1 | 63.0 (61.8) | 82.4 (81.4) | 91.8 (91.5) | 85.7 |
+| HM ClusterFedAvg | 77.2 | 70.3 (69.9) | 78.2 (77.6) | 83.0 (82.7) | 80.2 | 91.7 | 90.3 (90.0) | 92.0 (91.8) | 92.7 (92.5) | 92.4 |
+| HM FedDF | 75.9 | 70.7 (70.2) | 77.3 (77.2) | 79.7 (79.1) | 78.3 | 91.3 | 90.5 (90.4) | 91.5 (91.3) | 91.9 (91.6) | 91.9 |
+| HM DC-FL | 76.7 | 69.1 (68.5) | 78.4 (77.9) | 82.7 (82.2) | 79.8 | 91.8 | 90.6 (90.3) | 92.1 (91.8) | 92.8 (92.5) | 92.4 |
+| HS FedAvg | 53.4 | 47.4 (44.0) | 55.2 (51.8) | 57.6 (55.8) | 63.9 | 79.7 | 76.4 (69.1) | 80.1 (74.0) | 82.5 (77.0) | 85.9 |
+| HSM HeteroFL | 38.4 | 30.6 (24.3)* | 41.0 (35.3) | 43.6 (31.0) | 46.2 | 69.5 | 61.9 (52.8) | 74.1 (68.3) | 72.6 (59.3) | 71.6 |
+| HSM FedRolex | 28.6 | 14.9 (11.9)* | 28.4 (24.6)* | 42.5 (28.0)* | 33.7 | 53.1 | 31.9 (27.3)* | 55.5 (51.0) | 71.9 (55.4) | 60.4 |
+| HSM ClusterFedAvg | 35.3 | 29.4 (23.0)* | 39.9 (31.4) | 36.5 (22.4)* | 46.4 | 67.8 | 61.8 (48.9) | 72.2 (58.8) | 69.2 (51.0) | 70.2 |
+| HSM FedDF | 42.3 | 36.8 (33.0) | 42.9 (36.7) | 47.2 (41.0) | 43.7 | 79.4 | 77.5 (73.7) | 80.2 (76.7) | 80.4 (76.6) | 79.3 |
+| HSM DC-FL | 39.0 | 36.8 (31.4) | 39.3 (32.3) | 40.9 (30.0)* | 46.9 | 74.3 | 73.1 (67.7) | 75.2 (72.9) | 74.7 (71.1) | 83.2 |
+
+DC-FL Large on CIFAR-10 is only just weak: 29.99 in seed 211, printed as 30.0.
+
+**Cost without attack, CIFAR-10**
+
+| Clean macro-F1 | Rounds 65-96, mean [95 %] | Seeds 42, 211, 307, 509, 701 | Strength | Rounds 161-192 |
+|---|---|---|---|---:|
+| HS - HOM | **-25.4** [-28.4, -22.5] | -22.5 -23.5 -25.9 -27.5 -27.8 | strong | **-19.3** |
+| HM HeteroFL - HOM | **-3.6** [-4.3, -2.8] | -3.0 -3.6 -4.4 -3.8 -2.9 | strong | **-4.0** |
+| HM FedRolex - HOM | **-22.1** [-22.8, -21.5] | -22.0 -22.1 -22.2 -22.9 -21.4 | strong | **-20.0** |
+| HM ClusterFedAvg - HOM | **-1.7** [-2.0, -1.3] | -1.7 -1.4 -1.9 -2.0 -1.5 | strong | **-3.0** |
+| HM FedDF - HOM | **-2.9** [-3.3, -2.6] | -2.9 -2.6 -3.0 -3.4 -2.8 | strong | **-4.9** |
+| HM DC-FL - HOM | **-2.1** [-2.4, -1.9] | -2.3 -2.0 -2.3 -2.3 -1.8 | strong | **-3.4** |
+| HSM HeteroFL - HS | **-15.1** [-17.6, -12.6] | -16.3 -11.9 -17.1 -15.4 -14.7 | strong | **-17.7** |
+| HSM FedRolex - HS | **-24.8** [-28.9, -20.8] | -27.9 -24.6 -20.9 -22.5 -28.4 | strong | **-30.3** |
+| HSM ClusterFedAvg - HS | **-18.2** [-21.1, -15.2] | -19.2 -18.2 -19.7 -14.1 -19.6 | strong | **-17.5** |
+| HSM FedDF - HS | **-11.1** [-13.8, -8.5] | -9.5 -13.9 -12.6 -10.9 -8.7 | strong | **-20.2** |
+| HSM DC-FL - HS | **-14.4** [-18.9, -10.0] | -14.6 -17.6 -16.2 -8.4 -15.5 | strong | **-17.1** |
+| HM FedDF - ClusterFedAvg | **-1.3** [-1.4, -1.1] | -1.2 -1.3 -1.1 -1.4 -1.3 | strong | **-1.9** |
+| HM DC-FL - ClusterFedAvg | **-0.5** [-0.6, -0.3] | -0.6 -0.6 -0.4 -0.3 -0.4 | strong | -0.4 |
+| HSM FedDF - ClusterFedAvg | **+7.0** [2.9, 11.2] | +9.7 +4.3 +7.1 +3.2 +10.9 | strong | -2.7 |
+| HSM DC-FL - ClusterFedAvg | **+3.7** [1.3, 6.1] | +4.6 +0.6 +3.5 +5.7 +4.1 | strong | +0.4 |
+| Both kinds minus their sum, HeteroFL | **-11.5** [-13.9, -9.1] | -13.2 -8.2 -12.7 -11.6 -11.8 | strong | **-13.8** |
+| Both kinds minus their sum, FedRolex | -2.7 [-7.3, 1.8] | -5.8 -2.5 +1.3 +0.4 -7.0 | no clear direction | **-10.3** |
+| Both kinds minus their sum, ClusterFedAvg | **-16.5** [-19.6, -13.4] | -17.5 -16.9 -17.8 -12.1 -18.1 | strong | **-14.5** |
+| Both kinds minus their sum, FedDF | **-8.2** [-10.9, -5.5] | -6.6 -11.3 -9.5 -7.5 -6.0 | strong | **-15.3** |
+| Both kinds minus their sum, DC-FL | **-12.3** [-16.9, -7.8] | -12.3 -15.6 -13.9 -6.1 -13.6 | strong | **-13.7** |
+
+**Cost without attack, Fashion-MNIST**
+
+| Clean macro-F1 | Rounds 65-96, mean [95 %] | Seeds 42, 211, 307, 509, 701 | Strength | Rounds 161-192 |
+|---|---|---|---|---:|
+| HS - HOM | **-12.5** [-17.4, -7.6] | -9.3 -9.0 -12.3 -13.0 -18.8 | strong | **-7.4** |
+| HM HeteroFL - HOM | **-1.4** [-1.6, -1.2] | -1.3 -1.2 -1.4 -1.4 -1.7 | strong | **-1.2** |
+| HM FedRolex - HOM | **-13.1** [-13.4, -12.7] | -12.9 -12.9 -12.9 -13.4 -13.4 | strong | **-7.6** |
+| HM ClusterFedAvg - HOM | **-0.5** [-0.6, -0.4] | -0.4 -0.5 -0.5 -0.6 -0.5 | strong | **-0.9** |
+| HM FedDF - HOM | **-0.9** [-0.9, -0.8] | -0.9 -0.9 -0.9 -0.9 -0.8 | strong | **-1.4** |
+| HM DC-FL - HOM | **-0.3** [-0.4, -0.2] | -0.2 -0.4 -0.3 -0.4 -0.3 | strong | **-0.9** |
+| HSM HeteroFL - HS | **-10.1** [-13.1, -7.1] | -10.2 -12.5 -11.0 -6.1 -10.8 | strong | **-14.2** |
+| HSM FedRolex - HS | **-26.5** [-29.4, -23.7] | -25.7 -29.6 -27.1 -23.3 -27.1 | strong | **-25.5** |
+| HSM ClusterFedAvg - HS | **-11.9** [-17.8, -6.0] | -9.9 -12.2 -19.6 -6.9 -10.9 | strong | **-15.7** |
+| HSM FedDF - HS | -0.3 [-2.4, 1.8] | -1.3 -0.7 -2.1 +0.2 +2.3 | no clear direction | **-6.5** |
+| HSM DC-FL - HS | **-5.3** [-7.6, -3.0] | -6.7 -7.5 -4.9 -4.7 -2.8 | strong | **-2.7** |
+| HM FedDF - ClusterFedAvg | **-0.4** [-0.5, -0.3] | -0.4 -0.4 -0.5 -0.2 -0.3 | strong | **-0.5** |
+| HM DC-FL - ClusterFedAvg | **+0.2** [0.1, 0.2] | +0.2 +0.1 +0.2 +0.2 +0.2 | strong | +0.0 |
+| HSM FedDF - ClusterFedAvg | **+11.6** [6.6, 16.6] | +8.7 +11.6 +17.5 +7.1 +13.2 | strong | **+9.2** |
+| HSM DC-FL - ClusterFedAvg | **+6.6** [0.3, 12.9] | +3.3 +4.7 +14.7 +2.1 +8.1 | weak | **+13.0** |
+| Both kinds minus their sum, HeteroFL | **-8.7** [-11.8, -5.7] | -8.9 -11.3 -9.7 -4.7 -9.2 | strong | **-13.0** |
+| Both kinds minus their sum, FedRolex | **-13.5** [-16.5, -10.4] | -12.8 -16.7 -14.3 -9.9 -13.7 | strong | **-18.0** |
+| Both kinds minus their sum, ClusterFedAvg | **-11.4** [-17.4, -5.5] | -9.5 -11.7 -19.2 -6.2 -10.4 | strong | **-14.8** |
+| Both kinds minus their sum, FedDF | +0.6 [-1.5, 2.6] | -0.4 +0.2 -1.2 +1.1 +3.1 | no clear direction | **-5.2** |
+| Both kinds minus their sum, DC-FL | **-5.0** [-7.3, -2.7] | -6.4 -7.2 -4.6 -4.3 -2.5 | strong | -1.8 |
+
+Negative is a lower clean score. Bold is clear. FedRolex over a whole rotation (33-96): HM minus HOM **-22.3** and **-16.1**, HSM minus HS **-24.1** and **-27.3**, all strong.
+
+- **Per size:** in 66 comparisons with same-size FedAvg, no size of any method is clearly higher. 57 are clearly lower. FedRolex in HM costs Small the most (-38.9 and -27.6) and Large little (-4.9 and -1.7). FedDF is the other way round: Small -0.5 and -0.1 (not clear), Large -5.7 and -1.6.
+- **Both kinds together cost more than their sum**, already without attack: -8.2 to -16.5 on CIFAR-10 and -5.0 to -13.5 on Fashion-MNIST. FedDF on Fashion-MNIST (+0.6) and FedRolex on CIFAR-10 (-2.7) show no clear direction.
+- **Server training in HSM starts higher than ClusterFedAvg:** FedDF +7.0 and +11.6 (strong), DC-FL +3.7 (strong) and +6.6 (weak). On CIFAR-10 neither is clear any more in rounds 161-192.
+- **Clean models still learn in rounds 65-96.** HS rises from 53.4 to 63.9 and from 79.7 to 85.9 until rounds 161-192. Every clear HM, HS and HSM cost keeps its direction.
+- **FedRolex and the position (registered check).** A clean model of round 96 or 192 was scored at all 64 positions. Small and Medium never reach same-size FedAvg at any position (0 of 5,120 scores), Large has only one score and is lower too. So the low score does not come from the position we evaluate. But the position matters: Small on CIFAR-10 in HM goes from 14.9 to 49.3 in round 96 (lowest and highest position, mean of the seeds). This supports the FedRolex rule.
+- **Classes.** With IID data the weakest class is cat or Shirt, in every method and seed. Non-IID data lower every CIFAR-10 class by 20.0 to 28.7 points (all clear). On Fashion-MNIST Shirt loses 30.5 [15.4, 45.6], Trouser 1.2 and Bag 1.3.
+- **Classes never recognised:** seven clean models, all Small and all in HSM. T-shirt/top in seed 211 (HeteroFL, ClusterFedAvg, FedRolex): the Small group holds only 121 of 16,200 rows of it. Dog (307, HeteroFL) and cat (701, HeteroFL, FedRolex, DC-FL) on CIFAR-10: 4.1 and 4.9 % of the rows, so few rows alone do not explain it.
+- **What speaks against it:** HSM differs from HS in two ways at once, the sizes and only ten clients per separate model. The cost cannot be assigned to one of them.
+- Safe: "Without attack, non-IID data lowered macro-F1 by 25.4 points on CIFAR-10 and by 12.5 on Fashion-MNIST. With IID data, mixed model sizes cost at most 3.6 points, except for FedRolex." Do not write: "Mixed model sizes are harmless without attack."
+- Place: clean table in the main text, costs and classes in the appendix.
+- **IDS: same direction** (HS minus HOM -3.6 and -10.7, HSM ClusterFedAvg minus HS -16.5 and -6.6), but the images lose more from non-IID data.
+
+## B2. Weak and unstable models; clean score, damage and score under attack
+
+**Answer.** A weak start often goes with small damage here, but almost only with non-IID data. Under sign flipping all mixed-size models end near the bottom, so their damage mostly shows how high they started.
+
+**Clean / damage (in % of clean) / under attack (worst size to best size).** Macro-F1, rounds 65-96. Bold: below 15 %. Collapsed runs are left out, so those scores are probably too high.
+
+**CIFAR-10**
+
+| Condition, method | Random flip 30 % | Sign flip 30 % | Targeted flip 30 % | Gaussian 30 % | Sign flip 20 % | Sign flip 10 % |
+|---|---:|---:|---:|---:|---:|---:|
+| HOM FedAvg | 78.9 / 10.6 (14 %) / 68.3 (60 to 76) | 78.9 / 11.1 (14 %) / 67.8 (60 to 74) | 78.9 / 2.7 (4 %) / 76.1 (68 to 83) | 78.9 / 28.9 (37 %) / 49.9 (34 to 64) | 78.9 / 5.7 (7 %) / 73.1 (65 to 80) | 78.9 / 2.2 (3 %) / 76.6 (69 to 83) |
+| HM HeteroFL | 75.3 / 9.8 (13 %) / 65.5 (57 to 73) | 75.3 / 14.4 (19 %) / 60.9 (54 to 66) | 75.3 / 3.2 (4 %) / 72.1 (63 to 80) | 75.3 / 34.9 (47 %) / 40.4 (33 to 46) | 75.3 / 7.1 (9 %) / 68.2 (61 to 75) | 75.3 / 3.0 (4 %) / 72.3 (64 to 80) |
+| HM FedRolex | 56.7 / 9.4 (18 %) / 47.3 (25 to 72) | 56.7 / 14.7 (28 %) / 42.1 (21 to 66) | 56.7 / 3.2 (6 %) / 53.5 (30 to 78) | 56.7 / 34.7 (64 %) / 22.1 (9 to 41) | 56.7 / 7.9 (16 %) / 48.8 (26 to 74) | 56.7 / 3.1 (6 %) / 53.7 (30 to 78) |
+| HM ClusterFedAvg | 77.2 / 11.8 (15 %) / 65.4 (59 to 72) | 77.2 / 15.2 (20 %) / 61.9 (57 to 66) | 77.2 / 3.0 (4 %) / 74.2 (67 to 80) | 77.2 / 43.9 (58 %) / 33.2 (19 to 49) | 77.2 / 7.0 (9 %) / 70.1 (64 to 75) | 77.2 / 2.8 (4 %) / 74.4 (68 to 80) |
+| HM FedDF | 75.9 / 8.2 (11 %) / 67.7 (61 to 74) | 75.9 / 14.0 (18 %) / 61.9 (59 to 64) | 75.9 / 3.1 (4 %) / 72.8 (68 to 76) | 75.9 / 43.6 (58 %) / 32.3 (21 to 44) | 75.9 / 7.0 (9 %) / 68.9 (65 to 72) | 75.9 / 2.8 (4 %) / 73.1 (69 to 76) |
+| HM DC-FL | 76.7 / 9.6 (12 %) / 67.1 (61 to 72) | 76.7 / 13.2 (17 %) / 63.6 (59 to 67) | 76.7 / 2.9 (4 %) / 73.9 (66 to 80) | 76.7 / 38.2 (50 %) / 38.6 (27 to 48) | 76.7 / 6.3 (8 %) / 70.4 (65 to 75) | 76.7 / 2.4 (3 %) / 74.3 (68 to 80) |
+| HS FedAvg | 53.4 / 18.4 (35 %) / 35.0 (29 to 40) | 53.4 / 40.6 (76 %) / **12.8 (11 to 15)** | 53.4 / 2.6 (5 %) / 50.8 (45 to 56) | 53.4 / 26.6 (51 %) / 26.8 (17 to 37) | 53.4 / 18.6 (35 %) / 34.8 (29 to 39) | 53.4 / 6.2 (12 %) / 47.2 (40 to 52) |
+| HSM HeteroFL | 38.4 / 15.0 (40 %) / 23.4 (17 to 30) | 38.4 / 35.7 (93 %) / **2.6 (2 to 3)** | 38.4 / 1.4 (4 %) / 37.0 (28 to 45) | 38.4 / 21.9 (56 %) / 16.5 (14 to 19) | 38.4 / 33.6 (86 %) / **4.8 (4 to 6)** | 38.4 / 23.9 (62 %) / **14.5 (10 to 18)** |
+| HSM FedRolex | 28.6 / 10.6 (35 %) / 18.0 (11 to 26) | 28.6 / 25.3 (87 %) / **3.3 (3 to 4)** | 28.6 / 1.3 (4 %) / 27.2 (15 to 40) | 28.6 / 17.6 (61 %) / **11.0 (6 to 17)** | 28.6 / 21.5 (74 %) / **7.1 (4 to 10)** | 28.6 / 13.7 (48 %) / **14.9 (9 to 22)** |
+| HSM ClusterFedAvg | 35.3 / 13.1 (38 %) / 22.1 (16 to 29) | 35.3 / 32.9 (93 %) / **2.3 (2 to 3)** | 35.3 / 0.8 (2 %) / 34.4 (27 to 43) | 35.3 / 22.6 (64 %) / **12.6 (9 to 16)** | 35.3 / 29.3 (84 %) / **5.9 (2 to 12)** | 35.3 / 19.2 (56 %) / 16.1 (5 to 28) |
+| HSM FedDF | 42.3 / 16.9 (40 %) / 25.4 (19 to 30) | 40.7 / 38.4 (94 %) / **2.3 (2 to 3)**, 4 coll. | 42.3 / 2.0 (5 %) / 40.3 (34 to 47) | 42.3 / 28.7 (68 %) / **13.6 (10 to 17)** | 42.3 / 36.6 (86 %) / **5.7 (3 to 11)** | 42.3 / 27.5 (65 %) / **14.8 (4 to 23)** |
+| HSM DC-FL | 39.0 / 15.0 (38 %) / 24.0 (20 to 28) | 39.3 / 37.0 (94 %) / **2.3 (2 to 3)**, 1 coll. | 39.0 / 2.7 (6 %) / 36.3 (32 to 40) | 39.0 / 25.4 (65 %) / **13.5 (11 to 16)** | 39.0 / 31.9 (82 %) / **7.0 (3 to 12)** | 39.0 / 20.8 (52 %) / 18.1 (9 to 27) |
+
+**Fashion-MNIST**
+
+| Condition, method | Random flip 30 % | Sign flip 30 % | Targeted flip 30 % | Gaussian 30 % | Sign flip 20 % | Sign flip 10 % |
+|---|---:|---:|---:|---:|---:|---:|
+| HOM FedAvg | 92.2 / 12.0 (13 %) / 80.2 (76 to 84) | 92.2 / 2.4 (3 %) / 89.7 (88 to 91) | 92.2 / 2.3 (2 %) / 89.9 (88 to 91) | 92.2 / 7.7 (8 %) / 84.4 (78 to 89) | 92.2 / 1.2 (1 %) / 90.9 (89 to 92) | 92.2 / 0.4 (0 %) / 91.8 (90 to 93) |
+| HM HeteroFL | 90.8 / 5.6 (6 %) / 85.2 (81 to 88) | 90.8 / 4.1 (5 %) / 86.6 (84 to 89) | 90.8 / 2.5 (3 %) / 88.3 (85 to 91) | 90.8 / 10.6 (12 %) / 80.2 (75 to 84) | 90.8 / 2.0 (2 %) / 88.7 (86 to 91) | 90.8 / 0.8 (1 %) / 90.0 (87 to 92) |
+| HM FedRolex | 79.1 / 14.1 (19 %) / 65.0 (46 to 85) | 79.1 / 9.0 (13 %) / 70.1 (49 to 88) | 79.1 / 3.5 (5 %) / 75.6 (59 to 89) | 79.1 / 33.6 (46 %) / 45.5 (18 to 82) | 79.1 / 4.5 (6 %) / 74.6 (55 to 90) | 79.1 / 1.7 (2 %) / 77.4 (60 to 91) |
+| HM ClusterFedAvg | 91.7 / 12.7 (14 %) / 79.0 (75 to 82) | 91.7 / 3.9 (4 %) / 87.7 (86 to 89) | 91.7 / 2.3 (3 %) / 89.3 (88 to 91) | 91.7 / 15.9 (17 %) / 75.8 (64 to 85) | 91.7 / 1.7 (2 %) / 90.0 (89 to 91) | 91.7 / 0.7 (1 %) / 91.0 (90 to 92) |
+| HM FedDF | 91.3 / 4.2 (5 %) / 87.1 (86 to 89) | 91.3 / 3.8 (4 %) / 87.4 (87 to 88) | 91.3 / 1.9 (2 %) / 89.4 (89 to 90) | 91.3 / 15.1 (17 %) / 76.2 (70 to 80) | 91.3 / 1.7 (2 %) / 89.6 (89 to 90) | 91.3 / 0.7 (1 %) / 90.6 (90 to 91) |
+| HM DC-FL | 91.8 / 7.2 (8 %) / 84.7 (83 to 85) | 91.8 / 2.7 (3 %) / 89.2 (88 to 90) | 91.8 / 2.0 (2 %) / 89.9 (88 to 91) | 91.8 / 10.4 (11 %) / 81.4 (76 to 85) | 91.8 / 1.4 (2 %) / 90.4 (90 to 91) | 91.8 / 0.5 (1 %) / 91.3 (90 to 92) |
+| HS FedAvg | 79.7 / 15.6 (20 %) / 64.0 (61 to 66) | 79.7 / 68.2 (86 %) / **11.4 (8 to 14)** | 79.7 / 4.2 (5 %) / 75.5 (72 to 78) | 79.7 / 11.4 (14 %) / 68.3 (60 to 77) | 79.7 / 25.4 (32 %) / 54.3 (51 to 57) | 79.7 / 7.9 (10 %) / 71.7 (69 to 74) |
+| HSM HeteroFL | 69.5 / 20.8 (30 %) / 48.7 (41 to 55) | 68.8 / 65.2 (95 %) / **3.5 (3 to 4)**, 1 coll. | 69.5 / 3.0 (4 %) / 66.5 (58 to 74) | 69.5 / 18.1 (26 %) / 51.4 (42 to 60) | 69.5 / 64.5 (93 %) / **5.0 (4 to 7)** | 69.5 / 56.7 (81 %) / **12.8 (7 to 19)** |
+| HSM FedRolex | 53.1 / 17.5 (34 %) / 35.6 (20 to 50) | 53.1 / 48.5 (91 %) / **4.7 (3 to 6)** | 53.1 / 1.5 (2 %) / 51.6 (32 to 68) | 53.1 / 24.8 (53 %) / 28.3 (9 to 55) | 53.1 / 46.9 (88 %) / **6.2 (4 to 8)** | 53.1 / 41.6 (77 %) / **11.5 (9 to 15)** |
+| HSM ClusterFedAvg | 67.8 / 20.7 (31 %) / 47.0 (38 to 55) | 66.9 / 63.7 (95 %) / **3.3 (2 to 4)**, 1 coll. | 67.8 / 1.8 (2 %) / 65.9 (61 to 72) | 67.8 / 24.1 (36 %) / 43.6 (31 to 56) | 67.8 / 58.4 (87 %) / **9.4 (4 to 17)** | 67.8 / 45.1 (68 %) / 22.7 (7 to 51) |
+| HSM FedDF | 79.4 / 14.3 (18 %) / 65.0 (61 to 68) | 78.5 / 74.8 (95 %) / **3.7 (2 to 5)**, 3 coll. | 79.4 / 4.7 (6 %) / 74.7 (74 to 76) | 79.4 / 30.4 (38 %) / 49.0 (38 to 58) | 79.4 / 71.0 (90 %) / **8.3 (4 to 15)** | 79.4 / 64.6 (81 %) / **14.7 (5 to 27)** |
+| HSM DC-FL | 74.3 / 16.1 (22 %) / 58.2 (56 to 60) | 74.6 / 71.0 (95 %) / **3.6 (2 to 5)**, 3 coll. | 74.3 / 0.8 (1 %) / 73.6 (72 to 75) | 74.3 / 21.2 (29 %) / 53.1 (48 to 57) | 74.3 / 61.9 (83 %) / **12.4 (4 to 22)** | 74.3 / 39.5 (53 %) / 34.8 (18 to 53) |
+
+The targeted flip is made to raise the source-to-target rate, not to lower macro-F1. Its rate is in the figure and in Block 6.
+
+**1. How much of the gap between HSM and HS was there without attack?** ClusterFedAvg minus FedAvg, macro-F1:
+
+| Sign flip | Dataset | Gap without attack | Extra damage | Gap under attack | Scores under attack | Extra damage in % of clean |
+|---|---|---:|---:|---:|---:|---:|
+| 20 % | CIFAR-10 | **-18.2** | **+10.8** weak | **-28.9** [-36.0, -21.8] | **5.9** and 34.8 | **+49.1** [36.6, 61.7] strong |
+| 20 % | Fashion-MNIST | **-11.9** | **+33.0** strong | **-44.9** [-62.9, -26.8] | **9.4** and 54.3 | **+54.4** [34.4, 74.4] strong |
+| 10 % | CIFAR-10 | **-18.2** | **+13.0** weak | **-31.1** [-39.7, -22.6] | 16.1 and 47.2 | **+44.3** [19.0, 69.5] strong |
+| 10 % | Fashion-MNIST | **-11.9** | **+37.1** strong | **-49.0** [-56.9, -41.2] | 22.7 and 71.7 | **+57.5** [49.3, 65.7] strong |
+
+- On CIFAR-10, 63 % of the gap at 20 % was there before the attack. On Fashion-MNIST 27 %. On IDS 40 % (5G-NIDD) and 24 % (ToN-IoT), from the frozen numbers.
+- The relative damage is registered to stand beside the damage in points. It does not replace it. Message 3 on CIFAR-10 stays weak in the main measure.
+
+**2. Does a weak start go with small damage?** Rank correlation over the five methods, one per seed. Six attack settings, two datasets, HM and HSM: 24 cases, 22 without missing runs.
+
+| | Weaker methods lose less | Weaker methods lose more | No clear direction |
+|---|---:|---:|---:|
+| HM | 1 of 12 | 6 of 12 | 5 of 12 |
+| HSM | **5 of 10** | 0 of 10 | 5 of 10 |
+
+**3. FedRolex against HeteroFL and ClusterFedAvg.** 62 complete comparisons. FedRolex loses clearly less in 15 (14 of them also over a whole rotation). Its macro-F1 under attack is clearly higher in **0**, clearly lower in 50. Eight of the 15 cases are sign flips in HSM. The four at 20 %:
+
+| HSM, FedRolex minus | Attack | Dataset | Damage, 65-96 | Damage, 33-96 | Macro-F1 under attack, both |
+|---|---|---|---:|---:|---:|
+| ClusterFedAvg | Sign flip 20 % | CIFAR-10 | **-7.9** | **-6.5** | **7.1** and **5.9** |
+| ClusterFedAvg | Sign flip 20 % | Fashion-MNIST | **-11.5** | **-12.6** | **6.2** and **9.4** |
+| HeteroFL | Sign flip 20 % | CIFAR-10 | **-12.1** | **-10.1** | **7.1** and **4.8** |
+| HeteroFL | Sign flip 20 % | Fashion-MNIST | **-17.6** | **-17.8** | **6.2** and **5.0** |
+
+**4. Weak sizes.** Eight, all in HSM: on CIFAR-10 HeteroFL Small, FedRolex all three, ClusterFedAvg Small and Large, DC-FL Large; on Fashion-MNIST FedRolex Small. In rounds 161-192 three of the eight are still below 30 % in a seed (HeteroFL Small, FedRolex Small, ClusterFedAvg Large, all CIFAR-10).
+
+80 contrasts have a weak size. Of the 42 clear ones 16 stay clear without it, 14 do not, and 12 have no size left (FedRolex on CIFAR-10). 5 become clear. Those are not used.
+
+| Contrast | Dataset | Attack | All sizes | Without the weak sizes | Sizes left |
+|---|---|---|---:|---:|---|
+| H1, HSM, HeteroFL | CIFAR-10 | Sign flip 20 % | **+15.0** weak | **+18.9** strong | medium, large |
+| H1, HSM, HeteroFL | CIFAR-10 | Sign flip 10 % | **+17.7** weak | **+22.6** strong | medium, large |
+| H1, HSM, HeteroFL | CIFAR-10 | Random flip 30 % | **-3.5** weak | -2.1 | medium, large |
+| H1, HSM, HeteroFL | CIFAR-10 | Random flip 10 % | **-1.7** weak | **-1.4** weak | medium, large |
+| H1, HSM, HeteroFL | CIFAR-10 | Targeted flip 30 % | -1.1 | **-5.9** strong | medium, large |
+| H1, HSM, HeteroFL | CIFAR-10 | Gaussian 30 % | **-4.7** strong | -0.1 | medium, large |
+| H1, HSM, FedRolex | Fashion-MNIST | Sign flip 30 % | **-19.8** strong | **-10.5** weak | medium, large |
+| H1, HSM, FedRolex | Fashion-MNIST | Sign flip 20 % | **+21.5** weak | **+29.1** moderate | medium, large |
+| H1, HSM, FedRolex | Fashion-MNIST | Sign flip 10 % | **+33.7** strong | **+42.0** strong | medium, large |
+| H1, HSM, FedRolex | Fashion-MNIST | Gaussian 30 % | **+13.4** strong | **+17.1** strong | medium, large |
+| H1, HSM, ClusterFedAvg | CIFAR-10 | Sign flip 20 % | **+10.8** weak | +12.7 | medium |
+| H1, HSM, ClusterFedAvg | CIFAR-10 | Sign flip 10 % | **+13.0** weak | +9.7 | medium |
+| H1, HSM, ClusterFedAvg | CIFAR-10 | Random flip 30 % | **-5.3** strong | -6.3 | medium |
+| H1, HSM, ClusterFedAvg | CIFAR-10 | Targeted flip 30 % | -7.4 | **-12.6** strong | medium |
+| H2, HSM, FedDF | CIFAR-10 | Sign flip 20 % | **+7.2** strong | +3.2 | medium |
+| H2, HSM, FedDF | CIFAR-10 | Targeted flip 30 % | **+15.2** strong | +10.3 | medium |
+| H2, HSM, FedDF | CIFAR-10 | Gaussian 30 % | **+6.1** strong | +2.1 | medium |
+| H2, HSM, DC-FL | CIFAR-10 | Gaussian 30 % | **+2.8** weak | -1.5 | medium |
+| Both kinds minus their sum, HeteroFL | CIFAR-10 | Sign flip 20 % | **+13.6** weak | **+17.0** moderate | medium, large |
+| Both kinds minus their sum, HeteroFL | CIFAR-10 | Sign flip 10 % | **+17.0** weak | **+21.9** strong | medium, large |
+| Both kinds minus their sum, HeteroFL | CIFAR-10 | Random flip 20 % | **-2.6** weak | -1.7 | medium, large |
+| Both kinds minus their sum, HeteroFL | CIFAR-10 | Random flip 10 % | **-2.1** strong | **-2.1** moderate | medium, large |
+| Both kinds minus their sum, HeteroFL | CIFAR-10 | Targeted flip 30 % | -2.5 | **-7.1** strong | medium, large |
+| Both kinds minus their sum, HeteroFL | CIFAR-10 | Gaussian 30 % | **-10.7** strong | **-10.4** strong | medium, large |
+| Both kinds minus their sum, FedRolex | Fashion-MNIST | Sign flip 30 % | **-26.3** strong | **-14.5** moderate | medium, large |
+| Both kinds minus their sum, FedRolex | Fashion-MNIST | Sign flip 20 % | +18.2 | **+27.5** weak | medium, large |
+| Both kinds minus their sum, FedRolex | Fashion-MNIST | Sign flip 10 % | **+32.4** strong | **+41.2** strong | medium, large |
+| Both kinds minus their sum, FedRolex | Fashion-MNIST | Targeted flip 30 % | **-9.8** strong | -5.2 | medium, large |
+| Both kinds minus their sum, FedRolex | Fashion-MNIST | Gaussian 30 % | **-12.4** strong | **-5.3** strong | medium, large |
+| Both kinds minus their sum, ClusterFedAvg | CIFAR-10 | Sign flip 20 % | **+9.5** weak | +11.1 | medium |
+| Both kinds minus their sum, ClusterFedAvg | CIFAR-10 | Sign flip 10 % | **+12.4** weak | +9.0 | medium |
+| Both kinds minus their sum, ClusterFedAvg | CIFAR-10 | Random flip 30 % | **-6.5** strong | **-7.9** weak | medium |
+| Both kinds minus their sum, ClusterFedAvg | CIFAR-10 | Random flip 20 % | **-4.1** strong | -2.1 | medium |
+| Both kinds minus their sum, ClusterFedAvg | CIFAR-10 | Targeted flip 30 % | -8.0 | **-12.4** strong | medium |
+| Both kinds minus their sum, ClusterFedAvg | CIFAR-10 | Gaussian 30 % | **-19.0** strong | **-19.4** strong | medium |
+
+- **ClusterFedAvg on CIFAR-10** (message 3): not clear with Medium alone, at 20 % and at 10 %.
+- **HeteroFL on CIFAR-10** holds without Small: +18.9 at 20 % and +22.6 at 10 %. The registered values with all sizes stay weak.
+- **FedDF in HSM on CIFAR-10:** none of its three strong results (sign flip 20 %, targeted flip, Gaussian) is clear without the weak sizes. Fashion-MNIST has no weak size in these contrasts.
+
+**5. Unstable models.** The IDS rule (half or more of the source class called Benign without attack) needs a Benign class. The same limit with the image target class finds seven clean models, all in HSM:
+
+| Dataset | Seed | Models | Source called target |
+|---|---|---|---|
+| CIFAR-10 | 211 | FedRolex Small | 55.9 % |
+| CIFAR-10 | 509 | FedDF Medium | 67.7 % |
+| Fashion-MNIST | 211, 509 | HeteroFL Small | 62.7 and 59.6 % |
+| Fashion-MNIST | 701 | HeteroFL, FedRolex and ClusterFedAvg Large | 69.4, 66.5 and 55.6 % |
+
+They stay in. They matter for the targeted flip in HSM, which gets a second value without these seeds in Block 6.
+
+**6. FedRolex rule, all damage contrasts.** Of 36 clear FedRolex results 32 carry a claim. Four do not:
+
+| Contrast | Attack | Dataset | 65-96 | 33-96 |
+|---|---|---|---:|---:|
+| HM minus HOM | Random flip 30 % | Fashion-MNIST | **+2.2** | +0.2 |
+| HM minus HOM | Targeted flip 30 % | CIFAR-10 | **+2.8** | +0.3 |
+| HM minus HOM | Random flip 20 % | CIFAR-10 | **+0.7** | +0.3 |
+| Both kinds minus their sum | Random flip 30 % | CIFAR-10 | **-6.7** | -5.4 |
+
+- **What speaks against it:** near the bottom, damage in points is limited by the clean score, and the score under attack contains the clean cost. Neither is enough alone. Five methods are few for a rank correlation. The clean score of a model also depends on the rounds chosen.
+- Safe: "With non-IID data and 20 % sign flipping, every mixed-size method fell to 4.8 to 7.1 % macro-F1 on CIFAR-10 and to 5.0 to 12.4 % on Fashion-MNIST. ClusterFedAvg was already 18.2 and 11.9 points below FedAvg without attack." Do not write: "FedRolex is more robust", or give the gap under attack as the effect of the attack.
+- Place: figure and two sentences in the main text, tables in the appendix.
+- **Against the first reading (sections 1 to 3):** no number disagrees. New is that on CIFAR-10 more than half of the gap in message 3 exists without an attack, and that FedDF +7.2 also needs the weak sizes.
+- **IDS: partly different.** Small damage is no robustness on both. But on IDS a weak start went with small damage in only 1 of 14 cases, and FedRolex had two cases with a higher macro-F1 under attack. Here it has none.
