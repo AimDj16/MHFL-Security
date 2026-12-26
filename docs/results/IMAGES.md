@@ -4,6 +4,13 @@ All 1,440 main runs are read (CIFAR-10 and Fashion-MNIST, five seeds). The boost
 
 Damage in points of macro-F1 (source-to-target rate for the targeted flip), rounds 65-96, positive is more damage. Clear, strong, moderate and weak as for IDS. **The wording of the five messages is the owner's decision and still open.** Four statements below need care: see the end of Block 1.
 
+## Rules for all image results (owner, 26 December 2026)
+
+Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had been seen, and the paper must say so.
+
+1. **FedRolex.** The registered number for rounds 65-96 always stays in the table. A FedRolex result carries a claim only if it is also clear, in the same direction, over a whole rotation (rounds 33-96). Both numbers are always given.
+2. **Low scores.** Where macro-F1 under attack is below 15 %, the score stands beside the damage in every block.
+
 ## 1. Collapse prediction (IMG-COLLAPSE-PREDICTION-v1, written 24 December)
 
 15 of 1,440 main runs collapsed, all in HSM with sign flip 30 %.
