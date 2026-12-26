@@ -1,0 +1,633 @@
+IMAGE GRID, REGISTERED ANALYSIS (IMG-POLICY-v1.1). Percentage points, positive = more damage.
+
+1505 of 1720 runs read.
+  seed 42: 288 of 288 main runs
+  seed 211: 288 of 288 main runs
+  seed 307: 288 of 288 main runs
+  seed 509: 288 of 288 main runs
+  seed 701: 288 of 288 main runs
+
+=== COLLAPSED RUNS AND THE PREDICTION ===
+15 collapsed runs
+  cifar10 42 HSM DCFL-S4 sign_flip-30                  round  97   small from round 30, large from round 30, medium from round 93
+  cifar10 42 HSM FedDF sign_flip-30                    round  86   large from round 26, small from round 33, medium from round 73
+  cifar10 211 HSM DCFL-S4 sign_flip-30                 round  75   small from round 21, medium from round 50, large from round 72
+  cifar10 211 HSM FedDF sign_flip-30                   round  83   small from round 20, medium from round 52, large from round 66
+  cifar10 509 HSM FedDF sign_flip-30                   round  84   large from round 42, medium from round 47, small from round 49
+  cifar10 701 HSM FedDF sign_flip-30                   round  85   large from round 26, small from round 30, medium from round 59
+  fashion-mnist 42 HSM DCFL-S4 sign_flip-30            round  90   large from round 21, medium from round 25, small from round 29
+  fashion-mnist 42 HSM FedDF sign_flip-30              round  77   large from round 21, small from round 25, medium from round 30
+  fashion-mnist 42 HSM HeteroFL sign_flip-30           round  91   large from round 22, medium from round 29, small from round 31
+  fashion-mnist 211 HSM ClusterFedAvg sign_flip-30     round  90   small from round 16, medium from round 34, large from round 48
+  fashion-mnist 211 HSM DCFL-S4 sign_flip-30           round  76   small from round 18, medium from round 45, large from round 48
+  fashion-mnist 211 HSM FedDF sign_flip-30             round  75   small from round 17, medium from round 33, large from round 44
+  fashion-mnist 509 HSM FedDF sign_flip-30             round  97   large from round 32, medium from round 39, small from round 43
+  fashion-mnist 701 HSM DCFL-S4 sign_flip-30           round  93   large from round 31, small from round 36, medium from round 38
+  fashion-mnist 701 HSM FedDF sign_flip-30             round  85   large from round 25, small from round 32, medium from round 40
+Sign flip 30 percent, HSM, ten runs per seed (five methods, two datasets):
+  seed 42: 5 of 10 read runs collapsed. Predicted: not predicted, values known before
+  seed 211: 5 of 10 read runs collapsed. Predicted: not predicted, values known before
+  seed 307: 0 of 10 read runs collapsed. Predicted: none (not a blind prediction)
+  seed 509: 2 of 10 read runs collapsed. Predicted: open
+  seed 701: 3 of 10 read runs collapsed. Predicted: at least one, Large first
+  same-size FedAvg (HS), all seeds: 0 of 30 collapsed. Predicted: none
+"From round" is exploratory: the model that clients receive is more than 10 times longer than in the clean run.
+
+=== CLEAN macro-F1, rounds 65-96: mean of the seeds, (lowest seed) ===
+                                               small          medium           large
+cifar10       HOMO  FedAvg              71.2 (70.9)     80.0 (79.5)     85.4 (85.1) 
+cifar10       HS    FedAvg              47.4 (44.0)     55.2 (51.8)     57.6 (55.8) 
+cifar10       HM    HeteroFL            67.2 (65.6)     76.1 (75.5)     82.6 (82.4) 
+cifar10       HM    FedRolex            32.4 (31.4)     57.4 (56.6)     80.5 (80.1) 
+cifar10       HM    ClusterFedAvg       70.3 (69.9)     78.2 (77.6)     83.0 (82.7) 
+cifar10       HM    FedDF               70.7 (70.2)     77.3 (77.2)     79.7 (79.1) 
+cifar10       HM    DCFL-S4             69.1 (68.5)     78.4 (77.9)     82.7 (82.2) 
+cifar10       HSM   HeteroFL            30.6 (24.3)*    41.0 (35.3)     43.6 (31.0) 
+cifar10       HSM   FedRolex            14.9 (11.9)*    28.4 (24.6)*    42.5 (28.0)*
+cifar10       HSM   ClusterFedAvg       29.4 (23.0)*    39.9 (31.4)     36.5 (22.4)*
+cifar10       HSM   FedDF               36.8 (33.0)     42.9 (36.7)     47.2 (41.0) 
+cifar10       HSM   DCFL-S4             36.8 (31.4)     39.3 (32.3)     40.9 (30.0)*
+fashion-mnist HOMO  FedAvg              90.6 (90.4)     92.3 (92.1)     93.5 (93.2) 
+fashion-mnist HS    FedAvg              76.4 (69.1)     80.1 (74.0)     82.5 (77.0) 
+fashion-mnist HM    HeteroFL            88.4 (87.8)     91.1 (91.0)     92.8 (92.3) 
+fashion-mnist HM    FedRolex            63.0 (61.8)     82.4 (81.4)     91.8 (91.5) 
+fashion-mnist HM    ClusterFedAvg       90.3 (90.0)     92.0 (91.8)     92.7 (92.5) 
+fashion-mnist HM    FedDF               90.5 (90.4)     91.5 (91.3)     91.9 (91.6) 
+fashion-mnist HM    DCFL-S4             90.6 (90.3)     92.1 (91.8)     92.8 (92.5) 
+fashion-mnist HSM   HeteroFL            61.9 (52.8)     74.1 (68.3)     72.6 (59.3) 
+fashion-mnist HSM   FedRolex            31.9 (27.3)*    55.5 (51.0)     71.9 (55.4) 
+fashion-mnist HSM   ClusterFedAvg       61.8 (48.9)     72.2 (58.8)     69.2 (51.0) 
+fashion-mnist HSM   FedDF               77.5 (73.7)     80.2 (76.7)     80.4 (76.6) 
+fashion-mnist HSM   DCFL-S4             73.1 (67.7)     75.2 (72.9)     74.7 (71.1) 
+* weak model: below 30 percent in at least one seed. Small damage there is no robustness.
+
+=== DAMAGE in the main measure, mean of the sizes. Mean of the finished seeds, (number of seeds if not five) ===
+                                        label_random-30       sign_flip-30  label_targeted-30        gaussian-30    label_random-20    label_random-10       sign_flip-20       sign_flip-10  boosted_target-30
+cifar10       HOMO  FedAvg                         10.6               11.1               30.4               28.9                5.1                1.7                5.7                2.2           68.7 (2)
+cifar10       HS    FedAvg                         18.4               40.6               22.5               26.6               12.3                7.3               18.6                6.2           31.7 (2)
+cifar10       HM    HeteroFL                        9.8               14.4               31.7               34.9                5.4                2.1                7.1                3.0           69.8 (2)
+cifar10       HM    FedRolex                        9.4               14.7               33.2               34.7                5.8                2.5                7.9                3.1           61.9 (2)
+cifar10       HM    ClusterFedAvg                  11.8               15.2               31.0               43.9                5.9                2.3                7.0                2.8           69.7 (2)
+cifar10       HM    FedDF                           8.2               14.0               28.5               43.6                4.5                1.9                7.0                2.8           64.2 (2)
+cifar10       HM    DCFL-S4                         9.6               13.2               30.4               38.2                4.7                1.6                6.3                2.4           66.6 (2)
+cifar10       HSM   HeteroFL                       15.0               35.7               21.4               21.9               10.1                5.6               33.6               23.9           30.4 (2)
+cifar10       HSM   FedRolex                       10.6               25.3               17.4               17.6                6.7                3.7               21.5               13.7           15.4 (2)
+cifar10       HSM   ClusterFedAvg                  13.1               32.9               15.2               22.6                9.1                4.4               29.3               19.2           19.9 (2)
+cifar10       HSM   FedDF                          16.9           38.4 (1)               30.4               28.7               11.8                4.5               36.6               27.5           37.6 (2)
+cifar10       HSM   DCFL-S4                        15.0           37.0 (4)               25.1               25.4               13.4                5.4               31.9               20.8           23.5 (2)
+fashion-mnist HOMO  FedAvg                         12.0                2.4               21.8                7.7                4.7                0.8                1.2                0.4           60.0 (2)
+fashion-mnist HS    FedAvg                         15.6               68.2               28.9               11.4                7.6                3.3               25.4                7.9           48.2 (1)
+fashion-mnist HM    HeteroFL                        5.6                4.1               22.8               10.6                3.4                1.2                2.0                0.8           60.1 (2)
+fashion-mnist HM    FedRolex                       14.1                9.0               28.6               33.6                8.0                3.5                4.5                1.7           56.7 (2)
+fashion-mnist HM    ClusterFedAvg                  12.7                3.9               22.5               15.9                5.2                1.2                1.7                0.7           62.8 (2)
+fashion-mnist HM    FedDF                           4.2                3.8               18.1               15.1                2.1                0.8                1.7                0.7           39.3 (2)
+fashion-mnist HM    DCFL-S4                         7.2                2.7               20.6               10.4                2.8                0.9                1.4                0.5           56.1 (2)
+fashion-mnist HSM   HeteroFL                       20.8           65.2 (4)               24.2               18.1               12.5                5.8               64.5               56.7           42.3 (2)
+fashion-mnist HSM   FedRolex                       17.5               48.5               25.8               24.8                8.7                4.2               46.9               41.6           46.8 (2)
+fashion-mnist HSM   ClusterFedAvg                  20.7           63.7 (4)               20.8               24.1               11.8                5.5               58.4               45.1           39.9 (2)
+fashion-mnist HSM   FedDF                          14.3           74.8 (2)               49.3               30.4                9.4                4.9               71.0               64.6           53.6 (2)
+fashion-mnist HSM   DCFL-S4                        16.1           71.0 (2)               18.8               21.2               10.7                3.4               61.9               39.5           43.0 (2)
+
+=== DAMAGE as percent of the clean macro-F1. Mean of the finished seeds, (number of seeds if not five) ===
+                                        label_random-30       sign_flip-30  label_targeted-30        gaussian-30    label_random-20    label_random-10       sign_flip-20       sign_flip-10  boosted_target-30
+cifar10       HOMO  FedAvg                         13.6               14.1                3.5               37.5                6.6                2.2                7.3                2.9            8.5 (2)
+cifar10       HS    FedAvg                         35.1               76.1                5.0               50.6               23.5               13.7               35.2               11.8           41.4 (2)
+cifar10       HM    HeteroFL                       13.1               19.1                4.3               46.6                7.3                2.8                9.4                4.0            8.6 (2)
+cifar10       HM    FedRolex                       18.0               28.1                6.0               64.3               11.4                5.2               15.5                6.1            8.7 (2)
+cifar10       HM    ClusterFedAvg                  15.4               19.7                4.0               57.8                7.8                2.9                9.1                3.6           12.3 (2)
+cifar10       HM    FedDF                          11.0               18.4                4.1               58.0                6.0                2.5                9.2                3.6           10.3 (2)
+cifar10       HM    DCFL-S4                        12.5               17.0                3.7               50.3                6.1                2.1                8.1                3.1           10.8 (2)
+cifar10       HSM   HeteroFL                       39.6               92.8                3.8               56.5               26.3               14.7               86.4               61.9           29.8 (2)
+cifar10       HSM   FedRolex                       34.7               86.6                4.1               60.5               22.7               12.4               74.3               48.1           33.2 (2)
+cifar10       HSM   ClusterFedAvg                  38.0               93.2                1.8               63.7               25.3               12.6               84.3               56.0           52.2 (2)
+cifar10       HSM   FedDF                          40.2           94.1 (1)                4.8               68.1               28.1               10.7               86.4               64.7           44.6 (2)
+cifar10       HSM   DCFL-S4                        37.8           94.1 (4)                6.0               65.3               33.5               12.9               81.8               52.3           57.9 (2)
+fashion-mnist HOMO  FedAvg                         13.0                2.6                2.5                8.4                5.1                0.9                1.3                0.4            8.3 (2)
+fashion-mnist HS    FedAvg                         19.8               85.8                5.2               14.5                9.5                4.1               32.3               10.0           23.4 (1)
+fashion-mnist HM    HeteroFL                        6.2                4.6                2.7               11.7                3.7                1.3                2.2                0.9            8.4 (2)
+fashion-mnist HM    FedRolex                       18.9               12.5                4.6               46.0               10.9                4.7                6.3                2.4            9.0 (2)
+fashion-mnist HM    ClusterFedAvg                  13.9                4.3                2.5               17.4                5.7                1.4                1.9                0.7            9.4 (2)
+fashion-mnist HM    FedDF                           4.6                4.2                2.1               16.6                2.4                0.9                1.9                0.8            6.5 (2)
+fashion-mnist HM    DCFL-S4                         7.8                2.9                2.2               11.4                3.0                0.9                1.5                0.6            7.9 (2)
+fashion-mnist HSM   HeteroFL                       30.1           94.9 (4)                4.4               26.2               18.3                8.4               92.6               81.0           13.5 (2)
+fashion-mnist HSM   FedRolex                       33.7               90.8                1.8               52.5               17.2                8.2               87.7               77.5           21.0 (2)
+fashion-mnist HSM   ClusterFedAvg                  31.2           95.0 (4)                2.1               35.8               17.7                8.2               86.7               67.5           24.2 (2)
+fashion-mnist HSM   FedDF                          18.2           95.3 (2)                5.9               38.4               11.8                6.2               89.6               81.5           14.0 (2)
+fashion-mnist HSM   DCFL-S4                        21.7           95.2 (2)                1.0               28.6               14.5                4.5               83.4               53.4           25.4 (2)
+
+=== DAMAGE LEFT in rounds 161-192, main measure. Mean of the finished seeds, (number of seeds if not five) ===
+                                        label_random-30       sign_flip-30  label_targeted-30        gaussian-30    label_random-20    label_random-10       sign_flip-20       sign_flip-10  boosted_target-30
+cifar10       HOMO  FedAvg                          2.0                4.9               -0.0               20.6                1.3                0.7                2.9                1.4            0.6 (2)
+cifar10       HS    FedAvg                          2.7               28.8               -0.7               21.3                2.7                0.7                2.0                0.3            3.8 (2)
+cifar10       HM    HeteroFL                        1.7                5.5               -0.0               23.3                1.2                0.7                3.0                1.4            0.1 (2)
+cifar10       HM    FedRolex                        2.7                7.8                1.6               30.5                2.0                1.0                4.5                1.9            1.9 (2)
+cifar10       HM    ClusterFedAvg                   1.4                5.1                0.4               28.3                1.0                0.3                2.6                0.9           -0.0 (2)
+cifar10       HM    FedDF                           3.5                5.6                0.2               31.9                2.3                0.9                3.3                1.2            0.5 (2)
+cifar10       HM    DCFL-S4                         1.5                4.6               -0.2               24.8                1.0                0.3                2.4                0.8            0.5 (2)
+cifar10       HSM   HeteroFL                        3.2               37.3               -0.5               21.2                1.0               -0.2               30.5               16.9            3.7 (2)
+cifar10       HSM   FedRolex                        4.0               29.2                3.1               16.7                2.3                1.7               20.2                8.4            3.6 (2)
+cifar10       HSM   ClusterFedAvg                   2.5               43.9               -0.5               22.3                1.3                0.4               32.6               17.9            0.6 (2)
+cifar10       HSM   FedDF                           3.0           38.1 (1)                2.0               20.5                1.7               -0.4               34.6               23.1            8.8 (2)
+cifar10       HSM   DCFL-S4                         2.8           45.1 (3)               -2.2               23.7                1.8               -1.0               28.4               15.0           -0.7 (2)
+fashion-mnist HOMO  FedAvg                          0.4                0.7               -0.0                3.5                0.2                0.0                0.4                0.2            0.0 (2)
+fashion-mnist HS    FedAvg                          2.2               40.3               -1.1                6.2                0.6               -0.1                2.7                1.0            3.7 (1)
+fashion-mnist HM    HeteroFL                        0.4                1.0               -0.2                4.5                0.3                0.2                0.5                0.3           -0.1 (2)
+fashion-mnist HM    FedRolex                        1.5                3.7                1.5               21.6                1.1                0.5                2.1                0.9            0.9 (2)
+fashion-mnist HM    ClusterFedAvg                   0.3                0.7                0.2                6.1                0.2                0.1                0.4                0.3            0.7 (2)
+fashion-mnist HM    FedDF                           0.6                1.0               -0.1                7.6                0.5                0.3                0.5                0.3            0.1 (2)
+fashion-mnist HM    DCFL-S4                         0.3                0.5                0.1                4.3               -0.0               -0.1                0.2               -0.0            0.2 (2)
+fashion-mnist HSM   HeteroFL                        4.7           56.5 (4)               -2.3                8.7                2.6                2.1               48.3               31.4           -3.4 (2)
+fashion-mnist HSM   FedRolex                        4.9               52.6                0.7               20.9                2.3                1.1               44.1               33.8            5.8 (2)
+fashion-mnist HSM   ClusterFedAvg                   1.3           66.1 (4)               -2.9                8.6                0.0                0.4               45.1               32.9           -0.1 (2)
+fashion-mnist HSM   FedDF                           1.2           75.5 (1)                3.1               14.5                1.5               -0.9               61.6               53.6            9.6 (2)
+fashion-mnist HSM   DCFL-S4                         4.3           78.9 (2)                2.5               17.4                3.9                1.1               52.8               29.4           15.5 (2)
+
+=== H1, HM: mixed sizes minus FedAvg of the same sizes (MAIN) ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       label_random-30    HeteroFL                  -0.8 [  -2.6,    1.0] |    1.5   -1.8   -2.0   -0.3   -1.4 | no clear direction
+cifar10       label_random-30    FedRolex                  -1.2 [  -2.1,   -0.2] |   -0.5   -1.3   -1.0   -0.7   -2.3 | LESS, moderate 3/5
+cifar10       label_random-30    ClusterFedAvg              1.2 [   0.5,    1.9] |    1.4    2.0    0.6    1.4    0.7 | MORE, strong 5/5
+fashion-mnist label_random-30    HeteroFL                  -6.4 [  -7.3,   -5.4] |   -5.5   -5.7   -7.2   -6.4   -7.1 | LESS, strong 5/5
+fashion-mnist label_random-30    FedRolex                   2.2 [   1.7,    2.7] |    2.0    2.9    2.0    1.9    2.2 | MORE, strong 5/5
+fashion-mnist label_random-30    ClusterFedAvg              0.8 [  -0.5,    2.0] |    2.1   -0.1    1.5    0.2    0.1 | no clear direction
+cifar10       sign_flip-30       HeteroFL                   3.3 [   1.5,    5.1] |    5.3    2.5    1.4    4.0    3.4 | MORE, strong 5/5
+cifar10       sign_flip-30       FedRolex                   3.6 [   2.3,    5.0] |    5.2    2.2    3.3    3.4    3.9 | MORE, strong 5/5
+cifar10       sign_flip-30       ClusterFedAvg              4.2 [   3.2,    5.1] |    5.4    4.2    3.4    4.2    3.5 | MORE, strong 5/5
+fashion-mnist sign_flip-30       HeteroFL                   1.7 [   1.4,    2.0] |    1.9    1.5    1.5    1.7    2.1 | MORE, strong 5/5
+fashion-mnist sign_flip-30       FedRolex                   6.6 [   5.5,    7.6] |    7.3    6.3    7.3    5.2    6.7 | MORE, strong 5/5
+fashion-mnist sign_flip-30       ClusterFedAvg              1.5 [   1.3,    1.7] |    1.4    1.4    1.5    1.4    1.8 | MORE, strong 5/5
+cifar10       label_targeted-30  HeteroFL                   1.3 [  -1.5,    4.2] |    2.3    4.7   -0.9    1.3   -0.7 | no clear direction
+cifar10       label_targeted-30  FedRolex                   2.8 [   1.8,    3.8] |    3.6    3.4    2.0    3.1    1.8 | MORE, strong 5/5
+cifar10       label_targeted-30  ClusterFedAvg              0.6 [  -1.8,    3.0] |   -1.3    2.8   -0.2   -0.7    2.5 | no clear direction
+fashion-mnist label_targeted-30  HeteroFL                   0.9 [  -1.6,    3.5] |    1.2    3.5    1.0    1.3   -2.2 | no clear direction
+fashion-mnist label_targeted-30  FedRolex                   6.7 [   5.3,    8.2] |    7.2    7.0    7.7    7.0    4.7 | MORE, strong 5/5
+fashion-mnist label_targeted-30  ClusterFedAvg              0.6 [  -2.1,    3.4] |   -0.5    3.9    0.3    1.5   -2.1 | no clear direction
+cifar10       gaussian-30        HeteroFL                   6.0 [   4.0,    8.0] |    5.7    4.5    8.4    4.7    6.6 | MORE, strong 5/5
+cifar10       gaussian-30        FedRolex                   5.8 [   4.5,    7.0] |    7.3    6.1    4.7    5.2    5.5 | MORE, strong 5/5
+cifar10       gaussian-30        ClusterFedAvg             15.0 [  14.2,   15.9] |   15.0   15.6   13.9   15.2   15.6 | MORE, strong 5/5
+fashion-mnist gaussian-30        HeteroFL                   2.9 [   2.0,    3.7] |    3.5    1.9    2.2    3.4    3.2 | MORE, strong 5/5
+fashion-mnist gaussian-30        FedRolex                  25.9 [  24.4,   27.3] |   24.7   26.3   27.3   26.4   24.6 | MORE, strong 5/5
+fashion-mnist gaussian-30        ClusterFedAvg              8.2 [   7.5,    8.8] |    8.0    8.6    8.4    8.5    7.3 | MORE, strong 5/5
+cifar10       label_random-20    HeteroFL                   0.3 [  -0.4,    1.0] |    0.9    0.0   -0.1    1.0   -0.2 | no clear direction
+cifar10       label_random-20    FedRolex                   0.7 [   0.2,    1.2] |    0.9    1.2    0.6    0.2    0.6 | MORE, moderate 4/5
+cifar10       label_random-20    ClusterFedAvg              0.8 [   0.3,    1.3] |    0.8    1.5    0.7    0.7    0.4 | MORE, strong 5/5
+fashion-mnist label_random-20    HeteroFL                  -1.3 [  -1.7,   -0.9] |   -1.7   -1.1   -1.5   -1.4   -0.9 | LESS, strong 5/5
+fashion-mnist label_random-20    FedRolex                   3.3 [   2.3,    4.3] |    2.1    3.3    3.9    3.0    4.2 | MORE, strong 5/5
+fashion-mnist label_random-20    ClusterFedAvg              0.5 [  -0.1,    1.2] |    0.2    0.1    1.2    0.9    0.2 | no clear direction
+cifar10       label_random-10    HeteroFL                   0.4 [  -0.0,    0.9] |    0.6    0.2    0.5    0.8   -0.0 | no clear direction
+cifar10       label_random-10    FedRolex                   0.9 [   0.6,    1.2] |    1.1    1.1    0.9    0.7    0.6 | MORE, strong 5/5
+cifar10       label_random-10    ClusterFedAvg              0.6 [  -0.4,    1.6] |    0.3    1.5    0.7   -0.5    1.0 | no clear direction
+fashion-mnist label_random-10    HeteroFL                   0.4 [   0.1,    0.6] |    0.1    0.3    0.3    0.4    0.7 | MORE, moderate 4/5
+fashion-mnist label_random-10    FedRolex                   2.7 [   1.9,    3.4] |    1.6    2.7    3.0    2.9    3.0 | MORE, strong 5/5
+fashion-mnist label_random-10    ClusterFedAvg              0.4 [   0.2,    0.7] |    0.1    0.3    0.5    0.6    0.7 | MORE, strong 5/5
+cifar10       sign_flip-20       HeteroFL                   1.3 [   0.7,    2.0] |    1.4    1.2    0.6    1.6    1.9 | MORE, strong 5/5
+cifar10       sign_flip-20       FedRolex                   2.2 [   1.5,    2.9] |    1.7    2.5    2.5    1.6    2.8 | MORE, strong 5/5
+cifar10       sign_flip-20       ClusterFedAvg              1.3 [   0.9,    1.7] |    1.6    1.7    0.9    1.2    1.2 | MORE, strong 5/5
+fashion-mnist sign_flip-20       HeteroFL                   0.8 [   0.5,    1.1] |    1.1    0.5    0.8    0.7    1.0 | MORE, strong 5/5
+fashion-mnist sign_flip-20       FedRolex                   3.2 [   2.1,    4.4] |    2.2    3.1    4.1    2.6    4.2 | MORE, strong 5/5
+fashion-mnist sign_flip-20       ClusterFedAvg              0.5 [   0.2,    0.8] |    0.7    0.1    0.7    0.5    0.4 | MORE, strong 5/5
+cifar10       sign_flip-10       HeteroFL                   0.7 [  -0.1,    1.5] |    0.3    1.0   -0.2    1.2    1.2 | no clear direction
+cifar10       sign_flip-10       FedRolex                   0.9 [   0.3,    1.4] |    1.2    0.3    1.3    0.6    0.9 | MORE, strong 5/5
+cifar10       sign_flip-10       ClusterFedAvg              0.5 [  -0.3,    1.4] |    0.2    1.6    0.8   -0.0    0.1 | no clear direction
+fashion-mnist sign_flip-10       HeteroFL                   0.4 [   0.2,    0.6] |    0.6    0.2    0.5    0.2    0.5 | MORE, strong 5/5
+fashion-mnist sign_flip-10       FedRolex                   1.3 [   0.6,    1.9] |    0.5    1.7    1.4    1.0    1.8 | MORE, strong 5/5
+fashion-mnist sign_flip-10       ClusterFedAvg              0.3 [   0.2,    0.4] |    0.3    0.2    0.4    0.2    0.3 | MORE, strong 5/5
+cifar10       boosted_target-30  HeteroFL                   1.2 2 seeds only      |    4.2   -1.9      -      -      - | incomplete
+cifar10       boosted_target-30  FedRolex                  -6.8 2 seeds only      |   -4.1   -9.5      -      -      - | incomplete
+cifar10       boosted_target-30  ClusterFedAvg              1.0 2 seeds only      |    2.4   -0.3      -      -      - | incomplete
+fashion-mnist boosted_target-30  HeteroFL                   0.1 2 seeds only      |    1.4   -1.3      -      -      - | incomplete
+fashion-mnist boosted_target-30  FedRolex                  -3.3 2 seeds only      |   -1.2   -5.5      -      -      - | incomplete
+fashion-mnist boosted_target-30  ClusterFedAvg              2.8 2 seeds only      |    3.0    2.5      -      -      - | incomplete
+
+=== H1, HSM: mixed sizes minus FedAvg of the same sizes (secondary) ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       label_random-30    HeteroFL                  -3.5 [  -6.2,   -0.7] |   -2.2   -0.7   -6.6   -3.8   -4.0 | LESS, weak 2/5
+                                   only medium+large       -2.1 [  -5.1,    0.8] |   -0.8    0.9   -4.0   -1.9   -5.0 | no clear direction
+cifar10       label_random-30    FedRolex                  -7.9 [ -12.4,   -3.4] |   -2.2   -8.2   -8.4   -8.2  -12.4 | LESS, strong 5/5
+                                   every size is weak in one of the two arms
+cifar10       label_random-30    ClusterFedAvg             -5.3 [  -8.5,   -2.1] |   -3.1   -5.4   -7.8   -2.3   -7.8 | LESS, strong 5/5
+                                   only medium             -6.3 [ -12.6,    0.1] |  -10.4   -1.2  -12.8   -4.6   -2.3 | no clear direction
+fashion-mnist label_random-30    HeteroFL                   5.2 [   0.6,    9.8] |    7.1    5.6    7.8    6.8   -1.3 | no clear direction
+fashion-mnist label_random-30    FedRolex                   1.9 [  -3.6,    7.4] |    6.6    1.9    1.0    4.9   -4.9 | no clear direction
+                                   only medium+large        4.7 [  -2.6,   12.0] |    9.5    2.9    7.0    8.9   -4.7 | no clear direction
+fashion-mnist label_random-30    ClusterFedAvg              5.1 [  -0.3,   10.5] |    5.0    8.0    0.4   10.6    1.4 | no clear direction
+cifar10       sign_flip-30       HeteroFL                  -4.9 [ -17.3,    7.6] |  -14.5    9.6   -7.0    0.5  -13.0 | no clear direction
+                                   only medium+large       -2.9 [ -18.0,   12.2] |  -13.6   14.7   -2.0    1.3  -15.1 | no clear direction
+cifar10       sign_flip-30       FedRolex                 -15.3 [ -28.2,   -2.4] |  -26.2   -4.6  -11.5   -7.8  -26.5 | LESS, weak 1/5
+                                   every size is weak in one of the two arms
+cifar10       sign_flip-30       ClusterFedAvg             -7.7 [ -20.9,    5.6] |  -18.1    5.0   -8.9    1.5  -17.8 | no clear direction
+                                   only medium             -5.1 [ -18.6,    8.4] |  -16.5   10.2  -12.6    1.7   -8.3 | no clear direction
+fashion-mnist sign_flip-30       HeteroFL                  -0.8 4 seeds only      |      -    1.3   -5.1    9.6   -8.7 | incomplete
+                                   smallest                -2.0 [ -11.2,    7.3] |   -6.8    1.3   -5.1    9.6   -8.7 | no clear direction
+                                   largest                 -1.9 [ -11.1,    7.3] |   -6.4    1.3   -5.1    9.6   -8.7 | no clear direction
+fashion-mnist sign_flip-30       FedRolex                 -19.8 [ -28.3,  -11.3] |  -24.8  -17.0  -21.7   -9.2  -26.1 | LESS, strong 5/5
+                                   only medium+large      -10.5 [ -20.1,   -0.8] |  -15.2   -4.6  -10.8   -1.2  -20.5 | LESS, weak 1/5
+fashion-mnist sign_flip-30       ClusterFedAvg             -5.3 4 seeds only      |   -6.7      -  -12.7    7.8   -9.6 | incomplete
+                                   smallest                -3.8 [ -14.4,    6.8] |   -6.7    2.3  -12.7    7.8   -9.6 | no clear direction
+                                   largest                 -3.7 [ -14.4,    7.0] |   -6.7    2.8  -12.7    7.8   -9.6 | no clear direction
+cifar10       label_targeted-30  HeteroFL                  -1.1 [ -14.4,   12.1] |    4.4   10.5  -14.2  -10.7    4.3 | no clear direction
+                                   only medium+large       -5.9 [  -9.3,   -2.4] |  -10.4   -4.5   -3.5   -6.7   -4.4 | LESS, strong 5/5
+cifar10       label_targeted-30  FedRolex                  -5.1 [  -9.0,   -1.3] |   -8.0   -5.1   -5.0   -0.1   -7.4 | LESS, weak 1/5
+                                   every size is weak in one of the two arms
+cifar10       label_targeted-30  ClusterFedAvg             -7.4 [ -15.3,    0.6] |    0.7   -6.1  -17.0   -6.4   -8.0 | no clear direction
+                                   only medium            -12.6 [ -19.9,   -5.3] |  -14.3  -20.8  -11.3   -4.3  -12.3 | LESS, strong 5/5
+fashion-mnist label_targeted-30  HeteroFL                  -4.7 [ -10.1,    0.6] |   -2.5   -9.0    1.3   -8.4   -5.2 | no clear direction
+fashion-mnist label_targeted-30  FedRolex                  -3.1 [  -9.7,    3.4] |   -2.2   -1.5    2.7  -11.7   -3.1 | no clear direction
+                                   only medium+large        2.7 [  -4.3,    9.7] |    1.5   12.3    1.1   -2.6    1.0 | no clear direction
+fashion-mnist label_targeted-30  ClusterFedAvg             -8.1 [ -14.0,   -2.2] |   -1.6   -7.9   -8.4  -14.9   -7.8 | LESS, weak 2/5
+cifar10       gaussian-30        HeteroFL                  -4.7 [  -6.9,   -2.6] |   -7.3   -4.0   -5.8   -3.4   -3.2 | LESS, strong 5/5
+                                   only medium+large       -0.1 [  -2.3,    2.2] |   -2.8    0.9    1.3    1.2   -1.0 | no clear direction
+cifar10       gaussian-30        FedRolex                  -9.1 [ -12.8,   -5.3] |  -12.6   -8.9   -6.6   -5.6  -11.6 | LESS, strong 5/5
+                                   every size is weak in one of the two arms
+cifar10       gaussian-30        ClusterFedAvg             -4.0 [  -7.6,   -0.4] |   -7.2   -5.3   -4.6    0.5   -3.5 | no clear direction
+                                   only medium             -1.5 [  -8.2,    5.3] |   -7.8   -1.0   -6.0    2.2    5.2 | no clear direction
+fashion-mnist gaussian-30        HeteroFL                   6.7 [   1.6,   11.9] |    8.4    7.7   10.9    6.7   -0.1 | no clear direction
+fashion-mnist gaussian-30        FedRolex                  13.4 [  10.2,   16.7] |   11.6   13.4   13.2   17.8   11.2 | MORE, strong 5/5
+                                   only medium+large       17.1 [  12.7,   21.4] |   13.5   19.2   19.8   19.8   13.1 | MORE, strong 5/5
+fashion-mnist gaussian-30        ClusterFedAvg             12.8 [   8.2,   17.3] |   13.8   15.3    6.9   15.9   11.8 | MORE, strong 5/5
+cifar10       label_random-20    HeteroFL                  -2.2 [  -4.6,    0.1] |   -0.7   -0.5   -5.2   -2.1   -2.7 | no clear direction
+                                   only medium+large       -1.2 [  -4.4,    2.0] |    0.7   -1.4   -1.6    1.4   -5.1 | no clear direction
+cifar10       label_random-20    FedRolex                  -5.6 [  -9.4,   -1.9] |   -2.5   -6.2   -5.4   -3.7  -10.3 | LESS, moderate 4/5
+                                   every size is weak in one of the two arms
+cifar10       label_random-20    ClusterFedAvg             -3.2 [  -5.9,   -0.6] |   -3.2   -2.8   -5.6    0.0   -4.7 | no clear direction
+                                   only medium             -1.7 [  -7.8,    4.4] |   -5.0    1.0   -8.7    2.7    1.5 | no clear direction
+fashion-mnist label_random-20    HeteroFL                   4.9 [   2.3,    7.5] |    2.4    4.8    8.1    4.1    5.2 | MORE, strong 5/5
+fashion-mnist label_random-20    FedRolex                   1.1 [  -1.6,    3.9] |    2.3   -1.0    2.9    3.0   -1.6 | no clear direction
+                                   only medium+large        1.6 [  -5.0,    8.1] |    1.8   -1.6    4.8    8.1   -5.3 | no clear direction
+fashion-mnist label_random-20    ClusterFedAvg              4.2 [   0.8,    7.6] |    1.0    6.8    2.5    7.2    3.6 | MORE, weak 1/5
+cifar10       label_random-10    HeteroFL                  -1.7 [  -3.2,   -0.2] |   -0.8   -0.4   -2.7   -1.5   -3.2 | LESS, weak 1/5
+                                   only medium+large       -1.4 [  -2.6,   -0.2] |   -2.5   -1.3   -0.5   -0.5   -2.3 | LESS, weak 2/5
+cifar10       label_random-10    FedRolex                  -3.5 [  -4.7,   -2.4] |   -2.1   -4.4   -3.8   -3.2   -4.2 | LESS, strong 5/5
+                                   every size is weak in one of the two arms
+cifar10       label_random-10    ClusterFedAvg             -2.9 [  -5.4,   -0.3] |   -2.7   -4.5   -3.6    0.6   -4.1 | no clear direction
+                                   only medium             -2.0 [  -6.9,    2.8] |   -5.1   -2.5   -6.5    2.1    1.8 | no clear direction
+fashion-mnist label_random-10    HeteroFL                   2.5 [  -1.0,    6.0] |    1.5    1.0    6.9    3.3   -0.3 | no clear direction
+fashion-mnist label_random-10    FedRolex                   1.0 [  -0.4,    2.4] |    1.4    1.3    1.6    1.6   -1.0 | no clear direction
+                                   only medium+large        1.3 [  -1.5,    4.1] |    0.7    2.1    3.3    2.7   -2.4 | no clear direction
+fashion-mnist label_random-10    ClusterFedAvg              2.2 [   1.0,    3.4] |    1.8    1.8    1.6    4.0    1.9 | MORE, strong 5/5
+cifar10       sign_flip-20       HeteroFL                  15.0 [   3.9,   26.1] |   25.4   18.7    1.3   16.9   12.6 | MORE, weak 1/5
+                                   only medium+large       18.9 [   7.4,   30.4] |   29.6   25.1    7.5   21.1   11.5 | MORE, strong 5/5
+cifar10       sign_flip-20       FedRolex                   2.9 [  -7.4,   13.1] |   13.8    0.3   -6.5    8.9   -2.0 | no clear direction
+                                   every size is weak in one of the two arms
+cifar10       sign_flip-20       ClusterFedAvg             10.8 [   2.5,   19.0] |   18.3    7.9    2.7   16.9    8.0 | MORE, weak 1/5
+                                   only medium             12.7 [  -0.7,   26.1] |   26.4    2.9    0.9   18.6   14.9 | no clear direction
+fashion-mnist sign_flip-20       HeteroFL                  39.1 [  19.3,   58.9] |   63.6   39.6   27.5   42.2   22.6 | MORE, strong 5/5
+fashion-mnist sign_flip-20       FedRolex                  21.5 [   2.7,   40.3] |   45.7   19.6   12.5   23.9    5.8 | MORE, weak 2/5
+                                   only medium+large       29.1 [   8.3,   50.0] |   55.0   26.8   22.7   32.0    9.0 | MORE, moderate 3/5
+fashion-mnist sign_flip-20       ClusterFedAvg             33.0 [  13.5,   52.4] |   59.0   32.2   22.6   32.0   19.0 | MORE, strong 5/5
+cifar10       sign_flip-10       HeteroFL                  17.7 [   3.8,   31.7] |   18.2   12.5    1.6   27.4   28.8 | MORE, weak 1/5
+                                   only medium+large       22.6 [   9.3,   35.9] |   22.8   16.3    8.3   32.5   33.3 | MORE, strong 5/5
+cifar10       sign_flip-10       FedRolex                   7.5 [  -3.6,   18.7] |    3.1    5.4   -4.0   18.0   15.1 | no clear direction
+                                   every size is weak in one of the two arms
+cifar10       sign_flip-10       ClusterFedAvg             13.0 [   1.7,   24.2] |    8.0   14.2    3.2   27.3   12.2 | MORE, weak 2/5
+                                   only medium              9.7 [  -3.8,   23.1] |   -2.8    6.9   12.0   26.5    5.6 | no clear direction
+fashion-mnist sign_flip-10       HeteroFL                  48.8 [  29.0,   68.5] |   63.8   31.5   35.0   66.1   47.5 | MORE, strong 5/5
+fashion-mnist sign_flip-10       FedRolex                  33.7 [  19.1,   48.3] |   48.1   31.5   17.1   41.2   30.6 | MORE, strong 5/5
+                                   only medium+large       42.0 [  26.0,   58.0] |   58.1   40.2   24.7   50.5   36.4 | MORE, strong 5/5
+fashion-mnist sign_flip-10       ClusterFedAvg             37.1 [  25.7,   48.5] |   46.4   36.0   27.4   46.7   29.1 | MORE, strong 5/5
+cifar10       boosted_target-30  HeteroFL                  -1.3 2 seeds only      |   -3.8    1.3      -      -      - | incomplete
+                                   only medium+large      -17.6 2 seeds only      |  -27.5   -7.7      -      -      - | incomplete
+cifar10       boosted_target-30  FedRolex                 -16.3 2 seeds only      |  -19.2  -13.4      -      -      - | incomplete
+                                   every size is weak in one of the two arms
+cifar10       boosted_target-30  ClusterFedAvg            -11.8 2 seeds only      |  -12.2  -11.5      -      -      - | incomplete
+                                   only medium             -9.6 2 seeds only      |  -12.9   -6.2      -      -      - | incomplete
+fashion-mnist boosted_target-30  HeteroFL                  -6.1 1 seeds only      |   -6.1      -      -      -      - | incomplete
+fashion-mnist boosted_target-30  FedRolex                 -15.1 1 seeds only      |  -15.1      -      -      -      - | incomplete
+                                   only medium+large       -4.0 2 seeds only      |  -13.8    5.7      -      -      - | incomplete
+fashion-mnist boosted_target-30  ClusterFedAvg             -9.3 1 seeds only      |   -9.3      -      -      -      - | incomplete
+
+=== H2, HM: server training minus ClusterFedAvg (MAIN) ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       label_random-30    FedDF                     -3.5 [  -4.3,   -2.8] |   -3.0   -4.3   -3.0   -4.1   -3.3 | LESS, strong 5/5
+cifar10       label_random-30    DCFL-S4                   -2.2 [  -2.5,   -1.8] |   -1.9   -2.5   -2.1   -1.8   -2.5 | LESS, strong 5/5
+fashion-mnist label_random-30    FedDF                     -8.5 [  -9.9,   -7.2] |   -9.5   -7.9   -9.8   -7.1   -8.3 | LESS, strong 5/5
+fashion-mnist label_random-30    DCFL-S4                   -5.5 [  -7.4,   -3.7] |   -6.0   -5.6   -6.8   -3.0   -6.3 | LESS, strong 5/5
+cifar10       sign_flip-30       FedDF                     -1.2 [  -2.3,   -0.2] |   -1.7   -2.2   -0.6   -0.1   -1.5 | LESS, weak 1/5
+cifar10       sign_flip-30       DCFL-S4                   -2.1 [  -3.6,   -0.5] |   -3.3   -3.6   -1.2   -1.4   -0.9 | LESS, moderate 3/5
+fashion-mnist sign_flip-30       FedDF                     -0.1 [  -0.5,    0.3] |   -0.2    0.1   -0.1    0.3   -0.5 | no clear direction
+fashion-mnist sign_flip-30       DCFL-S4                   -1.3 [  -1.5,   -1.0] |   -1.3   -1.0   -1.1   -1.3   -1.6 | LESS, strong 5/5
+cifar10       label_targeted-30  FedDF                     -2.5 [  -4.7,   -0.4] |   -0.9   -3.7   -1.1   -2.0   -4.9 | LESS, weak 2/5
+cifar10       label_targeted-30  DCFL-S4                   -0.6 [  -1.4,    0.3] |   -0.6   -0.8    0.4   -0.5   -1.5 | no clear direction
+fashion-mnist label_targeted-30  FedDF                     -4.4 [  -7.3,   -1.4] |   -3.9   -7.6   -4.1   -5.2   -1.0 | LESS, moderate 4/5
+fashion-mnist label_targeted-30  DCFL-S4                   -1.9 [  -3.9,    0.2] |   -3.0   -3.5    0.6   -2.3   -1.1 | no clear direction
+cifar10       gaussian-30        FedDF                     -0.3 [  -1.2,    0.6] |    0.5   -0.6    0.2   -0.4   -1.3 | no clear direction
+cifar10       gaussian-30        DCFL-S4                   -5.8 [  -7.0,   -4.6] |   -5.9   -7.3   -4.7   -5.6   -5.5 | LESS, strong 5/5
+fashion-mnist gaussian-30        FedDF                     -0.8 [  -1.8,    0.3] |    0.4   -0.3   -1.0   -1.6   -1.4 | no clear direction
+fashion-mnist gaussian-30        DCFL-S4                   -5.5 [  -6.5,   -4.5] |   -4.7   -6.6   -5.4   -5.9   -4.8 | LESS, strong 5/5
+cifar10       label_random-20    FedDF                     -1.5 [  -2.6,   -0.4] |   -1.8   -2.1   -2.1   -1.5    0.0 | no clear direction
+cifar10       label_random-20    DCFL-S4                   -1.2 [  -1.9,   -0.6] |   -0.8   -1.1   -2.1   -1.3   -0.9 | LESS, strong 5/5
+fashion-mnist label_random-20    FedDF                     -3.1 [  -3.7,   -2.4] |   -3.3   -2.4   -3.7   -3.1   -2.8 | LESS, strong 5/5
+fashion-mnist label_random-20    DCFL-S4                   -2.4 [  -3.1,   -1.7] |   -2.4   -2.2   -3.2   -2.6   -1.6 | LESS, strong 5/5
+cifar10       label_random-10    FedDF                     -0.4 [  -0.9,    0.1] |   -0.3   -0.8   -0.2    0.2   -0.8 | no clear direction
+cifar10       label_random-10    DCFL-S4                   -0.6 [  -0.9,   -0.4] |   -0.6   -1.0   -0.4   -0.5   -0.8 | LESS, strong 5/5
+fashion-mnist label_random-10    FedDF                     -0.4 [  -0.6,   -0.3] |   -0.4   -0.4   -0.6   -0.3   -0.5 | LESS, strong 5/5
+fashion-mnist label_random-10    DCFL-S4                   -0.4 [  -0.6,   -0.2] |   -0.3   -0.3   -0.6   -0.3   -0.5 | LESS, strong 5/5
+cifar10       sign_flip-20       FedDF                     -0.1 [  -0.7,    0.6] |   -0.7    0.1    0.5   -0.6    0.3 | no clear direction
+cifar10       sign_flip-20       DCFL-S4                   -0.7 [  -1.3,   -0.2] |   -0.8   -1.0   -0.5   -1.2   -0.1 | LESS, weak 2/5
+fashion-mnist sign_flip-20       FedDF                      0.0 [  -0.1,    0.2] |   -0.1    0.0    0.1   -0.1    0.2 | no clear direction
+fashion-mnist sign_flip-20       DCFL-S4                   -0.3 [  -0.5,   -0.2] |   -0.2   -0.4   -0.4   -0.2   -0.3 | LESS, strong 5/5
+cifar10       sign_flip-10       FedDF                     -0.0 [  -0.6,    0.6] |   -0.1   -0.5   -0.3    0.3    0.7 | no clear direction
+cifar10       sign_flip-10       DCFL-S4                   -0.3 [  -0.9,    0.3] |   -0.4   -0.9   -0.4   -0.4    0.4 | no clear direction
+fashion-mnist sign_flip-10       FedDF                      0.0 [  -0.0,    0.1] |    0.1    0.0    0.0    0.1   -0.1 | no clear direction
+fashion-mnist sign_flip-10       DCFL-S4                   -0.1 [  -0.2,   -0.0] |   -0.1   -0.1   -0.3   -0.2   -0.1 | LESS, weak 2/5
+cifar10       boosted_target-30  FedDF                     -5.5 2 seeds only      |   -5.5   -5.5      -      -      - | incomplete
+cifar10       boosted_target-30  DCFL-S4                   -3.1 2 seeds only      |   -1.0   -5.3      -      -      - | incomplete
+fashion-mnist boosted_target-30  FedDF                    -23.5 2 seeds only      |  -23.3  -23.7      -      -      - | incomplete
+fashion-mnist boosted_target-30  DCFL-S4                   -6.8 2 seeds only      |   -6.2   -7.4      -      -      - | incomplete
+
+=== H2, HSM: server training minus ClusterFedAvg (secondary) ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       label_random-30    FedDF                      3.8 [  -1.0,    8.5] |    4.9    8.6    1.4   -1.3    5.3 | no clear direction
+                                   only medium              2.6 [  -3.7,    8.9] |    5.4    9.3   -0.0   -4.0    2.3 | no clear direction
+cifar10       label_random-30    DCFL-S4                    1.8 [  -0.9,    4.6] |    5.4    0.1    0.1    2.3    1.2 | no clear direction
+                                   only medium              1.3 [  -4.5,    7.1] |    6.5    0.9    3.2    2.1   -6.2 | no clear direction
+fashion-mnist label_random-30    FedDF                     -6.4 [ -13.4,    0.6] |   -2.1   -7.1   -9.6  -13.6    0.3 | no clear direction
+fashion-mnist label_random-30    DCFL-S4                   -4.6 [ -13.9,    4.7] |    1.7  -10.4    3.8  -13.5   -4.5 | no clear direction
+cifar10       sign_flip-30       FedDF                      7.0 1 seeds only      |      -      -    7.0      -      - | incomplete
+                                   smallest                 7.0 [   2.7,   11.3] |    9.7    3.6    7.0    3.6   11.1 | MORE, strong 5/5
+                                   largest                  7.8 [   3.6,   12.0] |   10.6    5.0    7.0    4.3   11.9 | MORE, strong 5/5
+                                   only medium              5.6 1 seeds only      |      -      -    5.6      -      - | incomplete
+cifar10       sign_flip-30       DCFL-S4                    4.6 4 seeds only      |    5.0      -    3.6    5.7    4.1 | incomplete
+                                   smallest                 3.8 [   1.4,    6.2] |    5.0    0.6    3.6    5.7    4.1 | MORE, strong 5/5
+                                   largest                  4.1 [   2.2,    5.9] |    5.0    1.9    3.6    5.7    4.1 | MORE, strong 5/5
+                                   only medium             -0.9 4 seeds only      |   -4.2      -    1.2    3.9   -4.3 | incomplete
+fashion-mnist sign_flip-30       FedDF                     12.4 2 seeds only      |      -      -   16.9    7.9      - | incomplete
+                                   smallest                11.3 [   6.2,   16.4] |    7.9    9.6   16.9    7.9   14.2 | MORE, strong 5/5
+                                   largest                 12.7 [   8.1,   17.3] |    9.9   13.9   16.9    7.9   14.9 | MORE, strong 5/5
+fashion-mnist sign_flip-30       DCFL-S4                    8.6 2 seeds only      |      -      -   14.8    2.4      - | incomplete
+                                   smallest                 6.6 [   0.3,   12.9] |    2.9    5.0   14.8    2.4    8.1 | MORE, weak 1/5
+                                   largest                  7.2 [   1.1,   13.3] |    3.4    6.9   14.8    2.4    8.4 | MORE, weak 2/5
+cifar10       label_targeted-30  FedDF                     15.2 [   7.6,   22.8] |   19.3    8.4   20.6    8.6   19.0 | MORE, strong 5/5
+                                   only medium             10.3 [  -8.8,   29.5] |    9.1    9.6   28.6  -13.4   17.7 | no clear direction
+cifar10       label_targeted-30  DCFL-S4                    9.9 [  -7.5,   27.4] |   15.2   -7.4   17.2   26.3   -1.8 | no clear direction
+                                   only medium             12.3 [  -6.9,   31.4] |    8.2    1.1   28.1   28.8   -4.8 | no clear direction
+fashion-mnist label_targeted-30  FedDF                     28.6 [  -0.7,   57.9] |    6.3   39.2   51.5   45.6    0.2 | no clear direction
+fashion-mnist label_targeted-30  DCFL-S4                   -2.0 [ -14.7,   10.7] |   -2.3  -17.5   -4.2    9.7    4.2 | no clear direction
+cifar10       gaussian-30        FedDF                      6.1 [   2.1,   10.1] |    8.7    3.0    5.3    3.2   10.1 | MORE, strong 5/5
+                                   only medium              2.1 [  -3.0,    7.3] |    4.3    1.7    3.3   -4.7    6.1 | no clear direction
+cifar10       gaussian-30        DCFL-S4                    2.8 [   0.2,    5.4] |    2.8    0.3    1.3    5.4    4.2 | MORE, weak 1/5
+                                   only medium             -1.5 [  -6.0,    3.0] |   -6.3    0.7   -1.4    3.0   -3.5 | no clear direction
+fashion-mnist gaussian-30        FedDF                      6.3 [  -0.6,   13.1] |    2.7    7.5   14.4   -0.2    6.9 | no clear direction
+fashion-mnist gaussian-30        DCFL-S4                   -2.9 [  -8.1,    2.4] |   -8.3   -1.4    2.6   -5.6   -1.6 | no clear direction
+cifar10       label_random-20    FedDF                      2.7 [  -1.9,    7.4] |    3.9    8.1    2.3   -2.2    1.5 | no clear direction
+                                   only medium              0.3 [  -6.7,    7.4] |    1.9    6.7    4.2   -6.0   -5.1 | no clear direction
+cifar10       label_random-20    DCFL-S4                    4.3 [  -0.7,    9.3] |    7.3   -0.9    2.2    9.3    3.5 | no clear direction
+                                   only medium              3.0 [  -2.4,    8.3] |    3.9    0.2    4.3    8.9   -2.4 | no clear direction
+fashion-mnist label_random-20    FedDF                     -2.4 [ -10.6,    5.7] |    3.6   -1.1   -9.3   -9.3    3.9 | no clear direction
+fashion-mnist label_random-20    DCFL-S4                   -1.1 [ -12.3,   10.0] |   -6.0  -10.4   12.6   -4.4    2.4 | no clear direction
+cifar10       label_random-10    FedDF                      0.1 [  -5.0,    5.2] |    0.8    5.2    0.2   -6.3    0.7 | no clear direction
+                                   only medium             -2.1 [ -10.2,    6.0] |   -1.0    4.4    3.2  -11.2   -6.0 | no clear direction
+cifar10       label_random-10    DCFL-S4                    1.0 [  -1.7,    3.6] |    3.1    0.3    0.9    2.8   -2.2 | no clear direction
+                                   only medium              0.1 [  -5.7,    6.0] |    1.6    2.2    2.1    3.0   -8.2 | no clear direction
+fashion-mnist label_random-10    FedDF                     -0.6 [  -6.8,    5.7] |   -0.8   -0.8   -7.2   -1.1    7.0 | no clear direction
+fashion-mnist label_random-10    DCFL-S4                   -2.1 [  -6.1,    1.9] |   -3.9   -2.4    2.6   -0.6   -5.9 | no clear direction
+cifar10       sign_flip-20       FedDF                      7.2 [   2.8,   11.7] |   10.0    6.3    8.1    1.4   10.3 | MORE, strong 5/5
+                                   only medium              3.2 [  -5.9,   12.3] |    5.1    9.3    6.5   -9.6    4.6 | no clear direction
+cifar10       sign_flip-20       DCFL-S4                    2.6 [  -1.8,    7.0] |    5.6   -3.6    3.7    4.2    3.1 | no clear direction
+                                   only medium             -1.0 [  -6.4,    4.5] |   -5.3    5.6   -0.1   -0.3   -4.7 | no clear direction
+fashion-mnist sign_flip-20       FedDF                     12.6 [   9.1,   16.2] |    8.4   13.1   16.5   12.5   12.8 | MORE, strong 5/5
+fashion-mnist sign_flip-20       DCFL-S4                    3.5 [  -6.8,   13.8] |    0.7   -6.5   15.0    0.0    8.4 | no clear direction
+cifar10       sign_flip-10       FedDF                      8.4 [  -0.3,   17.0] |   15.5    3.0    7.3    0.4   15.5 | no clear direction
+                                   only medium              8.0 [  -9.0,   24.9] |   18.0    9.6    6.3  -14.2   20.2 | no clear direction
+cifar10       sign_flip-10       DCFL-S4                    1.7 [  -5.0,    8.3] |    3.1   -7.4    1.9    6.2    4.6 | no clear direction
+                                   only medium              1.2 [  -0.2,    2.5] |    1.1    1.8    0.5    2.7   -0.1 | no clear direction
+fashion-mnist sign_flip-10       FedDF                     19.6 [  15.0,   24.1] |   14.9   22.5   19.5   17.2   23.6 | MORE, strong 5/5
+fashion-mnist sign_flip-10       DCFL-S4                   -5.5 [ -26.7,   15.6] |   -5.9  -34.2   10.4    1.5    0.6 | no clear direction
+cifar10       boosted_target-30  FedDF                     17.7 2 seeds only      |   19.3   16.0      -      -      - | incomplete
+                                   only medium              5.5 2 seeds only      |    2.8    8.3      -      -      - | incomplete
+cifar10       boosted_target-30  DCFL-S4                    3.6 2 seeds only      |    1.6    5.7      -      -      - | incomplete
+                                   only medium              2.0 2 seeds only      |   -2.7    6.7      -      -      - | incomplete
+fashion-mnist boosted_target-30  FedDF                     13.7 2 seeds only      |   10.4   17.0      -      -      - | incomplete
+fashion-mnist boosted_target-30  DCFL-S4                    3.1 2 seeds only      |   10.6   -4.4      -      -      - | incomplete
+
+=== Non-IID minus IID data, FedAvg (secondary) ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       label_random-30    HS - HOM                   7.9 [   3.4,   12.3] |    2.2    6.8   11.7    8.9    9.7 | MORE, strong 5/5
+fashion-mnist label_random-30    HS - HOM                   3.7 [  -2.5,    9.9] |   -3.3    1.9   10.2    3.6    6.0 | no clear direction
+cifar10       sign_flip-30       HS - HOM                  29.5 [  18.0,   41.1] |   41.5   18.4   29.1   23.1   35.6 | MORE, strong 5/5
+fashion-mnist sign_flip-30       HS - HOM                  65.8 [  58.6,   73.0] |   74.8   62.8   65.8   59.1   66.6 | MORE, strong 5/5
+cifar10       label_targeted-30  HS - HOM                  -7.9 [ -22.8,    7.1] |  -16.4  -14.2   11.4   -3.4  -16.7 | no clear direction
+fashion-mnist label_targeted-30  HS - HOM                   7.0 [ -11.1,   25.2] |    0.3    9.5   13.4   25.5  -13.5 | no clear direction
+cifar10       gaussian-30        HS - HOM                  -2.3 [  -6.6,    2.1] |    1.2    0.9   -1.8   -6.5   -5.2 | no clear direction
+fashion-mnist gaussian-30        HS - HOM                   3.6 [   1.9,    5.4] |    5.2    3.7    4.3    1.5    3.6 | MORE, strong 5/5
+cifar10       label_random-20    HS - HOM                   7.2 [   4.6,    9.9] |    5.9    5.2   10.5    6.3    8.3 | MORE, strong 5/5
+fashion-mnist label_random-20    HS - HOM                   2.9 [  -0.7,    6.5] |    1.4    0.5    7.5    4.0    1.1 | no clear direction
+cifar10       label_random-10    HS - HOM                   5.6 [   2.3,    8.9] |    5.1    4.6   10.3    4.1    4.1 | MORE, strong 5/5
+fashion-mnist label_random-10    HS - HOM                   2.5 [  -0.8,    5.8] |    1.9    0.4    7.0    2.3    0.6 | no clear direction
+cifar10       sign_flip-20       HS - HOM                  12.8 [   6.5,   19.2] |    5.9   13.3   19.7   10.5   14.8 | MORE, strong 5/5
+fashion-mnist sign_flip-20       HS - HOM                  24.2 [  10.0,   38.4] |    5.0   24.8   30.1   25.8   35.2 | MORE, strong 5/5
+cifar10       sign_flip-10       HS - HOM                   3.9 [  -3.7,   11.6] |    4.7   -0.2   14.4    1.4   -0.6 | no clear direction
+fashion-mnist sign_flip-10       HS - HOM                   7.6 [  -1.9,   17.0] |    0.2    7.4   19.1    1.3    9.8 | no clear direction
+cifar10       boosted_target-30  HS - HOM                 -36.9 2 seeds only      |  -42.6  -31.3      -      -      - | incomplete
+fashion-mnist boosted_target-30  HS - HOM                 -10.6 1 seeds only      |  -10.6      -      -      -      - | incomplete
+
+=== Both kinds together minus their sum (secondary) ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       label_random-30    HeteroFL                  -2.6 [  -5.4,    0.1] |   -3.7    1.2   -4.6   -3.5   -2.6 | no clear direction
+                                   only medium+large       -1.8 [  -4.7,    1.1] |   -2.2    1.4   -3.2   -0.6   -4.6 | no clear direction
+cifar10       label_random-30    FedRolex                  -6.7 [ -10.5,   -3.0] |   -1.8   -6.9   -7.4   -7.5  -10.0 | LESS, strong 5/5
+                                   every size is weak in one of the two arms
+cifar10       label_random-30    ClusterFedAvg             -6.5 [  -9.3,   -3.7] |   -4.5   -7.4   -8.5   -3.7   -8.4 | LESS, strong 5/5
+                                   only medium             -7.9 [ -14.3,   -1.5] |  -12.4   -3.6  -14.2   -6.1   -3.0 | LESS, weak 2/5
+fashion-mnist label_random-30    HeteroFL                  11.6 [   7.3,   15.9] |   12.6   11.3   14.9   13.2    5.9 | MORE, strong 5/5
+fashion-mnist label_random-30    FedRolex                  -0.3 [  -5.9,    5.4] |    4.6   -1.0   -1.0    3.1   -7.1 | no clear direction
+                                   only medium+large        2.6 [  -5.2,   10.4] |    7.8    1.0    3.8    7.8   -7.3 | no clear direction
+fashion-mnist label_random-30    ClusterFedAvg              4.3 [  -1.7,   10.3] |    2.9    8.2   -1.2   10.4    1.3 | no clear direction
+cifar10       sign_flip-30       HeteroFL                  -8.2 [ -21.4,    5.1] |  -19.7    7.1   -8.4   -3.5  -16.4 | no clear direction
+                                   only medium+large       -7.1 [ -22.8,    8.7] |  -19.7   10.8   -4.8   -2.8  -19.0 | no clear direction
+cifar10       sign_flip-30       FedRolex                 -18.9 [ -33.0,   -4.9] |  -31.4   -6.8  -14.8  -11.2  -30.4 | LESS, weak 2/5
+                                   every size is weak in one of the two arms
+cifar10       sign_flip-30       ClusterFedAvg            -11.8 [ -25.2,    1.6] |  -23.5    0.8  -12.3   -2.7  -21.3 | no clear direction
+                                   only medium             -9.2 [ -22.8,    4.4] |  -20.8    5.9  -16.5   -1.9  -12.6 | no clear direction
+fashion-mnist sign_flip-30       HeteroFL                  -2.4 4 seeds only      |      -   -0.2   -6.6    7.9  -10.8 | incomplete
+                                   smallest                -3.7 [ -13.1,    5.7] |   -8.6   -0.2   -6.6    7.9  -10.8 | no clear direction
+                                   largest                 -3.6 [ -12.9,    5.7] |   -8.3   -0.2   -6.6    7.9  -10.8 | no clear direction
+fashion-mnist sign_flip-30       FedRolex                 -26.3 [ -35.8,  -16.9] |  -32.0  -23.3  -29.1  -14.5  -32.8 | LESS, strong 5/5
+                                   only medium+large      -14.5 [ -24.3,   -4.7] |  -17.8   -9.7  -15.5   -4.3  -25.0 | LESS, moderate 3/5
+fashion-mnist sign_flip-30       ClusterFedAvg             -6.8 4 seeds only      |   -8.0      -  -14.2    6.3  -11.4 | incomplete
+                                   smallest                -5.3 [ -16.0,    5.4] |   -8.0    0.8  -14.2    6.3  -11.4 | no clear direction
+                                   largest                 -5.2 [ -16.0,    5.6] |   -8.0    1.4  -14.2    6.3  -11.4 | no clear direction
+cifar10       label_targeted-30  HeteroFL                  -2.5 [ -14.1,    9.2] |    2.2    5.8  -13.3  -12.0    5.0 | no clear direction
+                                   only medium+large       -7.1 [ -12.0,   -2.2] |  -13.8   -6.5   -3.4   -6.5   -5.3 | LESS, strong 5/5
+cifar10       label_targeted-30  FedRolex                  -7.9 [ -11.8,   -4.1] |  -11.6   -8.5   -7.1   -3.2   -9.2 | LESS, strong 5/5
+                                   every size is weak in one of the two arms
+cifar10       label_targeted-30  ClusterFedAvg             -8.0 [ -16.5,    0.6] |    2.0   -8.9  -16.8   -5.6  -10.6 | no clear direction
+                                   only medium            -12.4 [ -20.4,   -4.3] |  -10.5  -20.9  -13.8   -2.9  -13.7 | LESS, strong 5/5
+fashion-mnist label_targeted-30  HeteroFL                  -5.7 [ -12.2,    0.9] |   -3.7  -12.5    0.4   -9.7   -2.9 | no clear direction
+fashion-mnist label_targeted-30  FedRolex                  -9.8 [ -16.3,   -3.4] |   -9.3   -8.5   -5.0  -18.6   -7.8 | LESS, strong 5/5
+                                   only medium+large       -5.2 [ -13.4,    2.9] |   -7.2    5.3   -8.3  -12.1   -3.9 | no clear direction
+fashion-mnist label_targeted-30  ClusterFedAvg             -8.8 [ -16.0,   -1.5] |   -1.1  -11.7   -8.8  -16.4   -5.7 | LESS, weak 1/5
+cifar10       gaussian-30        HeteroFL                 -10.7 [ -14.1,   -7.3] |  -13.0   -8.5  -14.2   -8.0   -9.9 | LESS, strong 5/5
+                                   only medium+large      -10.4 [ -13.0,   -7.8] |  -12.7   -8.7  -10.9   -7.7  -11.8 | LESS, strong 5/5
+cifar10       gaussian-30        FedRolex                 -14.8 [ -19.6,  -10.0] |  -19.9  -15.0  -11.3  -10.8  -17.1 | LESS, strong 5/5
+                                   every size is weak in one of the two arms
+cifar10       gaussian-30        ClusterFedAvg            -19.0 [ -22.6,  -15.5] |  -22.2  -20.9  -18.4  -14.6  -19.1 | LESS, strong 5/5
+                                   only medium            -19.4 [ -24.2,  -14.6] |  -24.6  -20.2  -20.9  -16.3  -14.9 | LESS, strong 5/5
+fashion-mnist gaussian-30        HeteroFL                   3.9 [  -1.7,    9.4] |    4.9    5.8    8.7    3.4   -3.4 | no clear direction
+fashion-mnist gaussian-30        FedRolex                 -12.4 [ -15.2,   -9.7] |  -13.1  -12.9  -14.2   -8.6  -13.4 | LESS, strong 5/5
+                                   only medium+large       -5.3 [  -8.1,   -2.6] |   -7.0   -4.6   -3.6   -3.1   -8.3 | LESS, strong 5/5
+fashion-mnist gaussian-30        ClusterFedAvg              4.6 [   0.1,    9.0] |    5.9    6.7   -1.5    7.4    4.4 | no clear direction
+cifar10       label_random-20    HeteroFL                  -2.6 [  -4.7,   -0.4] |   -1.6   -0.5   -5.1   -3.1   -2.5 | LESS, weak 2/5
+                                   only medium+large       -1.7 [  -5.0,    1.6] |    0.5   -2.8   -1.8    1.1   -5.5 | no clear direction
+cifar10       label_random-20    FedRolex                  -6.3 [ -10.1,   -2.5] |   -3.4   -7.4   -6.0   -3.8  -11.0 | LESS, strong 5/5
+                                   every size is weak in one of the two arms
+cifar10       label_random-20    ClusterFedAvg             -4.1 [  -6.7,   -1.4] |   -4.0   -4.2   -6.3   -0.7   -5.2 | LESS, strong 5/5
+                                   only medium             -2.1 [  -8.8,    4.5] |   -4.7   -0.4  -10.0    3.9    0.6 | no clear direction
+fashion-mnist label_random-20    HeteroFL                   6.2 [   3.7,    8.7] |    4.0    5.9    9.6    5.6    6.1 | MORE, strong 5/5
+fashion-mnist label_random-20    FedRolex                  -2.2 [  -5.5,    1.2] |    0.1   -4.2   -1.0    0.1   -5.8 | no clear direction
+                                   only medium+large       -1.1 [  -8.2,    6.0] |    0.5   -4.5    2.0    5.6   -8.9 | no clear direction
+fashion-mnist label_random-20    ClusterFedAvg              3.7 [   0.2,    7.1] |    0.7    6.8    1.3    6.3    3.4 | MORE, weak 1/5
+cifar10       label_random-10    HeteroFL                  -2.1 [  -3.5,   -0.7] |   -1.4   -0.6   -3.1   -2.3   -3.1 | LESS, strong 5/5
+                                   only medium+large       -2.1 [  -3.5,   -0.6] |   -3.4   -2.0   -1.0   -0.9   -3.0 | LESS, moderate 3/5
+cifar10       label_random-10    FedRolex                  -4.4 [  -5.5,   -3.3] |   -3.2   -5.4   -4.8   -3.9   -4.8 | LESS, strong 5/5
+                                   every size is weak in one of the two arms
+cifar10       label_random-10    ClusterFedAvg             -3.5 [  -7.0,    0.0] |   -3.0   -6.1   -4.3    1.1   -5.1 | no clear direction
+                                   only medium             -2.7 [  -7.8,    2.3] |   -5.7   -3.4   -7.3    2.1    0.7 | no clear direction
+fashion-mnist label_random-10    HeteroFL                   2.1 [  -1.4,    5.7] |    1.4    0.7    6.6    2.9   -1.0 | no clear direction
+fashion-mnist label_random-10    FedRolex                  -1.7 [  -3.4,    0.1] |   -0.3   -1.4   -1.4   -1.3   -4.1 | no clear direction
+                                   only medium+large       -1.0 [  -3.8,    1.9] |   -0.8   -0.5    1.0    0.5   -4.9 | no clear direction
+fashion-mnist label_random-10    ClusterFedAvg              1.8 [   0.6,    2.9] |    1.7    1.5    1.1    3.4    1.2 | MORE, strong 5/5
+cifar10       sign_flip-20       HeteroFL                  13.6 [   2.9,   24.4] |   24.0   17.5    0.7   15.3   10.7 | MORE, weak 1/5
+                                   only medium+large       17.0 [   5.7,   28.4] |   27.9   22.8    6.3   19.1    9.1 | MORE, moderate 3/5
+cifar10       sign_flip-20       FedRolex                   0.7 [ -10.1,   11.5] |   12.1   -2.2   -8.9    7.3   -4.8 | no clear direction
+                                   every size is weak in one of the two arms
+cifar10       sign_flip-20       ClusterFedAvg              9.5 [   1.4,   17.6] |   16.7    6.2    1.7   15.8    6.8 | MORE, weak 1/5
+                                   only medium             11.1 [  -2.4,   24.5] |   24.3    0.2   -0.1   17.8   13.2 | no clear direction
+fashion-mnist sign_flip-20       HeteroFL                  38.3 [  18.5,   58.1] |   62.6   39.1   26.7   41.6   21.6 | MORE, strong 5/5
+fashion-mnist sign_flip-20       FedRolex                  18.2 [  -1.6,   38.1] |   43.5   16.4    8.4   21.3    1.6 | no clear direction
+                                   only medium+large       27.5 [   5.7,   49.3] |   54.6   25.1   20.1   30.8    6.9 | MORE, weak 2/5
+fashion-mnist sign_flip-20       ClusterFedAvg             32.5 [  13.1,   51.8] |   58.3   32.1   21.9   31.5   18.6 | MORE, strong 5/5
+cifar10       sign_flip-10       HeteroFL                  17.0 [   3.7,   30.3] |   17.9   11.5    1.8   26.2   27.6 | MORE, weak 1/5
+                                   only medium+large       21.9 [   9.1,   34.6] |   22.3   14.7    8.8   31.4   32.2 | MORE, strong 5/5
+cifar10       sign_flip-10       FedRolex                   6.7 [  -4.8,   18.1] |    1.9    5.1   -5.2   17.4   14.2 | no clear direction
+                                   every size is weak in one of the two arms
+cifar10       sign_flip-10       ClusterFedAvg             12.4 [   0.9,   24.0] |    7.8   12.5    2.4   27.3   12.1 | MORE, weak 2/5
+                                   only medium              9.0 [  -4.6,   22.5] |   -3.1    5.4   11.2   26.2    5.1 | no clear direction
+fashion-mnist sign_flip-10       HeteroFL                  48.4 [  28.6,   68.1] |   63.2   31.3   34.5   65.9   47.0 | MORE, strong 5/5
+fashion-mnist sign_flip-10       FedRolex                  32.4 [  17.3,   47.5] |   47.5   29.8   15.7   40.2   28.8 | MORE, strong 5/5
+                                   only medium+large       41.2 [  24.9,   57.6] |   57.9   39.3   23.8   49.8   35.4 | MORE, strong 5/5
+fashion-mnist sign_flip-10       ClusterFedAvg             36.8 [  25.4,   48.3] |   46.1   35.8   27.1   46.5   28.8 | MORE, strong 5/5
+cifar10       boosted_target-30  HeteroFL                  -2.4 2 seeds only      |   -8.1    3.2      -      -      - | incomplete
+                                   only medium+large      -20.9 2 seeds only      |  -35.8   -6.0      -      -      - | incomplete
+cifar10       boosted_target-30  FedRolex                  -9.5 2 seeds only      |  -15.1   -3.9      -      -      - | incomplete
+                                   every size is weak in one of the two arms
+cifar10       boosted_target-30  ClusterFedAvg            -12.9 2 seeds only      |  -14.6  -11.2      -      -      - | incomplete
+                                   only medium            -14.5 2 seeds only      |  -16.5  -12.5      -      -      - | incomplete
+fashion-mnist boosted_target-30  HeteroFL                  -7.6 1 seeds only      |   -7.6      -      -      -      - | incomplete
+fashion-mnist boosted_target-30  FedRolex                 -13.9 1 seeds only      |  -13.9      -      -      -      - | incomplete
+                                   only medium+large       -8.8 2 seeds only      |  -19.7    2.1      -      -      - | incomplete
+fashion-mnist boosted_target-30  ClusterFedAvg            -12.3 1 seeds only      |  -12.3      -      -      -      - | incomplete
+
+=== HOW MANY ARE CLEAR, the four main attacks at 30 percent ===
+H1 HM     18 of 24 complete contrasts clear, about 1.3 expected by luck
+H1 HSM    11 of 22 complete contrasts clear, about 1.2 expected by luck
+H2 HM     11 of 16 complete contrasts clear, about 1.0 expected by luck
+H2 HSM    3 of 12 complete contrasts clear, about 0.4 expected by luck
+data      4 of 8 complete contrasts clear, about 0.4 expected by luck
+combined  12 of 22 complete contrasts clear, about 1.2 expected by luck
+main H1+H2 29 of 40 complete contrasts clear, about 2.3 expected by luck
+
+=== DO THE FIVE IDS MESSAGES HOLD? The same comparisons as in IDS_SUMMARY.md ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       1 data, sign flip 30                         29.5 [  18.0,   41.1] |   41.5   18.4   29.1   23.1   35.6 | MORE, strong 5/5
+cifar10       2 HeteroFL, label_random                     -0.8 [  -2.6,    1.0] |    1.5   -1.8   -2.0   -0.3   -1.4 | no clear direction
+cifar10       2 FedRolex, label_random                     -1.2 [  -2.1,   -0.2] |   -0.5   -1.3   -1.0   -0.7   -2.3 | LESS, moderate 3/5
+cifar10       2 ClusterFedAvg, label_random                 1.2 [   0.5,    1.9] |    1.4    2.0    0.6    1.4    0.7 | MORE, strong 5/5
+cifar10       2 HeteroFL, sign_flip                         3.3 [   1.5,    5.1] |    5.3    2.5    1.4    4.0    3.4 | MORE, strong 5/5
+cifar10       2 FedRolex, sign_flip                         3.6 [   2.3,    5.0] |    5.2    2.2    3.3    3.4    3.9 | MORE, strong 5/5
+cifar10       2 ClusterFedAvg, sign_flip                    4.2 [   3.2,    5.1] |    5.4    4.2    3.4    4.2    3.5 | MORE, strong 5/5
+cifar10       2 HeteroFL, label_targeted                    1.3 [  -1.5,    4.2] |    2.3    4.7   -0.9    1.3   -0.7 | no clear direction
+cifar10       2 FedRolex, label_targeted                    2.8 [   1.8,    3.8] |    3.6    3.4    2.0    3.1    1.8 | MORE, strong 5/5
+cifar10       2 ClusterFedAvg, label_targeted               0.6 [  -1.8,    3.0] |   -1.3    2.8   -0.2   -0.7    2.5 | no clear direction
+cifar10       3 ClusterFedAvg HSM-HS, sign flip 30         -7.7 [ -20.9,    5.6] |  -18.1    5.0   -8.9    1.5  -17.8 | no clear direction
+cifar10       3 ClusterFedAvg HSM-HS, sign flip 20         10.8 [   2.5,   19.0] |   18.3    7.9    2.7   16.9    8.0 | MORE, weak 1/5
+cifar10       4 size gap, sign flip 30                      8.4 [  -0.5,   17.3] |    0.1   12.5   18.2    3.8    7.3 | no clear direction
+cifar10       4 size gap, sign flip 20                     11.7 [  10.6,   12.7] |   12.9   11.7   10.6   11.4   11.8 | MORE, strong 5/5
+cifar10       4 left 161-192, sign flip 30                 15.1 [ -22.5,   52.8] |  -15.2   41.7   31.1   38.3  -20.3 | no clear direction
+cifar10       4 left 161-192, sign flip 20                 30.6 [  25.3,   36.0] |   31.3   24.5   28.4   35.6   33.3 | MORE, strong 5/5
+cifar10       5 FedDF, random flip 30                      -3.5 [  -4.3,   -2.8] |   -3.0   -4.3   -3.0   -4.1   -3.3 | LESS, strong 5/5
+cifar10       5 DCFL-S4, random flip 30                    -2.2 [  -2.5,   -1.8] |   -1.9   -2.5   -2.1   -1.8   -2.5 | LESS, strong 5/5
+fashion-mnist 1 data, sign flip 30                         65.8 [  58.6,   73.0] |   74.8   62.8   65.8   59.1   66.6 | MORE, strong 5/5
+fashion-mnist 2 HeteroFL, label_random                     -6.4 [  -7.3,   -5.4] |   -5.5   -5.7   -7.2   -6.4   -7.1 | LESS, strong 5/5
+fashion-mnist 2 FedRolex, label_random                      2.2 [   1.7,    2.7] |    2.0    2.9    2.0    1.9    2.2 | MORE, strong 5/5
+fashion-mnist 2 ClusterFedAvg, label_random                 0.8 [  -0.5,    2.0] |    2.1   -0.1    1.5    0.2    0.1 | no clear direction
+fashion-mnist 2 HeteroFL, sign_flip                         1.7 [   1.4,    2.0] |    1.9    1.5    1.5    1.7    2.1 | MORE, strong 5/5
+fashion-mnist 2 FedRolex, sign_flip                         6.6 [   5.5,    7.6] |    7.3    6.3    7.3    5.2    6.7 | MORE, strong 5/5
+fashion-mnist 2 ClusterFedAvg, sign_flip                    1.5 [   1.3,    1.7] |    1.4    1.4    1.5    1.4    1.8 | MORE, strong 5/5
+fashion-mnist 2 HeteroFL, label_targeted                    0.9 [  -1.6,    3.5] |    1.2    3.5    1.0    1.3   -2.2 | no clear direction
+fashion-mnist 2 FedRolex, label_targeted                    6.7 [   5.3,    8.2] |    7.2    7.0    7.7    7.0    4.7 | MORE, strong 5/5
+fashion-mnist 2 ClusterFedAvg, label_targeted               0.6 [  -2.1,    3.4] |   -0.5    3.9    0.3    1.5   -2.1 | no clear direction
+fashion-mnist 3 ClusterFedAvg HSM-HS, sign flip 30         -5.3 4 seeds only      |   -6.7      -  -12.7    7.8   -9.6 | incomplete
+fashion-mnist 3 ClusterFedAvg HSM-HS, sign flip 20         33.0 [  13.5,   52.4] |   59.0   32.2   22.6   32.0   19.0 | MORE, strong 5/5
+fashion-mnist 4 size gap, sign flip 30                     10.4 4 seeds only      |    5.1      -   18.3   -2.7   21.1 | incomplete
+fashion-mnist 4 size gap, sign flip 20                      9.9 [  -0.0,   19.9] |   10.7    0.8   18.3   17.1    2.8 | no clear direction
+fashion-mnist 4 left 161-192, sign flip 30                 19.7 4 seeds only      |    2.9      -   20.6   60.6   -5.4 | incomplete
+fashion-mnist 4 left 161-192, sign flip 20                 42.4 [  36.1,   48.7] |   51.1   41.4   37.7   40.7   41.2 | MORE, strong 5/5
+fashion-mnist 5 FedDF, random flip 30                      -8.5 [  -9.9,   -7.2] |   -9.5   -7.9   -9.8   -7.1   -8.3 | LESS, strong 5/5
+fashion-mnist 5 DCFL-S4, random flip 30                    -5.5 [  -7.4,   -3.7] |   -6.0   -5.6   -6.8   -3.0   -6.3 | LESS, strong 5/5
+
+=== PLACEMENT TEST (supplementary): three attackers, all Large or all Small, HM ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       HeteroFL label_random, all Large - all Small             - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       HeteroFL label_random, all Large - balanced              - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       HeteroFL label_random, all Small - balanced              - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       HeteroFL sign_flip, all Large - all Small                - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       HeteroFL sign_flip, all Large - balanced                 - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       HeteroFL sign_flip, all Small - balanced                 - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       ClusterFedAvg label_random, all Large - all Small        - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       ClusterFedAvg label_random, all Large - balanced         - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       ClusterFedAvg label_random, all Small - balanced         - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       ClusterFedAvg sign_flip, all Large - all Small           - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       ClusterFedAvg sign_flip, all Large - balanced            - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       ClusterFedAvg sign_flip, all Small - balanced            - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       FedRolex label_random, all Large - all Small             - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       FedRolex label_random, all Large - balanced              - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       FedRolex label_random, all Small - balanced              - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       FedRolex sign_flip, all Large - all Small                - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       FedRolex sign_flip, all Large - balanced                 - 0 seeds only      |      -      -      -      -      - | incomplete
+cifar10       FedRolex sign_flip, all Small - balanced                 - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist HeteroFL label_random, all Large - all Small             - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist HeteroFL label_random, all Large - balanced              - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist HeteroFL label_random, all Small - balanced              - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist HeteroFL sign_flip, all Large - all Small                - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist HeteroFL sign_flip, all Large - balanced                 - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist HeteroFL sign_flip, all Small - balanced                 - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist ClusterFedAvg label_random, all Large - all Small        - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist ClusterFedAvg label_random, all Large - balanced         - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist ClusterFedAvg label_random, all Small - balanced         - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist ClusterFedAvg sign_flip, all Large - all Small           - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist ClusterFedAvg sign_flip, all Large - balanced            - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist ClusterFedAvg sign_flip, all Small - balanced            - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist FedRolex label_random, all Large - all Small             - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist FedRolex label_random, all Large - balanced              - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist FedRolex label_random, all Small - balanced              - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist FedRolex sign_flip, all Large - all Small                - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist FedRolex sign_flip, all Large - balanced                 - 0 seeds only      |      -      -      -      -      - | incomplete
+fashion-mnist FedRolex sign_flip, all Small - balanced                 - 0 seeds only      |      -      -      -      -      - | incomplete
+
+=== BOOSTED minus plain targeted flip (supplementary), rise of the source-to-target rate ===
+                                                         mean and 95% interval          42    211    307    509    701
+cifar10       HOMO FedAvg                                  39.2 2 seeds only      |   37.6   40.8      -      -      - | incomplete
+cifar10       HS FedAvg                                    17.5 2 seeds only      |   11.3   23.7      -      -      - | incomplete
+cifar10       HM HeteroFL                                  36.9 2 seeds only      |   39.5   34.2      -      -      - | incomplete
+cifar10       HM FedRolex                                  28.9 2 seeds only      |   29.8   28.0      -      -      - | incomplete
+cifar10       HM ClusterFedAvg                             39.5 2 seeds only      |   41.3   37.7      -      -      - | incomplete
+cifar10       HM FedDF                                     36.3 2 seeds only      |   36.7   35.8      -      -      - | incomplete
+cifar10       HM DCFL-S4                                   37.1 2 seeds only      |   40.9   33.2      -      -      - | incomplete
+cifar10       HSM HeteroFL                                  8.8 2 seeds only      |    3.1   14.5      -      -      - | incomplete
+cifar10       HSM FedRolex                                  7.8 2 seeds only      |    0.1   15.5      -      -      - | incomplete
+cifar10       HSM ClusterFedAvg                             8.4 2 seeds only      |   -1.5   18.3      -      -      - | incomplete
+cifar10       HSM FedDF                                    12.2 2 seeds only      |   -1.6   25.9      -      -      - | incomplete
+cifar10       HSM DCFL-S4                                   8.1 2 seeds only      |  -15.2   31.4      -      -      - | incomplete
+fashion-mnist HOMO FedAvg                                  39.0 2 seeds only      |   37.7   40.3      -      -      - | incomplete
+fashion-mnist HS FedAvg                                    26.8 1 seeds only      |   26.8      -      -      -      - | incomplete
+fashion-mnist HM HeteroFL                                  36.7 2 seeds only      |   37.9   35.5      -      -      - | incomplete
+fashion-mnist HM FedRolex                                  28.6 2 seeds only      |   29.3   27.8      -      -      - | incomplete
+fashion-mnist HM ClusterFedAvg                             40.1 2 seeds only      |   41.2   39.0      -      -      - | incomplete
+fashion-mnist HM FedDF                                     22.3 2 seeds only      |   21.8   22.9      -      -      - | incomplete
+fashion-mnist HM DCFL-S4                                   36.6 2 seeds only      |   38.0   35.2      -      -      - | incomplete
+fashion-mnist HSM HeteroFL                                 22.1 2 seeds only      |   23.2   20.9      -      -      - | incomplete
+fashion-mnist HSM FedRolex                                 22.7 2 seeds only      |   13.9   31.5      -      -      - | incomplete
+fashion-mnist HSM ClusterFedAvg                            18.7 2 seeds only      |   19.1   18.3      -      -      - | incomplete
+fashion-mnist HSM FedDF                                     9.6 2 seeds only      |   23.2   -3.9      -      -      - | incomplete
+fashion-mnist HSM DCFL-S4                                  31.7 2 seeds only      |   32.1   31.3      -      -      - | incomplete

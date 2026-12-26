@@ -1429,7 +1429,7 @@ Counted apart: 2,602 values of one configuration against its own clean run (1,33
 
 ## 15. Still to do
 
-- [ ] Images: status, collapse prediction, then the same analysis. The five main messages wait for this
+- [ ] Images: main runs complete, collapse prediction tested, first reading in `IMAGES.md` (26 December). Open: boosted flip, placement test, the owner's wording of the five messages
 - [x] DC-FL without validation: read and checked (section 9)
 - [x] DC-FL without validation, ToN-IoT, seed 42, HSM, sign flip 30 %: confirmed as collapsed on 25 December (section 8). Not run again
 - [ ] Low and high values for the collapsed runs. Known for 5 of 12 (ClusterFedAvg, FedDF, DC-FL) from `ids-rounds.csv`. HeteroFL and FedRolex (7 runs) need a lab PC for Small and Medium. This is the only open IDS item. It fills registered secondary cells on ToN-IoT (sign flip 20 and 30 %, HSM) that now say "collapsed runs". No main message uses them
