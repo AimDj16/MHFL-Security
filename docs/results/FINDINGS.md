@@ -224,7 +224,7 @@ All twelve attack settings, without the comparisons against FedRolex:
 
 - **Affected:** everything on 5G-NIDD that uses the flip to Benign or the boosted flip (sections 4, 4b, 4c, 4d, 4f, 5, 9 and 10, claims A2 and D2). Give these with this limit. They support no main message.
 - **macro-F1 on 5G-NIDD:** always show it also without the two classes. Of 132 contrasts 119 keep their status. 13 change, 4 of them only because this table takes the rounds together.
-- **Not affected:** ToN-IoT (not counted for patterns of its own) and the images.
+- **Not affected:** every other attack class of 5G-NIDD and all classes of ToN-IoT (0.0 % of their rows equal a normal row, counted), and the images.
 
 ## 4. What heterogeneity does to each attack
 

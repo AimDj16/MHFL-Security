@@ -1,6 +1,6 @@
 # 5G-NIDD: how far the results rest on UDPFlood and Benign
 
-Correction after the IDS freeze, 26 December 2026. Tools: `tools/ids/check_5g_pattern.py` (counts, needs the prepared data of a lab PC) and `tools/ids/ids_pair.py` (tables below). Nothing was trained and no saved result was changed.
+Correction after the IDS freeze, 26 December 2026. Tools: `tools/ids/check_5g_pattern.py` and `tools/ids/check_same_rows.py` (counts, need the prepared data of a lab PC) and `tools/ids/ids_pair.py` (tables below). Nothing was trained and no saved result was changed.
 
 ## What was counted, on the files our runs trained on
 
@@ -14,7 +14,9 @@ Rows that are equal in every feature once `Offset` is left out. `Offset` is the 
 - **One pattern** holds 40,813 UDPFlood rows (89 %) and 23,887 Benign rows (50 %) of the development split.
 - No UDPFlood or Benign pattern of the development split occurs in the client training rows (0 of 45,733 and 0 of 47,771). This is how the split was made (equal rows stay together), so it is no fault by itself. The fault is that both classes share the same patterns, and that one of them is so large.
 - So on 5G-NIDD only `Offset` can tell most UDPFlood rows from Benign ones, in training and in evaluation.
-- The reserved test set was not opened. ToN-IoT was not counted.
+- The reserved test set was not opened.
+
+**No other attack class has this problem** (`tools/ids/check_same_rows.py`, 26 December). Counted for every attack class of both datasets, client training rows and development rows: on 5G-NIDD the other seven classes, HTTPFlood included, share 0.0 % of their rows with Benign once `Offset` is left out. On ToN-IoT all nine classes share 0.0 % with normal in all 881 features. Only exactly equal rows are counted, not similar ones.
 
 ## Clean runs, UDPFlood called Benign
 
