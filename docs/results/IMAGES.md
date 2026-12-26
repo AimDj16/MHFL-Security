@@ -19,7 +19,8 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 9. **No size is named as the most vulnerable without its method, its dataset and its measure.** Which size keeps the most differs between methods and datasets, and the size that keeps the most can also lose the most points (Block 5).
 10. **"89 of 116"** (rule 6) is not cited as a sign of robustness.
 11. **Message 4 (gap between the sizes)** uses 10 % sign flip for all four datasets. The table shows 10, 20 and 30 %, the frozen IDS numbers at 20 % stay, and for 5G-NIDD the value without the pair stands beside it. The paper says that 10 % was chosen **after** seeing the results, because the gap can be read there on all four. The larger gap is a gap in **damage**, not in the final score.
-12. **Message 5 (server training)** names random flip in HM, names the opposite result on 5G-NIDD, and gives the collapses in HSM beside it: sign flip 30 %, of ten runs each FedDF 8, DC-FL 5, ClusterFedAvg 1.
+12. **Message 5 (server training)** names random flip in HM, names the opposite result on 5G-NIDD, and gives the collapses in HSM beside it: sign flip 30 %, of ten runs each FedDF 8, DC-FL 5, ClusterFedAvg 1. It also says that the help of FedDF under random flip is gone after the attack (+2.1 strong on CIFAR-10 and +0.3 weak on Fashion-MNIST, slightly more damage than ClusterFedAvg), and that DC-FL then leaves the same as ClusterFedAvg.
+13. **Message 4 has two parts, each with its own numbers and attacker share.** "Unequal": the gap between the sizes at 10 %. "Can last": what remains at 20 %, with 10 % beside it. The same paragraph says that the image learning rate falls during training: both arms use the same schedule, so the comparison between them is fair, but the recovery time itself is not general.
 
 ## Limits for all blocks
 
@@ -2837,6 +2838,19 @@ Size models that still lose at least this many points:
 | HSM DC-FL | Fashion-MNIST | 0 / 0 / 10 | 0 / 0 / 12 | 0 / 0 / 4 | 3 / 2 / 5 |
 
 - **Below 10 % at the stop, none recovers:** 0 of 12 with FedAvg in HS and 0 of 70 with ClusterFedAvg in HSM. All 82 keep 10 points or more.
+- **10 % is no sharp limit (owner).** Between 10 and 20 % at the stop, 0 of 14 models recover with FedAvg and 1 of 4 with ClusterFedAvg.
+- **Robustness check (owner):** with other rounds for the score at the stop the result is the same.
+
+| Size models that recover (below 5 points left), of all in the group | Score at the stop from | Below 10 % | 10 to 20 % | 20 % and more |
+|---|---|---:|---:|---:|
+| HS FedAvg | rounds 89-96 | 0 of 12 | 0 of 14 | 58 of 64 |
+| HS FedAvg | rounds 93-96 | 0 of 15 | 2 of 14 | 56 of 61 |
+| HS FedAvg | round 96 alone | 0 of 12 | 1 of 17 | 57 of 61 |
+| HSM ClusterFedAvg | rounds 89-96 | 0 of 70 | 1 of 4 | 11 of 13 |
+| HSM ClusterFedAvg | rounds 93-96 | 0 of 66 | 1 of 9 | 11 of 12 |
+| HSM ClusterFedAvg | round 96 alone | 0 of 66 | 1 of 9 | 11 of 12 |
+
+Below 10 % none recovers with any of the three. Between 10 and 20 % one or two models recover with the later rounds, so the border is soft.
 - **At 20 % and more at the stop, most recover in both:** 58 of 64 in HS, 11 of 13 with ClusterFedAvg, and none keeps 10 points.
 - So between FedAvg in HS and ClusterFedAvg in HSM we see **no difference in recovery at the same depth**. But far more ClusterFedAvg models fall that deep: at 20 % 13 and 12 of 15 (CIFAR-10, Fashion-MNIST), at 10 % 8 and 10 of 15, with FedAvg in HS none.
 - **The other four methods are different at the top.** Of their 41 size models with 20 % and more at the stop, 19 still keep 10 points or more (14 of 19 on Fashion-MNIST), mostly FedDF (11 of 13) and DC-FL (6 of 19). There depth alone is not enough. Their sizes share weights or knowledge with sizes that fell deeper. That could be a reason, but it is not tested.
@@ -2989,7 +3003,9 @@ Rounds after the stop until damage stays below 5 points (0: it never was above; 
 
 **Safe (G2):** "With 20 % sign-flipping clients and non-IID data, none of five FedAvg runs on either image dataset still had 10 points of damage 65 to 96 rounds after the attack. With ClusterFedAvg all five did, on both datasets." And: "Models that had fallen below 10 % macro-F1 when the attack stopped did not recover within our 192 rounds, neither with FedAvg (0 of 12 size models) nor with ClusterFedAvg (0 of 70), both with non-IID data." **Do not write:** "The damage is permanent", "mixed sizes slow recovery", or "only sign flipping leaves damage" (Gaussian noise does too).
 
-**Place (proposed):** the like-with-like counts and one sentence on depth in the main text beside message 4 ("can last"). `fig_g_images.png` as a candidate for the main text (Block 12). Tables in the appendix. The falling learning rate in the limits.
+**Place (owner, 26 December):** the like-with-like counts and one sentence on depth in the main text beside message 4 ("can last"), the falling learning rate in the same paragraph and in the limits (rule 13). `fig_g_images.png` is a candidate for the main text (Block 12). Tables in the appendix.
+
+**Caption of `fig_g_images.png` (owner):** left and middle, damage in blocks of eight rounds at 10 and 20 % sign flip. The shaded area is the 95 % t interval over five seeds. Right, every size model at 10, 20 **and 30 %**; 30 % is only in these panels. One of the 30 ClusterFedAvg runs collapsed (Fashion-MNIST, 30 %) and has no marks.
 
 **IDS (G2): partly the same.** Sign flip with both kinds of heterogeneity leaves damage on all four datasets, more often here. Models that fell deepest rarely came back on ToN-IoT too (12 of 16 below 5 % lost). Different: on the images FedAvg in HS stays damaged at 30 % (3 and 4 of 5 runs), and Gaussian noise leaves damage, which it did in no IDS run.
 

@@ -74,6 +74,7 @@ class Time(unittest.TestCase):
         with b.images(self.path) as runs, w.windows():
             x = w.fate(runs, 'cifar10', w.ALONE, ('sign_flip-30',))
             self.assertEqual((sum(map(len, x.values())), list(x)), (12, list(w.BINS)))            # one run of five collapsed
+            self.assertEqual(w.fate(runs, 'cifar10', w.ALONE, ('sign_flip-30',), range(96, 97)), x)       # constant damage: every window gives the same
             self.assertEqual(len(x[20, 101]), 12)                                                 # the made-up models keep 40 % and more
             y = w.fate(runs, 'cifar10', ('HSM', 'FedRolex'), ('sign_flip-30',))                    # Small starts at 25 % and falls below 20 %
             low = [loss(('cifar10', s, 'HSM', 'FedRolex', 'sign_flip-30'), 'small') for s in r.SEEDS]
@@ -85,7 +86,7 @@ class Time(unittest.TestCase):
         self.assertEqual({k: len(v) - 2 for k, v in page.items()},
                          {'clean': 24, 'level': 16, 'level in percent': 14, 'growth sign flip': 30, 'growth others': 30, 'message': 6, 'onset 10': 10, 'onset 5': 10, 'onset 20': 10, 'own score': 12,
                           'sizes over time': 12, 'left sign flip': 72, 'left all': 16, 'outcomes in points': 16, 'outcomes in percent': 14, 'fully recovered': 16, 'sizes left': 36, 'size models': 18,
-                          'left contrasts': 66, 'left claims': 11, 'separation per size': 6, 'similar damage': 8, 'time 5': 10, 'time 2': 10, 'time 10': 10, 'same rounds': 4, 'like with like': 12, 'ten left': 16, 'fate': 12, 'course after the stop': 10})
+                          'left contrasts': 66, 'left claims': 11, 'separation per size': 6, 'similar damage': 8, 'time 5': 10, 'time 2': 10, 'time 10': 10, 'same rounds': 4, 'like with like': 12, 'ten left': 16, 'fate': 12, 'fate check': 6, 'course after the stop': 10})
         for name, lines in page.items():
             self.assertEqual({v.count('|') for v in lines[1:]}, {lines[0].count('|')}, name)
         self.assertEqual((r.DATASETS, q.RESIDUAL), (('5g-nidd', 'ton-iot'), range(225, 257)))

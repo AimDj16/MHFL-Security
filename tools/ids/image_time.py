@@ -21,6 +21,7 @@ G2 Every score is compared with the clean run in the SAME rounds, because clean 
    Contrasts of what is left: HS - HOM, HM - HOM, HSM - HS, server training minus ClusterFedAvg in HM and HSM. Claims by rule 6, FedRolex by rule 1 with rounds 129-192.
 Collapsed runs have no recovery. They are counted and never averaged in.
 Added after the first run: runs and size models with 10 points or more left, like with like and by condition (the IDS counts);
+   the same fate with the score of round 96 alone and of rounds 93-96 (robustness check, asked for by the owner);
    the fate of every size model by its own macro-F1 at the stop, with the IDS bins (0-5, 5-10, 10-20, 20 and more), to separate how deep a model fell from the condition.
 """
 import contextlib
@@ -113,10 +114,11 @@ def fully(runs, d, arm, cell):
     return out
 
 
-def fate(runs, d, arm, cells=SIGN):
-    """{bin: [points left of every finished size model that had this macro-F1 in rounds 89-96]}"""
-    x = [v for _, v in q.size_models(runs, cells, (arm[0],), (arm[1],), (d,)) if v]
-    return {one: [v[2] for v in x if one[0] <= v[3] < one[1]] for one in BINS}
+def fate(runs, d, arm, cells=SIGN, window=q.STOP):
+    """{bin: [points left of every finished size model that had this macro-F1 at the stop]}"""
+    x = [(key, v[2]) for key, v in q.size_models(runs, cells, (arm[0],), (arm[1],), (d,)) if v]
+    x = [(runs.level(*key, window, by_evasion=False), v) for key, v in x]
+    return {one: [v for level, v in x if one[0] <= level < one[1]] for one in BINS}
 
 
 def early_clean(runs, d, arm, cell):
@@ -333,6 +335,13 @@ def page(runs):
         for d in r.DATASETS:
             lines.append(f'| {a.label(arm)} | {b.NAMES[d]} | ' + ' | '.join(f'{sum(v < 5 for v in x)} / {sum(5 <= v < 10 for v in x)} / {sum(v >= 10 for v in x)}' if x else '-' for x in fate(runs, d, arm).values()) + ' |')
     out['fate'] = lines
+    lines = head(('Size models that recover (below 5 points left), of all in the group', 'Score at the stop from'), ('Below 10 %', '10 to 20 %', '20 % and more'))
+    for arm in (('HS', 'FedAvg'), ALONE):
+        for title, window in (('rounds 89-96', q.STOP), ('rounds 93-96', range(93, 97)), ('round 96 alone', range(96, 97))):
+            x = [fate(runs, d, arm, window=window) for d in r.DATASETS]
+            y = [[v for one in x for v in one[BINS[0]] + one[BINS[1]]], *([v for one in x for v in one[k_]] for k_ in BINS[2:])]
+            lines.append(f'| {a.label(arm)} | {title} | ' + ' | '.join(f'{sum(v < 5 for v in u)} of {len(u)}' for u in y) + ' |')
+    out['fate check'] = lines
     lines = head(('Attack', 'Dataset'), map(a.label, FEW))
     for cell in SHOWN:
         for d in r.DATASETS:
