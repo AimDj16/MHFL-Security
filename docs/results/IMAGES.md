@@ -22,6 +22,9 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 12. **Message 5 (server training)** names random flip in HM, names the opposite result on 5G-NIDD, and gives the collapses in HSM beside it: sign flip 30 %, of ten runs each FedDF 8, DC-FL 5, ClusterFedAvg 1. Beside the counts stands: "We found no sign that their models grew faster (five seeds, wide intervals). They stopped at shorter models than ClusterFedAvg in the same dataset and seed in 12 of 13 cases." Not "did not grow faster", and not that the counts show no danger: under our registered rule these runs ended early more often, and that is a practical disadvantage of both methods, whatever the cause. It also says that the help of FedDF under random flip is gone after the attack (+2.1 strong on CIFAR-10 and +0.3 weak on Fashion-MNIST, slightly more damage than ClusterFedAvg), and that DC-FL then leaves the same as ClusterFedAvg.
 13. **Message 4 has two parts, each with its own numbers and attacker share.** "Unequal": the gap between the sizes at 10 %. "Can last": what remains at 20 %, with 10 % beside it. The same paragraph says that the image learning rate falls during training: both arms use the same schedule, so the comparison between them is fair, but the recovery time itself is not general.
 14. **Shared splits, in the main text in two sentences.** Method: all datasets, methods and attacks use the same five random draws for client sizes, attackers and splits, so comparisons inside a seed are paired. Limits: agreement across datasets is not independent confirmation of anything that depends on the split.
+15. **Choices made after seeing the results are named in the text for messages 3, 4 and 5.** Message 3 stresses 20 % although 30 % is registered. Message 4 uses 10 % for the gap. Message 5 names random flip.
+16. **Message 2 never leaves FedRolex out silently.** First all 12 comparisons of random and sign flip on the images (10 clear, 8 with a claim), then the 8 without FedRolex (6 and 6).
+17. **The weak part of the registered main results goes in the limits:** the targeted-flip rate, clear in 4 of 10.
 
 ## Limits for all blocks
 
@@ -3486,7 +3489,8 @@ A claim is clear in points and in percent of the clean score, for FedRolex also 
 | Registered main, H1 HM | 24 | 0 | 18 | 1.3 | 15 | 1.1 | 0 to 1 |
 | Registered main, H2 HM | 16 | 0 | 11 | 1.0 | 10 | 0.9 | 0 to 2 |
 | Message 1: HS minus HOM, 30 % | 8 | 0 | 4 | 0.4 | 4 | 0.4 | 0 to 1 |
-| Message 2: H1 HM, random and sign flip 30 %, no FedRolex | 8 | 0 | 6 | 0.4 | 6 | 0.4 | 0 to 0 |
+| Message 2: H1 HM, random and sign flip 30 %, all three methods | 12 | 0 | 10 | - | 8 | - | - |
+| Message 2: the same without FedRolex | 8 | 0 | 6 | 0.4 | 6 | 0.4 | 0 to 0 |
 | Message 3: H1 HSM minus HS, 30 % | 22 | 2 | 11 | 1.2 | 4 | 0.4 | 0 to 1 |
 | Message 3: the same, 10 and 20 % | 24 | 0 | 16 | 1.3 | 13 | 0.8 | 0 to 0 |
 | Message 4: gap, ClusterFedAvg HSM minus FedAvg HS, sign flip | 5 | 1 | 3 | 0.2 | 2 | 0.1 | 0 to 0 |
@@ -3496,8 +3500,8 @@ A claim is clear in points and in percent of the clean score, for FedRolex also 
 
 - **Registered main:** macro-F1 25 of 30 clear, 22 with a claim. The source-to-target rate only 4 of 10 clear, 3 with a claim. The rate is the weak part.
 - **Message 1:** 4 of 8 clear, all with a claim (luck 0.4). Registered secondary.
-- **Message 2:** 6 of 8, all with a claim (luck 0.4). Registered main.
-- **Message 3:** at 30 % 11 of 22 are clear, but only 4 carry a claim. At 10 and 20 % it is 16 and 13 of 24. Luck is no problem here. The problem at 30 % is the second scale.
+- **Message 2:** all three methods 10 of 12 clear, 8 with a claim. Without FedRolex 6 of 8, all with a claim (luck 0.4). Registered main. The expected number was not computed for the 12.
+- **Message 3:** at 30 % 11 of 22 are clear, but only 4 carry a claim. At 10 and 20 % it is 16 and 13 of 24. Luck is no problem here. The problem at 30 % is the second scale, and none of the four claims is about the sign flip: two are Gaussian noise (more damage), two the targeted-flip rate (less).
 - **Message 4:** the gap is clear in 3 of 5 and carries a claim in 2 of 5, what is left in 4 of 5. Exploratory, with very few comparisons, and the 10 % share was chosen after seeing the results (rule 11). **The luck count does not correct for that choice.**
 - **Message 5:** random flip 4 of 4 (luck 0.2), over all attacks and shares 19 of 32 with a claim (luck 1.9). The four are part of the registered main comparisons. Naming random flip alone is a choice made after seeing the results.
 
@@ -3510,6 +3514,6 @@ A claim is clear in points and in percent of the clean score, for FedRolex also 
 - **Safe:** "We judged 40 registered main comparisons on the images, and 29 were clear. If no comparison had an effect, about two would be expected to be clear by chance. The comparisons share runs, seeds and splits and are therefore not independent, so this number is only a rough guide."
 - **Do not write:** "significant", "p <", "cannot be luck", "29 independent confirmations", or one count over registered and exploratory comparisons or over all four datasets.
 
-**Place (proposed):** the safe sentence in the method or limits of the main text, beside the IDS sentence. Both tables in the appendix. No figure.
+**Place (owner, 26 December):** the safe sentence in the limits, beside the IDS sentence. The tables in the appendix. No figure. The owner checked the registered main count and the message counts independently. His simulation with normal noise gives 1.6 of 40 by luck, so "about two" holds.
 
 **IDS, one line.** Same direction: the registered main comparisons are clear far more often than luck gives on both (IDS 11 of 30, luck 0.9; images 29 of 40, luck 2.3). The shares are not compared, because the attacks and sizes of effect differ.
