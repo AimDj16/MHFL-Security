@@ -15,6 +15,9 @@ Exploratory. Rule 1 was made **after** the FedRolex result of A4 (Block 1) had b
 5. **Do the two kinds add up (C4)?** The same comparison is shown for the clean scores beside the damage.
 6. **Two scales.** For every macro-F1 comparison, H2 included, "more" or "less" carries a claim only if it is clear in the same direction in points and in percent of the clean score. The registered points always stay in the table. This rule was made **after** the results of Block 3 had been seen, and the paper must say so. The FedRolex rule applies on top. Source-to-target rates have one scale only.
 7. **Message 2 names its attacks:** random and sign flips. Gaussian noise is reported beside it as the exception.
+8. **Sizes beside the mean.** The mean of 22.7 (ClusterFedAvg, Fashion-MNIST, HSM, sign flip 10 %) always stands with its sizes: Small 15.3, Medium 46.0, Large 6.7.
+9. **No size is named as the most vulnerable without its method and its dataset.** Which size keeps the most differs between methods and datasets (Block 5).
+10. **"89 of 116"** (rule 6) is not cited as a sign of robustness.
 
 ## 1. Collapse prediction (IMG-COLLAPSE-PREDICTION-v1, written 24 December)
 
@@ -177,7 +180,7 @@ Means in points, bold is clear. 23 contrasts are clear only in 33-64 and 10 only
 Every number in section 2 that was recomputed here is right. Section 1 is tested in Block 10. Four statements need care:
 
 1. **Message 2, "6 of 9 clear".** Correct for rounds 65-96. One of the six on each dataset is a FedRolex result that is not clear over a whole rotation. The range -6.4 to +6.7 also mixes macro-F1 and the source-to-target rate, which we do not compare.
-2. **Message 3 at 20 %.** Not only at 30 % is macro-F1 almost gone. ClusterFedAvg falls to **5.9** (CIFAR-10) and **9.4** (Fashion-MNIST), against 34.8 and 54.3 for FedAvg. It can hardly lose more. At 10 % it has 16.1 and 22.7, against 47.2 and 71.7.
+2. **Message 3 at 20 %.** Not only at 30 % is macro-F1 almost gone. ClusterFedAvg falls to **5.9** (CIFAR-10) and **9.4** (Fashion-MNIST), against 34.8 and 54.3 for FedAvg. It can hardly lose more. At 10 % it has 16.1 and 22.7 (Small 15.3, Medium 46.0, Large **6.7**), against 47.2 and 71.7.
 3. **Message 3 on CIFAR-10** is clear but weak, not clear in rounds 33-64, and not clear with Medium alone. The strong evidence comes from Fashion-MNIST.
 4. **Message 5 in HSM.** FedDF +7.2 on CIFAR-10 depends on how macro-F1 is averaged (A2).
 
@@ -974,9 +977,9 @@ Each cell: damage in points (in percent of the clean score), macro-F1 left, then
 
 - **With IID data, a few attackers do little.** At 10 % every method loses 0.4 to 3.1 points, at 30 % 2.4 to 15.2.
 - **With non-IID data and one size (HS)**, 10 % has no clear effect (+6.2 [-1.5, 13.9] and +7.9 [-1.5, 17.4]). 20 % costs 18.6 and 25.4, 30 % costs 40.6 and 68.2 and leaves **12.8** and **11.4**.
-- **With both (HSM)**, 10 % already costs ClusterFedAvg 19.2 and 45.1 points and leaves 16.1 and 22.7. HeteroFL and FedRolex are below 15 % on both datasets.
+- **With both (HSM)**, 10 % already costs ClusterFedAvg 19.2 and 45.1 points and leaves 16.1 (Small **13.8**, Medium 24.6, Large **9.9**) and 22.7 (Small 15.3, Medium 46.0, Large **6.7**). HeteroFL and FedRolex are below 15 % on both datasets.
 - **More attackers, more damage:** with sign flip in 78 of 78 finished method-seed pairs the damage rises at both steps, with random flip in 79 of 80 (count added after the first run).
-- **No sudden threshold.** Of 30 complete jumps 13 are clear (11 on both scales), luck gives 1.3. Eleven of the 12 upward jumps are with IID data and small (0.9 to 3.9 points). In HS, where the figure looks steepest, the jump is not clear (+9.6 [-9.6, 28.9] and +25.3 [-4.1, 54.8]). In HSM the curve is flat where the scores are near the bottom. There it says nothing about further harm.
+- **Three attacker shares cannot show whether there is a threshold** (wording of the owner). For FedAvg in HS both steps are clear: from 10 to 20 % (+12.4 and +17.5, both strong) and from 20 to 30 % (+22.0 moderate and +42.8 strong). Not clear is only whether the second step is larger than the first (+9.6 [-9.6, 28.9] and +25.3 [-4.1, 54.8], the second above zero in all five seeds). Of all 30 complete comparisons of the two steps 13 are clear (11 on both scales), luck gives 1.3. Eleven of the 12 upward ones are with IID data and small (0.9 to 3.9 points). In HSM the curve is flat where the scores are near the bottom. There it says nothing about further harm.
 - **At 30 % HSM minus HS says nothing about which arm is more vulnerable.** Both arms are near the bottom.
 - **At 20 % ClusterFedAvg loses at least 20 points in 10 of 10 dataset-seed pairs, FedAvg in 6 of 10** (IDS: 10 and 3). This contrast depends on the limit: with 10 points it is 10 and 9. At 10 % attackers it is clearer: 6 and 0.
 
@@ -1014,16 +1017,17 @@ Each cell: damage in points (in percent of the clean score), macro-F1 left, then
 - Without any one size the Fashion-MNIST result stays strong. ClusterFedAvg: +35.5 without Small, +46.8 without Medium, +29.0 without Large.
 - **Carried by all does not mean equal for all.** ClusterFedAvg: Medium loses 17.7 points more than FedAvg, Large 53.3. In all five seeds the best and the worst size differ by at least 20 points (23.1 to 52.6), so the mean of 22.7 describes no size: Small 15.3, Medium 46.0, Large **6.7**. In four seeds Medium is spared (54.2 to 58.8). In seed 307 it falls to **5.3** and Small keeps 28.4.
 - **Seed 307 is the weakest.** The smallest differences are there: ClusterFedAvg Small +4.5, FedRolex Small +1.7. FedAvg itself lost 19.5 points in that seed. For HeteroFL the smallest is Small in seed 211 (+11.3).
+- **Ranges over the seeds (exploratory, added by the owner).** Damage at 10 %: on Fashion-MNIST FedAvg lost 0.5 to 19.5 points and ClusterFedAvg 39.2 to 48.4, so the ranges do not overlap. On CIFAR-10 they do: 1.7 to 16.6 and 14.1 to 30.9.
 - **The gap without attack** (rule 3): ClusterFedAvg starts 11.9 points lower on Fashion-MNIST, a quarter of the final gap of 49.0. On CIFAR-10 it starts 18.2 lower, more than half of 31.1.
 - On CIFAR-10 only Large is clear for every method. The mean is weak for ClusterFedAvg (+13.0 [1.7, 24.2]) and HeteroFL (+17.7 [3.8, 31.7]) and not clear for FedRolex.
 - **Label:** registered secondary (10 % sign flip, HSM minus HS). The per-size check is exploratory.
 - **IDS:** different at 10 % (no clear direction on either dataset). Same direction at 20 % for ClusterFedAvg.
 
-**Safe:** "On Fashion-MNIST with non-IID data and 10 % sign-flipping clients, HeteroFL, FedRolex and ClusterFedAvg each lost more macro-F1 than FedAvg with one model size, in every seed and for every size. ClusterFedAvg fell by 45.1 points to 22.7 %, FedAvg by 7.9 points to 71.7 %."
+**Safe:** "On Fashion-MNIST with non-IID data and 10 % sign-flipping clients, HeteroFL, FedRolex and ClusterFedAvg each lost more macro-F1 than FedAvg of the same size, in every seed and for every size. ClusterFedAvg fell by 45.1 points to 22.7 % (Small 15.3, Medium 46.0, Large 6.7), FedAvg by 7.9 points to 71.7 %. ClusterFedAvg was already 11.9 points lower without attack."
 
-**Do not write:** "Heterogeneity lowers the poisoning threshold to 10 %." There is no clear jump, CIFAR-10 does not show it in all sizes, and IDS shows no clear direction at 10 %. Also not: "At 30 % mixed sizes make no difference."
+**Do not write:** "Heterogeneity lowers the poisoning threshold to 10 %." Three shares cannot show a threshold, CIFAR-10 does not show the effect in all sizes, and IDS shows no clear direction at 10 %. Also not: "At 30 % mixed sizes make no difference."
 
-**Place:** one sentence and `fig_c5_images.png` in the main text, beside message 3. Tables in the appendix.
+**Place (agreed with the owner):** one sentence and `fig_c5_images.png` in the main text, beside message 3. Tables in the appendix.
 
 ## Random flip at 10, 20 and 30 %
 
