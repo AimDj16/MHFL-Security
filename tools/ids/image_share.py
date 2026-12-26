@@ -177,6 +177,13 @@ def page(runs):
     return out
 
 
+def failing(rows):
+    """Markdown: every macro-F1 contrast that is clear in points and fails the rule of the two scales."""
+    lines = ['| Comparison | Method | Dataset | Attack | Points (registered) | % of the clean score |', '|---|---|---|---|---|---|']
+    names = {'H1 HM - HOM': 'HM minus HOM', 'H1 HSM - HS': 'HSM minus HS', 'H2 HM': 'HM, minus ClusterFedAvg', 'H2 HSM': 'HSM, minus ClusterFedAvg', 'combined': 'Both kinds minus their sum', 'HS - HOM': 'HS minus HOM'}
+    return lines + [f"| {names[name]} | {m.replace('DCFL-S4', 'DC-FL')} | {b.NAMES[d]} | {t.named(cell)} | {k.cellof(x)} | {k.cellof(y)} |" for name, m, d, cell, x, y in rows if not holds(x, y)]
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     path = Path(argv[0]) if argv else Path.home() / 'MHFL-IMAGE-ANALYSIS/img-results.zip'

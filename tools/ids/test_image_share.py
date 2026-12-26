@@ -35,6 +35,7 @@ class Share(unittest.TestCase):
             rows = h.both_scales(runs, b.CELLS)
         self.assertTrue(all(not b.targeted(q[3]) and r.verdict(q[4]) in f.CLEAR for q in rows))
         self.assertIn('H2 HM', {q[0] for q in rows})
+        self.assertEqual(len(h.failing(rows)) - 2, sum(not h.holds(q[4], q[5]) for q in rows))
         x = next(q for q in rows if q[:4] == ('H1 HM - HOM', 'HeteroFL', 'cifar10', 'gaussian-30'))
         part = lambda c, m, z, i: loss(('cifar10', 42, c, m, 'gaussian-30'), z) / (60 + 5 * i)
         self.assertAlmostEqual(x[5][0], sum(100 * (part('HM', 'HeteroFL', z, i) - part('HOMO', f'FedAvg-{z.title()}', z, i)) for i, z in enumerate(t.SIZES)) / 3, 3)
