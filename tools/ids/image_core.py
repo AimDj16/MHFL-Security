@@ -34,6 +34,8 @@ Gaussian noise as arithmetic. An attacker adds noise with standard deviation sig
  Test 3, does the noise pile up? Squared length attacked minus clean in rounds 65-96, ClusterFedAvg over HOM. 3 would mean that training removes the
    same share of it in both.
  FedRolex moves its window every round, so only its Large model has the noise of HeteroFL Large. No prediction for its other sizes.
+Added after the first run (exploratory): both scales. For every clear macro-F1 contrast in points, the verdict of the same contrast in percent of the
+   clean score. "Less" in points and "more" in percent means that the direction depends on the scale: then no direction is claimed.
 All of the noise part is exploratory. It supports a cause and does not prove it: what would test it is FedAvg with 30 clients and noise times sqrt(3).
 """
 import json
@@ -127,6 +129,19 @@ def no_room(runs, d, m, cell):
     return sum(p > q for p, q in zip(total, clean)), len(total), st.fmean(total), st.fmean(clean)
 
 
+def scales(runs):
+    """[(comparison, method, dataset, cell, points, percent)] of every macro-F1 contrast that is clear in points."""
+    out = []
+    for name, group in (('C2 HM - HOM', H1['HM']), ('C1 HS - HOM', {'FedAvg': DATA}), ('C3 HSM - HS', H1['HSM']), ('C4 combined', BOTH)):
+        for m, terms in group.items():
+            for d in r.DATASETS:
+                for cell in filter(macro, b.CELLS):
+                    x = damage(runs, d, cell, terms)
+                    if None not in x and r.verdict(x) in f.CLEAR:
+                        out.append((name, m, d, cell, x, damage(runs, d, cell, terms, relative=True)))
+    return out
+
+
 # ---------------------------------------------------------------- Gaussian noise
 
 def sigmas(d):
@@ -200,6 +215,75 @@ def tally(runs, contrasts, cells):
     return out
 
 
+def cellof(x, whole=None):
+    """Markdown: mean, interval, strength. Collapsed runs: the finished seeds."""
+    if None in x:
+        return f"finished seeds: {', '.join(f'{v:+.1f}' for v in x if v is not None)}"
+    _, low, high = r.interval(x)
+    word = t.grade(x) + (', no claim' if whole is not None and r.verdict(x) in f.CLEAR and not c.carries(x, whole) else '')
+    return f'{c.bold(x)} [{low:.1f}, {high:.1f}]' + (f' {word}' if word else '') + (f'; 33-96: {c.bold(whole)}' if whole is not None else '')
+
+
+def seeds(x):
+    return ' '.join('-' if v is None else f'{v:+.1f}' for v in x)
+
+
+def page(runs):
+    """Markdown tables for docs/results/IMAGES.md: {name: lines}."""
+    out, name = {}, lambda m: m.replace('DCFL-S4', 'DC-FL')
+    order = (*b.MAIN, *(k for k in b.CELLS if k not in b.MAIN))
+    pair = lambda v: ' and '.join(f'**{q:.1f}**' if q < t.FLOOR else f'{q:.1f}' for q in v)
+    for title, group, cells in (('C2', H1['HM'], b.MAIN), ('C2 low', H1['HM'], order[4:]), ('C1', {'FedAvg': DATA}, order), ('C3', H1['HSM'], order)):
+        for kind, test, beside in (('macro-F1', macro, 'In % of the clean score'), ('rate', b.targeted, 'Macro-F1 damage')):
+            if not any(map(test, cells)):
+                continue
+            lines = [f'| Attack | Dataset | Method | Difference in damage | Seeds 42, 211, 307, 509, 701 | {beside} | Macro-F1 under attack |', '|---|---|---|---|---|---:|---:|']
+            for cell in filter(test, cells):
+                for d in r.DATASETS:
+                    for m, terms in group.items():
+                        x = damage(runs, d, cell, terms)
+                        whole = damage(runs, d, cell, terms, window=c.WHOLE) if m == 'FedRolex' else None
+                        y = damage(runs, d, cell, terms, relative=True) if macro(cell) else [None if v is None else u - v for u, v in zip(c.cost(runs, d, terms), score(runs, d, cell, terms))]
+                        text = cellof(x, whole)
+                        if None in x:
+                            text += ''.join(f'; {word} {c.bold(damage(runs, d, cell, terms, fill=fill))}' for fill, word in (('low', 'smallest'), ('high', 'largest')))
+                        lines.append(f"| {t.named(cell)} | {b.NAMES[d]} | {name(m)} | {text} | {seeds(x)} | {c.bold(y) if None not in y else '-'} | {pair(level(runs, d, *k, cell) for k in terms)} |")
+            out[f'{title} {kind}'] = lines
+    lines = ['| Attack | Dataset | Method | Clean score | Damage | Damage in % of clean | Macro-F1 under attack | No room |', '|---|---|---|---:|---|---:|---:|---:|']
+    for cell in filter(macro, order):
+        for d in r.DATASETS:
+            for m in r.MIXED:
+                x, y, z = together(runs, d, m, cell)
+                share = damage(runs, d, cell, BOTH[m], relative=True)
+                n, of, *_ = no_room(runs, d, m, cell)
+                lines.append(f"| {t.named(cell)} | {b.NAMES[d]} | {name(m)} | {c.bold(x)} | {cellof(y, damage(runs, d, cell, BOTH[m], window=c.WHOLE) if m == 'FedRolex' else None)} | "
+                             f"{c.bold(share) if None not in share else '-'} | {c.bold(z) if None not in z else '-'} | {f'{n} of {of}' if n else ''} |")
+    out['C4 macro-F1'] = lines
+    lines = ['| Dataset | Method | Clean score | Source-to-target rate | Macro-F1 under attack |', '|---|---|---:|---|---:|']
+    for d in r.DATASETS:
+        for m in r.MIXED:
+            x, y, z = together(runs, d, m, 'label_targeted-30')
+            lines.append(f"| {b.NAMES[d]} | {name(m)} | {c.bold(x)} | {cellof(y, damage(runs, d, 'label_targeted-30', BOTH[m], window=c.WHOLE) if m == 'FedRolex' else None)} | {c.bold(z)} |")
+    out['C4 rate'] = lines
+    return out
+
+
+def message(sources):
+    """Markdown: message 3 for every dataset. sources: [(runs, {dataset: name})]"""
+    lines = ['| Sign flip | Dataset | Gap without attack | Extra damage in points (main) | Seeds | Extra damage in % of the clean score | Gap under attack | Under attack: HSM and HS |', '|---|---|---:|---|---|---|---:|---:|']
+    for cell in ('sign_flip-30', 'sign_flip-20', 'sign_flip-10'):
+        for runs, names in sources:
+            for d, shown in names.items():
+                gap, points, percent, left, *both = four(runs, d, 'ClusterFedAvg', cell)
+                p, q = cellof(points), cellof(percent)
+                if None in points:
+                    low, high = (four(runs, d, 'ClusterFedAvg', cell, k) for k in ('low', 'high'))
+                    p, q = (f'smallest {cellof(low[i])}; largest {cellof(high[i])}' for i in (1, 2))
+                lines.append(f"| {cell[-2:]} % | {shown} | {c.bold(gap)} | {p} | {seeds(points)} | {q} | {c.bold(left) if None not in left else '-'} | "
+                             + ' and '.join(f'**{v:.1f}**' if v < t.FLOOR else f'{v:.1f}' for v in both) + ' |')
+    return lines
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     path = Path(argv[0]) if argv else Path.home() / 'MHFL-IMAGE-ANALYSIS/img-results.zip'
@@ -249,6 +333,17 @@ def main(argv=None):
         for m in r.MIXED:
             for d in r.DATASETS:
                 print(f'  {m:14}{d:14}', c.show(c.cost(runs, d, BOTH[m])), '| 161-192', c.show(c.cost(runs, d, BOTH[m], window=b.RESIDUAL)))
+
+        for cells, word in ((b.MAIN, '30 %'), (lower, '10 and 20 %')):
+            for q, v in tally(runs, BOTH, cells).items():
+                print(f'  C4 COUNT {word} {q}: {v[0]} complete, {v[1]} more, {v[2]} less, {v[3]} without a claim, means {v[4]:+.1f} to {v[5]:+.1f}')
+        print('\nBoth scales (added): macro-F1 contrasts that are clear in points, and their verdict in percent of the clean score')
+        rows = scales(runs)
+        for key, n in sorted(Counter((q[0], r.verdict(q[4]), r.verdict(q[5])) for q in rows).items()):
+            print('  COUNT', *key, n)
+        for name, m, d, cell, x, y in rows:
+            if r.verdict(x) != r.verdict(y):
+                print(f'  {name:12}{m:14}{d:14}{cell:18}', r.text(x), '| percent', r.text(y))
 
         got = a.Runs(path)
         print('\nGaussian, test 1: noise of one average, squared length. Calculated | relative to HOM | measured in round 2 / calculated, five seeds')

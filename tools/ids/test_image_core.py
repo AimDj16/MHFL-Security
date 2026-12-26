@@ -77,6 +77,16 @@ class Core(unittest.TestCase):
             x = next(q for q in k.orders(runs) if q[0] == 'HeteroFL' and q[3] == 'small')
             arm = lambda c, m: loss(('cifar10', 42, c, m, 'gaussian-30'), 'small')
             self.assertAlmostEqual(x[5][0], arm('HM', 'HeteroFL') - arm('HOMO', 'FedAvg-Small'), 6)
+            page = k.page(runs)
+            self.assertEqual({q: len(v) - 2 for q, v in page.items()}, {'C2 macro-F1': 18, 'C2 rate': 6, 'C2 low macro-F1': 24, 'C1 macro-F1': 14, 'C1 rate': 2, 'C3 macro-F1': 42, 'C3 rate': 6,
+                                                                       'C4 macro-F1': 42, 'C4 rate': 6})
+            self.assertIn('finished seeds', '\n'.join(page['C3 macro-F1']))
+            rows = k.scales(runs)
+            self.assertEqual({q[0] for q in rows} <= {'C1 HS - HOM', 'C2 HM - HOM', 'C3 HSM - HS', 'C4 combined'}, True)
+            self.assertTrue(all(r.verdict(q[4]) in f.CLEAR for q in rows))
+            lines = k.message([(r.Runs(self.ids), {'5g-nidd': '5G-NIDD'}), (runs, {'cifar10': 'CIFAR-10'})])
+            self.assertEqual(len(lines), 2 + 3 * 2)
+            self.assertIn('smallest', next(q for q in lines if q.startswith('| 30 % | CIFAR-10')))
         gap, points, percent, left, new, old = k.four(r.Runs(self.ids), '5g-nidd', 'ClusterFedAvg', 'sign_flip-20')
         for v, w in ((gap, -30), (points, 1), (percent, 9.5), (left, -31)):
             self.assertAlmostEqual(v[0], w, 6)
