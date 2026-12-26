@@ -3432,3 +3432,84 @@ Registered: low = the last score carried forward, high = macro-F1 zero. First li
 ## Against the first reading (sections 1 to 3)
 
 Section 1 stays correct in its numbers. Three things change. (1) The hit in seed 701 is no independent test. (2) "Large always first" does as well as the net push. (3) Seed 42 has one tie, so Large is first in four of five runs, not in all.
+
+# Block 11 (A5): how many clear results could be luck?
+
+Tool `tools/ids/image_luck.py`, test `tools/ids/test_image_luck.py`. The definitions were pushed before the run. The counting code is the one from IDS (`ids_luck.py`). Two corrections after the first start: one program line had no label and stopped the tool (now "new", all its sets were already counted), and the range in the claims table was computed wrongly (always 0 to 0). No count and no expected number changed. The main row (40 judged, 29 clear) was checked with separate code.
+
+**Answer.** Far more registered main comparisons are clear than luck would give: **29 of 40, luck gives about 2.** In the registered secondary comparisons about one clear result in eight could be luck (86.5 of 659), in the exploratory ones about one in eleven (129.6 of 1,416). **These are expected numbers and only a rough guide, no significance test.**
+
+**Not independent.** Many comparisons share the same runs: every method is compared with the same FedAvg or ClusterFedAvg runs, and points, percent, sizes and rounds come from the same models. All comparisons share the five draws of sizes, attackers and splits (rule 14). So 29 clear results are not 29 separate confirmations.
+
+**What is counted.** One comparison is one difference with five seeds that our rule judged (all five seeds agree and the interval excludes zero). The ten image tools ran again and everything they judge was recorded, also what we did not keep. 9 comparisons made by hand and found in the record of the runs were added. Each comparison counts once, under its highest label. The boosted flip and the placement test are not in.
+
+**What luck means here.** Suppose nothing had an effect and each seed went up or down by chance. Then five seeds agree in 1 of 16 comparisons, so luck can give at most 2.5 of 40. Whole seeds are flipped in all comparisons at once, which keeps their dependence. The range shows the counts over the other 30 sign patterns. The expected number also includes the pattern that we observed and its mirror image, so it can lie above the range.
+
+## Registered and exploratory, apart
+
+| Comparisons | Judged | Not judged (collapsed runs) | Clear | Clear by luck | Range over the sign patterns | Clear and strong | The same by luck |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Main** | 40 | 0 | 29 | 2.3 | 0 to 2 | 24 | 1.6 |
+| H1, HM minus HOM | 24 | 0 | 18 | 1.3 | 0 to 1 | 17 | 1.1 |
+| H2, HM | 16 | 0 | 11 | 1.0 | 0 to 2 | 7 | 0.4 |
+| **Secondary** | 1,852 | 68 | 659 | 86.5 | 20 to 92 | 488 | 44.4 |
+| Rounds 161-192 | 216 | 8 | 67 | 9.6 | 1 to 12 | 46 | 4.8 |
+| In percent of the clean score | 376 | 16 | 184 | 17.9 | 1 to 12 | 146 | 10.8 |
+| Single sizes | 924 | 36 | 294 | 43.1 | 10 to 55 | 215 | 21.6 |
+| H1, HM minus HOM | 24 | 0 | 18 | 1.3 | 0 to 1 | 16 | 1.0 |
+| Macro-F1 of the targeted flip | 160 | 0 | 17 | 6.8 | 0 to 11 | 9 | 2.0 |
+| H1, HSM minus HS | 46 | 2 | 27 | 2.6 | 0 to 4 | 15 | 1.2 |
+| H2, HM | 16 | 0 | 9 | 1.0 | 0 to 3 | 7 | 0.5 |
+| H2, HSM | 28 | 4 | 6 | 1.1 | 0 to 3 | 5 | 0.4 |
+| HS minus HOM | 16 | 0 | 8 | 0.7 | 0 to 1 | 8 | 0.6 |
+| Both kinds together | 46 | 2 | 29 | 2.4 | 0 to 2 | 21 | 1.6 |
+| **Exploratory** | 2,599 | 43 | 1,416 | 129.6 | 14 to 95 | 1,134 | 85.7 |
+| Registered contrasts in other rounds or units, or without some models | 810 | 0 | 455 | 40.2 | 3 to 31 | 319 | 24.0 |
+| New comparisons | 1,789 | 43 | 961 | 89.3 | 11 to 65 | 815 | 61.7 |
+
+Counted apart, because they compare no conditions or methods under attack:
+
+| Comparisons | Judged | Not judged (collapsed runs) | Clear | Clear by luck | Range over the sign patterns | Clear and strong | The same by luck |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| One configuration against its own clean run, or with itself over time | 1,279 | 4 | 1,055 | 71.7 | 1 to 16 | 936 | 59.9 |
+| Above zero by construction | 58 | 1 | 58 | 3.6 | 0 to 0 | 56 | 3.5 |
+| Without attack | 228 | 0 | 201 | 13.4 | 0 to 3 | 188 | 11.9 |
+
+## Claims and the five messages
+
+A claim is clear in points and in percent of the clean score, for FedRolex also over a whole rotation (rules 1 and 6). For a rate only points count.
+
+| Comparisons | Judged | Not judged | Clear in points | By luck | With a claim | By luck | Range over the sign patterns |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Registered main, macro-F1 | 30 | 0 | 25 | 1.8 | 22 | 1.5 | 0 to 1 |
+| Registered main, source-to-target rate | 10 | 0 | 4 | 0.5 | 3 | 0.4 | 0 to 2 |
+| Registered main, H1 HM | 24 | 0 | 18 | 1.3 | 15 | 1.1 | 0 to 1 |
+| Registered main, H2 HM | 16 | 0 | 11 | 1.0 | 10 | 0.9 | 0 to 2 |
+| Message 1: HS minus HOM, 30 % | 8 | 0 | 4 | 0.4 | 4 | 0.4 | 0 to 1 |
+| Message 2: H1 HM, random and sign flip 30 %, no FedRolex | 8 | 0 | 6 | 0.4 | 6 | 0.4 | 0 to 0 |
+| Message 3: H1 HSM minus HS, 30 % | 22 | 2 | 11 | 1.2 | 4 | 0.4 | 0 to 1 |
+| Message 3: the same, 10 and 20 % | 24 | 0 | 16 | 1.3 | 13 | 0.8 | 0 to 0 |
+| Message 4: gap, ClusterFedAvg HSM minus FedAvg HS, sign flip | 5 | 1 | 3 | 0.2 | 2 | 0.1 | 0 to 0 |
+| Message 4: what is left, the same two arms, sign flip | 5 | 1 | 4 | 0.3 | 4 | 0.2 | 0 to 0 |
+| Message 5: H2 HM, random flip 30 % | 4 | 0 | 4 | 0.2 | 4 | 0.2 | 0 to 0 |
+| Message 5: H2 HM, all attacks and shares | 32 | 0 | 20 | 2.0 | 19 | 1.9 | 0 to 3 |
+
+- **Registered main:** macro-F1 25 of 30 clear, 22 with a claim. The source-to-target rate only 4 of 10 clear, 3 with a claim. The rate is the weak part.
+- **Message 1:** 4 of 8 clear, all with a claim (luck 0.4). Registered secondary.
+- **Message 2:** 6 of 8, all with a claim (luck 0.4). Registered main.
+- **Message 3:** at 30 % 11 of 22 are clear, but only 4 carry a claim. At 10 and 20 % it is 16 and 13 of 24. Luck is no problem here. The problem at 30 % is the second scale.
+- **Message 4:** the gap is clear in 3 of 5 and carries a claim in 2 of 5, what is left in 4 of 5. Exploratory, with very few comparisons, and the 10 % share was chosen after seeing the results (rule 11). **The luck count does not correct for that choice.**
+- **Message 5:** random flip 4 of 4 (luck 0.2), over all attacks and shares 19 of 32 with a claim (luck 1.9). The four are part of the registered main comparisons. Naming random flip alone is a choice made after seeing the results.
+
+## Speaks against it
+
+(1) The number says nothing about size or cause. (2) It does not cover choices made after seeing the results. (3) It treats only the direction in each seed as chance. Something that all five draws have in common, or that is shared by the datasets, would not be seen. (4) Comparisons by hand that were printed in another form than the tools print are not found. (5) Exploratory comparisons were often made where something had already been seen, so their high share of clear results is no confirmation. (6) The percent scale is registered for the images but was exploratory for IDS, so the secondary rows of the two studies are not the same mix.
+
+## Sentences
+
+- **Safe:** "We judged 40 registered main comparisons on the images, and 29 were clear. If no comparison had an effect, about two would be expected to be clear by chance. The comparisons share runs, seeds and splits and are therefore not independent, so this number is only a rough guide."
+- **Do not write:** "significant", "p <", "cannot be luck", "29 independent confirmations", or one count over registered and exploratory comparisons or over all four datasets.
+
+**Place (proposed):** the safe sentence in the method or limits of the main text, beside the IDS sentence. Both tables in the appendix. No figure.
+
+**IDS, one line.** Same direction: the registered main comparisons are clear far more often than luck gives on both (IDS 11 of 30, luck 0.9; images 29 of 40, luck 2.3). The shares are not compared, because the attacks and sizes of effect differ.

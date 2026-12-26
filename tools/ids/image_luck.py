@@ -52,7 +52,7 @@ IDS = 'IDS value'
 LINES = [                                                                                    # (tool, part of its lines, label), only for sets that are not recognised
     ('image_clean', 'cost(', CLEAN), ('image_clean', "HS - HOM {k", CLEAN), ('image_clean', 'max(v) - o', CLEAN),
     ('image_clean', 'rank correlation', NEW), ('image_clean', "x['65-96']", NEW), ('image_clean', "'| scores', mean(x), mean(y)", NEW),
-    ('image_core', "x[1], whole", NEW), ('image_core', '{way} than {other}', NEW),
+    ('image_core', "x[1], whole", NEW), ('image_core', '{way} than {other}', NEW), ('image_core', '(gap, points, percent, left)', NEW),
     ('image_share', 'holds(q[4], q[5])', IDS), ('image_share', 'h.mix(w, x)', NEW), ('image_share', 'without {z', REPEAT),
     ('image_sharing', '', NEW),
     ('image_attacks', "x['fall']", OWN), ('image_attacks', "x['damage']", OWN), ('image_attacks', 'unstable', REPEAT),
@@ -212,7 +212,7 @@ def claims(rows):
     near = [tuple(None if x is None else [v * (1 if u >= 0 else -1) for v, u in zip(x, q[0])] for x in q) for q in full]
     count = lambda rows_, signs: sum(g.claim(*(flip(x, signs) for x in q)) == 'yes' for q in rows_)
     every = list(itertools.product((1, -1), repeat=5))
-    counts = [count(near, v) for v in every if len(set(v)) > 1]
+    counts = [count(full, v) for v in every if len(set(v)) > 1]                       # the range flips the values as they are, like ids_luck.luck
     return dict(judged=len(full), missing=len(rows) - len(full), clear=count(full, (1,) * 5), luck=sum(count([q], v) for q in full for v in every) / 32, low=min(counts, default=0), high=max(counts, default=0))
 
 

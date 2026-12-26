@@ -24,6 +24,9 @@ class Luck(unittest.TestCase):
         mixed = [1., -1.1, 1.2, -1.1, 1.]
         self.assertEqual(w.claims([(mixed, mixed, None)])['clear'], 0)
         self.assertAlmostEqual(w.claims([(mixed, mixed, None)])['luck'], 1 / 16)
+        self.assertEqual(w.claims([(mixed, mixed, None)])['high'], 1)                         # the pattern that turns the two negative seeds
+        for x in ([mixed, UP], [WIDE, mixed]):
+            self.assertEqual([w.claims([(v, None, None) for v in x])[n] for n in ('low', 'high')], [old.luck(x)[n] for n in ('low', 'high')])
 
     def test_same_as_ids_without_second_scale(self):
         x = [UP, WIDE, [-v for v in UP]]
