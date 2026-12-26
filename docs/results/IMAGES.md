@@ -3517,3 +3517,439 @@ A claim is clear in points and in percent of the clean score, for FedRolex also 
 **Place (owner, 26 December):** the safe sentence in the limits, beside the IDS sentence. The tables in the appendix. No figure. The owner checked the registered main count and the message counts independently. His simulation with normal noise gives 1.6 of 40 by luck, so "about two" holds.
 
 **IDS, one line.** Same direction: the registered main comparisons are clear far more often than luck gives on both (IDS 11 of 30, luck 0.9; images 29 of 40, luck 2.3). The shares are not compared, because the attacks and sizes of effect differ.
+
+# Block 12 (I2): the five main messages on all four datasets
+
+Tool `tools/ids/image_messages.py` with `test_image_messages.py`. The definitions were pushed before the run. No new measure, window or limit: the tables put earlier contrasts side by side. Separate code computed 3,360 seed values again from the original files, and none differs. **Everything below is a proposal. The owner decides.**
+
+**How to read the tables.** Damage in points, rounds 65-96, positive is more damage. Bold is clear, bold scores are below 15 %. "Claim" means clear in the same direction in points and in percent of the clean score (rule 6). A FedRolex result on the images must also hold in rounds 33-96 (rule 1). In "macro-F1 under attack" the first score belongs to the first arm of the difference. "Without the pair" leaves out UDPFlood and Benign on 5G-NIDD. The percent scale is registered for the images only. On IDS it is exploratory, and new here outside message 3.
+
+**Limits for all five.** (1) All four datasets use the same five draws of client sizes, attackers and splits, so agreement across datasets is not independent confirmation of anything that depends on the split. (2) Five seeds. (3) On 5G-NIDD most UDPFlood rows differ from Benign rows only in `Offset`. (4) Collapsed runs give no interval.
+
+**What was chosen when.** The five messages were written down on 24 December, after the IDS results and before the image results were read (first reading 26 December). That includes stressing 20 % in message 3 and naming random flip in message 5. So for these two the images are a repeat of a choice made on IDS, with the same splits. Three choices were made after the image results: 10 % for the gap in message 4, naming random and sign flips in message 2, and claims on two scales. All stay exploratory choices, and the paper names them.
+
+## Overview
+
+| Message | Proposal | Why | Holds on |
+|---|---|---|---|
+| 1. Non-IID data and sign flip | **Keep** | Clear on both scales on all four | all four |
+| 2. Mixed sizes with IID data | **Reword** | Small, but often clear. "Add" is wrong for HeteroFL on Fashion-MNIST. Gaussian noise is a large exception on the images | all four as "small" |
+| 3. One separate model per size, non-IID data | **Reword** | Holds on all four at 20 % only. Name attack and share | all four at 20 %, none at 30 % |
+| 4. Unequal, and can last | **Reword, two sentences** | The two halves rest on different attacker shares | gap at 10 %: all four. Left at 20 %: three, not ToN-IoT |
+| 5. Server training | **Keep, name attack and condition** | Three datasets one way, 5G-NIDD the other, all on both scales | helps on three, hurts on one |
+
+None should be dropped.
+
+## Message 1: non-IID data make sign flipping far more damaging. Keep
+
+HS minus HOM, FedAvg. Registered secondary at 30 % on all datasets.
+
+| | Dataset | Points, strength | Seeds 42, 211, 307, 509, 701 | In % of the clean score | Claim | Macro-F1 under attack |
+|---|---|---|---|---|---|---:|
+| Sign flip 30 % | 5G-NIDD | **+27.0** [5.9, 48.1] moderate | +34.1 +21.6 +14.2 +12.0 +53.2 | **+30.7** [6.5, 54.9] moderate | yes | 59.5 and 90.2 |
+| Sign flip 30 % | 5G-NIDD, without the pair | **+29.2** [1.8, 56.6] weak | +41.0 +26.2 +4.4 +14.2 +60.1 | **+33.7** [1.7, 65.7] weak | yes | - |
+| Sign flip 30 % | ToN-IoT | **+39.3** [30.3, 48.4] strong | +29.2 +36.6 +39.4 +42.4 +49.1 | **+48.2** [35.4, 61.0] strong | yes | 40.1 and 90.1 |
+| Sign flip 30 % | CIFAR-10 | **+29.5** [18.0, 41.1] strong | +41.5 +18.4 +29.1 +23.1 +35.6 | **+62.0** [40.8, 83.1] strong | yes | **12.8** and 67.8 |
+| Sign flip 30 % | Fashion-MNIST | **+65.8** [58.6, 73.0] strong | +74.8 +62.8 +65.8 +59.1 +66.6 | **+83.2** [73.4, 92.9] strong | yes | **11.4** and 89.7 |
+
+Where it does not hold (points; "no claim": not clear in percent):
+
+| | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| Sign flip 20 % | +3.1 | **+21.3** strong | **+12.8** strong | **+24.2** strong |
+| Sign flip 10 % | +1.0 | +7.1 | +3.9 | +7.6 |
+| Random flip 30 % | +12.4 | -4.4 | **+7.9** strong | +3.7 |
+| Random flip 20 % | +6.8 | -2.8 | **+7.2** strong | +2.9 |
+| Random flip 10 % | +4.0 | -0.6 | **+5.6** strong | +2.5 |
+| Gaussian 30 % | +2.2 | +0.1 | -2.3 | **+3.6** strong |
+
+- **By share:** not clear at 10 % on any dataset. At 20 % not on 5G-NIDD.
+- **By attack:** random flip only on CIFAR-10, Gaussian noise only on Fashion-MNIST. So the message is about sign flip.
+- **By dataset:** 5G-NIDD is the weakest case, moderate, and weak without the pair.
+- **By method:** only FedAvg is compared here. Clean scores already fall by 10.7 to 25.4 points on three datasets.
+- **Selection:** 30 % is registered. Sign flip was singled out after the IDS results.
+- **Abstract:** "Non-IID data made sign flipping far more damaging on all four datasets."
+- **Results:** "With 30 % sign-flipping clients, FedAvg lost 27.0 points (5G-NIDD), 39.3 (ToN-IoT), 29.5 (CIFAR-10) and 65.8 (Fashion-MNIST) more macro-F1 with non-IID data than with IID data. The result on 5G-NIDD is the least stable (29.2 points without UDPFlood and Benign, weak)."
+
+## Message 2: with IID data, mixed sizes change little under label and sign flips. Reword
+
+HM minus HOM, 30 %. Registered main on all datasets.
+
+| Random and sign flip 30 %, HM minus HOM | Judged | Clear | With a claim | Clear and more damage | Smallest and largest mean |
+|---|---:|---:|---:|---:|---:|
+| 5G-NIDD, all three methods | 6 | 2 | 2 | 2 | -0.0 to +5.5 |
+| ToN-IoT, all three methods | 6 | 2 | 2 | 2 | -2.2 to +4.1 |
+| CIFAR-10, all three methods | 6 | 5 | 4 | 4 | -1.2 to +4.2 |
+| Fashion-MNIST, all three methods | 6 | 5 | 4 | 4 | -6.4 to +6.6 |
+| IDS together, all three methods | 12 | 4 | 4 | 4 | -2.2 to +5.5 |
+| Images together, all three methods | 12 | 10 | 8 | 8 | -6.4 to +6.6 |
+| 5G-NIDD, without FedRolex | 4 | 0 | 0 | 0 | -0.0 to +2.1 |
+| ToN-IoT, without FedRolex | 4 | 1 | 1 | 1 | +0.3 to +2.9 |
+| CIFAR-10, without FedRolex | 4 | 3 | 3 | 3 | -0.8 to +4.2 |
+| Fashion-MNIST, without FedRolex | 4 | 3 | 3 | 2 | -6.4 to +1.7 |
+| IDS together, without FedRolex | 8 | 1 | 1 | 1 | -0.0 to +2.9 |
+| Images together, without FedRolex | 8 | 6 | 6 | 5 | -6.4 to +4.2 |
+
+| | Dataset | Points, strength | Seeds 42, 211, 307, 509, 701 | In % of the clean score | Claim | Macro-F1 under attack |
+|---|---|---|---|---|---|---:|
+| Random flip 30 %, HeteroFL | 5G-NIDD | +0.8 [-5.3, 7.0] | +3.4 -6.7 +6.4 -0.8 +1.9 | +1.1 [-5.4, 7.6] | not clear | 84.2 and 87.0 |
+| Random flip 30 %, HeteroFL | 5G-NIDD, without the pair | +0.5 [-8.4, 9.4] | +5.4 -8.6 +7.9 -5.6 +3.3 | +0.8 [-8.9, 10.5] | not clear | - |
+| Random flip 30 %, HeteroFL | ToN-IoT | +0.3 [-2.2, 2.9] | -0.4 -1.5 +2.5 -1.5 +2.5 | +0.4 [-2.4, 3.1] | not clear | 82.5 and 83.2 |
+| Random flip 30 %, HeteroFL | CIFAR-10 | -0.8 [-2.6, 1.0] | +1.5 -1.8 -2.0 -0.3 -1.4 | -0.5 [-2.9, 1.9] | not clear | 65.5 and 68.3 |
+| Random flip 30 %, HeteroFL | Fashion-MNIST | **-6.4** [-7.3, -5.4] strong | -5.5 -5.7 -7.2 -6.4 -7.1 | **-6.8** [-7.9, -5.8] strong | yes | 85.2 and 80.2 |
+| Random flip 30 %, FedRolex | 5G-NIDD | **+5.5** [1.0, 10.0] weak | +8.9 +0.8 +3.7 +9.4 +4.6 | **+8.5** [3.6, 13.4] strong | yes | 66.7 and 87.0 |
+| Random flip 30 %, FedRolex | 5G-NIDD, without the pair | +5.4 [-0.4, 11.3] | +10.9 -2.0 +5.7 +5.4 +7.1 | **+9.0** [2.2, 15.8] weak | not clear | - |
+| Random flip 30 %, FedRolex | ToN-IoT | -2.2 [-4.9, 0.6] | -4.1 -2.0 -0.5 -4.7 +0.4 | +0.1 [-4.0, 4.3] | not clear | 62.3 and 83.2 |
+| Random flip 30 %, FedRolex | CIFAR-10 | **-1.2** [-2.1, -0.2] moderate; 33-96: **-2.1** | -0.5 -1.3 -1.0 -0.7 -2.3 | **+4.5** [2.9, 6.0] strong | no: percent | 47.3 and 68.3 |
+| Random flip 30 %, FedRolex | Fashion-MNIST | **+2.2** [1.7, 2.7] strong, no claim; 33-96: +0.2 | +2.0 +2.9 +2.0 +1.9 +2.2 | **+5.9** [5.2, 6.6] strong | no: rotation | 65.0 and 80.2 |
+| Random flip 30 %, ClusterFedAvg | 5G-NIDD | +0.8 [-2.6, 4.1] | +0.3 -2.7 +0.0 +1.6 +4.6 | +0.9 [-2.5, 4.3] | not clear | 85.9 and 87.0 |
+| Random flip 30 %, ClusterFedAvg | 5G-NIDD, without the pair | +0.7 [-3.7, 5.2] | -0.1 -4.2 +0.1 +2.0 +5.7 | +1.0 [-3.6, 5.6] | not clear | - |
+| Random flip 30 %, ClusterFedAvg | ToN-IoT | +0.3 [-0.5, 1.0] | -0.7 +0.5 +0.9 +0.5 +0.2 | +0.3 [-0.5, 1.1] | not clear | 82.8 and 83.2 |
+| Random flip 30 %, ClusterFedAvg | CIFAR-10 | **+1.2** [0.5, 1.9] strong | +1.4 +2.0 +0.6 +1.4 +0.7 | **+1.8** [0.8, 2.7] strong | yes | 65.4 and 68.3 |
+| Random flip 30 %, ClusterFedAvg | Fashion-MNIST | +0.8 [-0.5, 2.0] | +2.1 -0.1 +1.5 +0.2 +0.1 | +0.9 [-0.4, 2.2] | not clear | 79.0 and 80.2 |
+| Sign flip 30 %, HeteroFL | 5G-NIDD | +2.1 [-1.9, 6.0] | +2.3 +2.6 +6.9 -1.6 +0.1 | +2.3 [-1.8, 6.4] | not clear | 86.1 and 90.2 |
+| Sign flip 30 %, HeteroFL | 5G-NIDD, without the pair | +2.3 [-3.0, 7.5] | +2.8 +2.8 +8.5 -3.0 +0.2 | +2.6 [-2.9, 8.1] | not clear | - |
+| Sign flip 30 %, HeteroFL | ToN-IoT | **+1.2** [0.1, 2.3] weak | +1.1 +2.1 +0.1 +2.1 +0.5 | **+1.3** [0.1, 2.5] weak | yes | 88.6 and 90.1 |
+| Sign flip 30 %, HeteroFL | CIFAR-10 | **+3.3** [1.5, 5.1] strong | +5.3 +2.5 +1.4 +4.0 +3.4 | **+5.0** [2.7, 7.3] strong | yes | 60.9 and 67.8 |
+| Sign flip 30 %, HeteroFL | Fashion-MNIST | **+1.7** [1.4, 2.0] strong | +1.9 +1.5 +1.5 +1.7 +2.1 | **+1.9** [1.6, 2.3] strong | yes | 86.6 and 89.7 |
+| Sign flip 30 %, FedRolex | 5G-NIDD | **+2.6** [0.9, 4.3] moderate | +3.3 +4.1 +0.6 +3.1 +1.8 | **+4.7** [2.1, 7.3] strong | yes | 72.8 and 90.2 |
+| Sign flip 30 %, FedRolex | 5G-NIDD, without the pair | **+1.8** [0.5, 3.1] weak | +2.8 +2.9 +0.7 +1.7 +0.9 | **+3.8** [1.5, 6.2] strong | yes | - |
+| Sign flip 30 %, FedRolex | ToN-IoT | **+4.1** [1.6, 6.6] strong | +2.1 +7.2 +4.8 +3.8 +2.6 | **+8.3** [4.6, 12.0] strong | yes | 62.9 and 90.1 |
+| Sign flip 30 %, FedRolex | CIFAR-10 | **+3.6** [2.3, 5.0] strong; 33-96: **+2.7** | +5.2 +2.2 +3.3 +3.4 +3.9 | **+14.0** [12.5, 15.5] strong | yes | 42.1 and 67.8 |
+| Sign flip 30 %, FedRolex | Fashion-MNIST | **+6.6** [5.5, 7.6] strong; 33-96: **+7.7** | +7.3 +6.3 +7.3 +5.2 +6.7 | **+9.9** [8.3, 11.5] strong | yes | 70.1 and 89.7 |
+| Sign flip 30 %, ClusterFedAvg | 5G-NIDD | -0.0 [-1.2, 1.2] | +0.2 -1.6 +0.9 +0.2 +0.3 | -0.0 [-1.3, 1.3] | not clear | 89.8 and 90.2 |
+| Sign flip 30 %, ClusterFedAvg | 5G-NIDD, without the pair | -0.1 [-1.7, 1.5] | +0.0 -2.2 +1.4 +0.1 +0.1 | -0.1 [-1.9, 1.6] | not clear | - |
+| Sign flip 30 %, ClusterFedAvg | ToN-IoT | +2.9 [-3.1, 8.9] | +0.9 +11.5 +0.9 +0.8 +0.5 | +3.1 [-3.3, 9.5] | not clear | 87.1 and 90.1 |
+| Sign flip 30 %, ClusterFedAvg | CIFAR-10 | **+4.2** [3.2, 5.1] strong | +5.4 +4.2 +3.4 +4.2 +3.5 | **+5.6** [4.4, 6.8] strong | yes | 61.9 and 67.8 |
+| Sign flip 30 %, ClusterFedAvg | Fashion-MNIST | **+1.5** [1.3, 1.7] strong | +1.4 +1.4 +1.5 +1.4 +1.8 | **+1.7** [1.4, 1.9] strong | yes | 87.7 and 89.7 |
+
+Other shares, and Gaussian noise:
+
+| | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| Sign flip 20 %, HeteroFL | -0.8 | **+0.7** strong | **+1.3** strong | **+0.8** strong |
+| Sign flip 20 %, FedRolex | **+0.5** weak | **+2.5** strong | **+2.2** strong | **+3.2** strong |
+| Sign flip 20 %, ClusterFedAvg | -0.7 | **+0.2** weak | **+1.3** strong | **+0.5** strong |
+| Sign flip 10 %, HeteroFL | -1.1 | **+0.2** weak | +0.7 | **+0.4** strong |
+| Sign flip 10 %, FedRolex | -0.2 | +0.7 | **+0.9** strong | **+1.3** strong |
+| Sign flip 10 %, ClusterFedAvg | -0.3 | +0.1 | +0.5 | **+0.3** strong |
+| Random flip 20 %, HeteroFL | +0.3 | +0.6 | +0.3 | **-1.3** strong |
+| Random flip 20 %, FedRolex | +2.9 | +0.7 | **+0.7** moderate, no claim | **+3.3** strong |
+| Random flip 20 %, ClusterFedAvg | -0.9 | -0.0 | **+0.8** strong | +0.5 |
+| Random flip 10 %, HeteroFL | +0.3 | +0.4 | +0.4 | **+0.4** moderate |
+| Random flip 10 %, FedRolex | +2.0 | +1.7 | **+0.9** strong | **+2.7** strong |
+| Random flip 10 %, ClusterFedAvg | -0.6 | +0.0 | +0.6 | **+0.4** strong |
+| Gaussian 30 %, HeteroFL | +0.9 | +0.2 | **+6.0** strong | **+2.9** strong |
+| Gaussian 30 %, FedRolex | +1.0 | **-1.1** weak, no claim | **+5.8** strong | **+25.9** strong |
+| Gaussian 30 %, ClusterFedAvg | +1.3 | **+0.2** strong | **+15.0** strong | **+8.2** strong |
+
+- **Why reword.** "Add little" is right in size: the means lie between -6.4 and +6.6 points. But on the images 10 of 12 are clear and 8 carry a claim, so it is not "no effect". HeteroFL loses 6.4 points **less** under random flip on Fashion-MNIST.
+- **FedRolex adds damage under sign flip on all four datasets** (+2.6, +4.1, +3.6, +6.6, all with a claim; 5G-NIDD without the pair +1.8 weak). Its clean model is 13 to 23 points below FedAvg.
+- **Where it does not hold: Gaussian noise on the images,** a registered main attack there: ClusterFedAvg +15.0 and +8.2, FedRolex +5.8 and +25.9, HeteroFL +6.0 and +2.9. On IDS Gaussian noise hardly hurts anything.
+- **Not in the table:** the targeted flips are measured as rates and counted apart (rule 4). FedRolex adds +6.7 points of rate on Fashion-MNIST.
+- **Selection:** random and sign flip were named after the image results showed the Gaussian exception. **This is a fourth message with a choice made after seeing the results,** beside messages 3, 4 and 5. I propose to say so in the text too.
+- **Abstract:** "With IID data, mixed model sizes changed the damage of random and sign flips by less than 7 points; Gaussian noise on images was an exception."
+- **Results:** "Of the 12 image comparisons with random and sign flips at 30 %, 10 were clear and 8 also in percent of the clean score. Without FedRolex it was 6 of 8 in both. On the intrusion data 4 of 12 were clear, and 1 of 8 without FedRolex. All mean differences lie between -6.4 and +6.6 points. With Gaussian noise on the images mixed sizes cost up to 25.9 points more."
+
+## Message 3: with non-IID data, one separate model per size adds damage at 20 % sign flip. Reword
+
+ClusterFedAvg in HSM minus FedAvg in HS. Registered secondary. 30 % is the registered main share.
+
+| | Dataset | Points, strength | Seeds 42, 211, 307, 509, 701 | In % of the clean score | Claim | Macro-F1 under attack |
+|---|---|---|---|---|---|---:|
+| Sign flip 30 % | 5G-NIDD | +13.8 [-10.7, 38.3] | +2.6 +35.9 +15.7 +28.1 -13.4 | +25.0 [0.5, 49.4] | not clear | 29.2 and 59.5 |
+| Sign flip 30 % | 5G-NIDD, without the pair | +11.2 [-16.0, 38.3] | -2.0 +32.2 +21.8 +24.4 -20.5 | +26.6 [3.5, 49.7] | not clear | - |
+| Sign flip 30 % | ToN-IoT | no interval; smallest **+13.5** [3.8, 23.2] weak, largest +22.6 [-0.5, 45.7] | - - +15.8 +11.7 +1.3 | finished seeds: +28.8, +18.0, +7.4 | collapsed runs | 18.2 (n = 3) and 40.1 |
+| Sign flip 30 % | CIFAR-10 | -7.7 [-20.9, 5.6] | -18.1 +5.0 -8.9 +1.5 -17.8 | +17.1 [-4.6, 38.9] | not clear | **2.3** and **12.8** |
+| Sign flip 30 % | Fashion-MNIST | no interval; smallest -3.8 [-14.4, 6.8], largest -3.7 [-14.4, 7.0] | -6.7 - -12.7 +7.8 -9.6 | finished seeds: +3.5, +6.9, +18.2, +0.9 | collapsed runs | **3.3** (n = 4) and **11.4** |
+| Sign flip 20 % | 5G-NIDD | **+25.0** [17.5, 32.5] strong | +29.9 +25.6 +16.3 +31.1 +22.1 | **+33.5** [23.8, 43.2] strong | yes | 42.3 and 83.9 |
+| Sign flip 20 % | 5G-NIDD, without the pair | **+23.6** [12.5, 34.7] strong | +29.7 +31.7 +10.8 +27.9 +17.9 | **+34.8** [18.7, 50.9] strong | yes | - |
+| Sign flip 20 % | ToN-IoT | **+20.6** [5.8, 35.4] moderate | +26.8 +22.9 +7.9 +9.4 +36.0 | **+29.7** [11.0, 48.5] strong | yes | 33.0 and 60.2 |
+| Sign flip 20 % | CIFAR-10 | **+10.8** [2.5, 19.0] weak | +18.3 +7.9 +2.7 +16.9 +8.0 | **+49.1** [36.6, 61.7] strong | yes | **5.9** and 34.8 |
+| Sign flip 20 % | Fashion-MNIST | **+33.0** [13.5, 52.4] strong | +59.0 +32.2 +22.6 +32.0 +19.0 | **+54.4** [34.4, 74.4] strong | yes | **9.4** and 54.3 |
+| Sign flip 10 % | 5G-NIDD | +12.9 [-0.9, 26.7] | +2.8 +7.1 +13.9 +31.5 +9.2 | +16.5 [-1.7, 34.6] | not clear | 57.8 and 87.2 |
+| Sign flip 10 % | 5G-NIDD, without the pair | +14.1 [-1.4, 29.6] | +5.8 +9.3 +12.6 +35.9 +6.7 | +19.6 [-0.9, 40.1] | not clear | - |
+| Sign flip 10 % | ToN-IoT | +7.8 [-0.6, 16.2] | +0.3 +1.3 +15.2 +13.1 +9.2 | +11.1 [-0.4, 22.7] | not clear | 60.8 and 75.2 |
+| Sign flip 10 % | CIFAR-10 | **+13.0** [1.7, 24.2] weak | +8.0 +14.2 +3.2 +27.3 +12.2 | **+44.3** [19.0, 69.5] strong | yes | 16.1 and 47.2 |
+| Sign flip 10 % | Fashion-MNIST | **+37.1** [25.7, 48.5] strong | +46.4 +36.0 +27.4 +46.7 +29.1 | **+57.5** [49.3, 65.7] strong | yes | 22.7 and 71.7 |
+
+Other attacks and methods:
+
+| | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| Sign flip 30 %, HeteroFL | **+22.5** moderate | 2 seeds collapsed | -4.9 | 1 seeds collapsed |
+| Sign flip 30 %, FedRolex | -4.9 | 2 seeds collapsed | **-15.3** weak, no claim | **-19.8** strong, no claim |
+| Sign flip 20 %, HeteroFL | +16.3 | 1 seeds collapsed | **+15.0** weak | **+39.1** strong |
+| Sign flip 20 %, FedRolex | +2.3 | 2 seeds collapsed | +2.9 | **+21.5** weak |
+| Sign flip 10 %, HeteroFL | +5.2 | +5.3 | **+17.7** weak | **+48.8** strong |
+| Sign flip 10 %, FedRolex | +0.1 | +0.2 | +7.5 | **+33.7** strong |
+| Random flip 30 %, HeteroFL | +7.9 | **+5.5** weak | **-3.5** weak, no claim | +5.2 |
+| Random flip 30 %, FedRolex | -1.2 | **+4.5** weak | **-7.9** strong, no claim | +1.9 |
+| Random flip 30 %, ClusterFedAvg | +1.7 | **+6.9** weak | **-5.3** strong, no claim | +5.1 |
+| Random flip 20 %, HeteroFL | +7.4 | **+3.8** weak | -2.2 | **+4.9** strong |
+| Random flip 20 %, FedRolex | +1.2 | +5.6 | **-5.6** moderate, no claim | +1.1 |
+| Random flip 20 %, ClusterFedAvg | +1.1 | +5.2 | -3.2 | **+4.2** weak |
+| Random flip 10 %, HeteroFL | +5.7 | +2.8 | **-1.7** weak, no claim | +2.5 |
+| Random flip 10 %, FedRolex | +1.4 | +6.4 | **-3.5** strong, no claim | +1.0 |
+| Random flip 10 %, ClusterFedAvg | +1.5 | +5.1 | -2.9 | **+2.2** strong |
+| Gaussian 30 %, HeteroFL | +0.7 | -0.1 | **-4.7** strong, no claim | +6.7 |
+| Gaussian 30 %, FedRolex | +0.2 | +0.6 | **-9.1** strong, no claim | **+13.4** strong |
+| Gaussian 30 %, ClusterFedAvg | +0.5 | -0.1 | -4.0 | **+12.8** strong |
+
+- **Why reword.** At 20 % it is clear on all four datasets and on both scales. At 30 % it carries no claim on any: no clear direction on 5G-NIDD and CIFAR-10, collapsed runs on ToN-IoT and Fashion-MNIST (on ToN-IoT even the smallest possible value, +13.5, is clear but weak). On the images both arms are then below 15 %.
+- **By share:** at 10 % only on the images.
+- **By dataset:** CIFAR-10 is weak in points, rests on models that are weak without attack, and ends at 5.9 % macro-F1. In percent it is strong.
+- **By attack:** no such result for random flip (ToN-IoT +6.9 weak; CIFAR-10 -5.3, no claim) or Gaussian noise (only Fashion-MNIST +12.8).
+- **By method:** HeteroFL points the same way at 20 % (+16.3 not clear, one run collapsed, +15.0 weak, +39.1 strong). So this is not special to separate models, and we do not know the cause.
+- **The gap was partly there before:** without attack ClusterFedAvg is already 16.5, 6.6, 18.2 and 11.9 points lower.
+- **Selection:** 20 % was stressed after the IDS results, although 30 % is registered. No claim at 30 % is about sign flip.
+- **Abstract:** "With non-IID data and 20 % sign-flipping clients, training one separate model per size cost 11 to 33 points more macro-F1 than FedAvg on all four datasets."
+- **Results:** "At the registered 30 % there was no clear direction or runs collapsed. At 20 %, which we stress after seeing the results, ClusterFedAvg lost 25.0, 20.6, 10.8 and 33.0 points more than FedAvg of the same sizes (5G-NIDD, ToN-IoT, CIFAR-10, Fashion-MNIST). It started lower and ended at 42.3, 33.0, 5.9 and 9.4 % macro-F1."
+
+## Message 4: the damage is unequal between the sizes, and it can last. Reword as two sentences
+
+Same two arms, sign flip. Exploratory; what is left per run is registered secondary.
+
+**Unequal:** gap between the worst and the best size, ClusterFedAvg in HSM minus FedAvg in HS.
+
+| | Dataset | Points, strength | Seeds 42, 211, 307, 509, 701 | In % of the clean score | Claim | Macro-F1 under attack |
+|---|---|---|---|---|---|---:|
+| Sign flip 10 % | 5G-NIDD | **+33.7** [17.4, 50.0] strong | +19.3 +19.3 +43.0 +42.9 +44.0 | **+47.2** [25.6, 68.9] strong | yes | 57.8 and 87.2 |
+| Sign flip 10 % | 5G-NIDD, without the pair | **+31.5** [15.9, 47.1] strong | +12.8 +25.0 +43.2 +40.4 +36.0 | **+47.6** [21.8, 73.3] strong | yes | - |
+| Sign flip 10 % | ToN-IoT | **+14.1** [6.1, 22.1] strong | +18.0 +19.6 +5.0 +9.5 +18.3 | **+19.1** [8.5, 29.7] strong | yes | 60.8 and 75.2 |
+| Sign flip 10 % | CIFAR-10 | **+14.2** [5.6, 22.8] strong | +19.5 +8.7 +23.5 +11.6 +7.9 | **+48.6** [20.0, 77.3] strong | yes | 16.1 and 47.2 |
+| Sign flip 10 % | Fashion-MNIST | **+37.8** [25.8, 49.8] strong | +51.0 +34.6 +38.2 +40.9 +24.4 | **+54.7** [43.0, 66.5] strong | yes | 22.7 and 71.7 |
+| Sign flip 20 % | 5G-NIDD | **+49.3** [43.4, 55.2] strong | +52.8 +52.9 +41.3 +48.8 +50.6 | **+64.9** [52.6, 77.3] strong | yes | 42.3 and 83.9 |
+| Sign flip 20 % | 5G-NIDD, without the pair | **+46.6** [33.9, 59.2] strong | +38.8 +64.2 +45.3 +40.7 +43.8 | **+66.6** [53.6, 79.6] strong | yes | - |
+| Sign flip 20 % | ToN-IoT | **+31.3** [7.2, 55.4] weak | +34.2 +53.5 +2.6 +23.9 +42.5 | **+42.3** [10.9, 73.7] weak | yes | 33.0 and 60.2 |
+| Sign flip 20 % | CIFAR-10 | **+11.7** [10.6, 12.7] strong | +12.9 +11.7 +10.6 +11.4 +11.8 | +14.1 [-4.7, 32.9] | no: percent | **5.9** and 34.8 |
+| Sign flip 20 % | Fashion-MNIST | +9.9 [-0.0, 19.9] | +10.7 +0.8 +18.3 +17.1 +2.8 | +8.4 [-9.0, 25.8] | not clear | **9.4** and 54.3 |
+| Sign flip 30 % | 5G-NIDD | **+36.0** [8.7, 63.2] weak | +13.5 +10.9 +48.6 +57.4 +49.5 | **+37.6** [0.8, 74.3] weak | yes | 29.2 and 59.5 |
+| Sign flip 30 % | 5G-NIDD, without the pair | +33.0 [0.3, 65.8] | -4.1 +14.4 +48.8 +53.8 +52.3 | +37.4 [-4.2, 78.9] | not clear | - |
+| Sign flip 30 % | ToN-IoT | finished seeds: +21.7, +10.6, +23.7 | - - +21.7 +10.6 +23.7 | finished seeds: +31.6, +10.7, +35.7 | collapsed runs | 18.2 (n = 3) and 40.1 |
+| Sign flip 30 % | CIFAR-10 | +8.4 [-0.5, 17.3] | +0.1 +12.5 +18.2 +3.8 +7.3 | -0.0 [-3.5, 3.4] | not clear | **2.3** and **12.8** |
+| Sign flip 30 % | Fashion-MNIST | finished seeds: +5.1, +18.3, -2.7, +21.1 | +5.1 - +18.3 -2.7 +21.1 | finished seeds: -5.9, +3.6, -5.9, -3.5 | collapsed runs | **3.3** (n = 4) and **11.4** |
+
+**Can last:** difference in the damage left in the late rounds (225-256 on IDS, 161-192 on the images). For the late rounds there are no numbers without the pair.
+
+| | Dataset | Points, strength | Seeds 42, 211, 307, 509, 701 | In % of the clean score | Claim | Macro-F1 in the late rounds |
+|---|---|---|---|---|---|---:|
+| Sign flip 10 % | 5G-NIDD | +2.5 [-8.6, 13.7] | -1.2 -7.8 +11.7 +12.2 -2.2 | +2.5 [-11.2, 16.2] | not clear | 77.9 and 93.9 |
+| Sign flip 10 % | ToN-IoT | +0.3 [-1.5, 2.1] | -1.6 -0.4 +2.1 +0.2 +1.2 | +0.4 [-1.7, 2.5] | not clear | 84.3 and 89.8 |
+| Sign flip 10 % | CIFAR-10 | **+17.6** [3.4, 31.8] weak | +7.0 +10.7 +15.4 +36.6 +18.2 | **+40.3** [8.5, 72.0] moderate | yes | 28.5 and 63.6 |
+| Sign flip 10 % | Fashion-MNIST | **+31.9** [21.1, 42.8] strong | +42.3 +21.7 +24.4 +37.7 +33.6 | **+45.9** [31.4, 60.4] strong | yes | 37.2 and 84.9 |
+| Sign flip 20 % | 5G-NIDD | **+9.8** [3.4, 16.2] strong | +2.4 +13.1 +14.9 +12.1 +6.7 | **+12.2** [4.5, 19.8] strong | yes | 70.0 and 93.3 |
+| Sign flip 20 % | ToN-IoT | +16.4 [-1.3, 34.0] | +26.5 +27.5 +0.4 +1.3 +26.2 | +19.4 [-1.4, 40.3] | not clear | 68.0 and 89.5 |
+| Sign flip 20 % | CIFAR-10 | **+30.6** [25.3, 36.0] strong | +31.3 +24.5 +28.4 +35.6 +33.3 | **+69.7** [54.6, 84.7] strong | yes | **13.8** and 61.9 |
+| Sign flip 20 % | Fashion-MNIST | **+42.4** [36.1, 48.7] strong | +51.1 +41.4 +37.7 +40.7 +41.2 | **+61.5** [55.5, 67.5] strong | yes | 25.1 and 83.2 |
+| Sign flip 30 % | 5G-NIDD | **+16.2** [9.8, 22.5] strong | +16.0 +22.4 +9.0 +14.2 +19.2 | **+20.6** [12.2, 29.0] strong | yes | 61.9 and 91.5 |
+| Sign flip 30 % | ToN-IoT | finished seeds: +43.2, +3.5, +25.3 | - - +43.2 +3.5 +25.3 | finished seeds: +52.5, +4.0, +31.6 | collapsed runs | 60.0 (n = 3) and 89.9 |
+| Sign flip 30 % | CIFAR-10 | +15.1 [-22.5, 52.8] | -15.2 +41.7 +31.1 +38.3 -20.3 | +49.0 [-7.4, 105.4] | not clear | **2.5** and 35.2 |
+| Sign flip 30 % | Fashion-MNIST | finished seeds: +2.9, +20.6, +60.6, -5.4 | +2.9 - +20.6 +60.6 -5.4 | finished seeds: +16.6, +48.8, +83.1, +12.3 | collapsed runs | **4.1** (n = 4) and 45.6 |
+
+| Runs with 10 points or more left, of the finished runs | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---:|---:|---:|---:|
+| Sign flip 10 %, HOM FedAvg | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 |
+| Sign flip 10 %, HM ClusterFedAvg | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 |
+| Sign flip 10 %, HS FedAvg | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 |
+| Sign flip 10 %, HSM ClusterFedAvg | 2 of 5 | 0 of 5 | 4 of 5 | 5 of 5 |
+| Sign flip 20 %, HOM FedAvg | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 |
+| Sign flip 20 %, HM ClusterFedAvg | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 |
+| Sign flip 20 %, HS FedAvg | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 |
+| Sign flip 20 %, HSM ClusterFedAvg | 3 of 5 | 3 of 5 | 5 of 5 | 5 of 5 |
+| Sign flip 30 %, HOM FedAvg | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 |
+| Sign flip 30 %, HM ClusterFedAvg | 0 of 5 | 1 of 5 | 0 of 5 | 0 of 5 |
+| Sign flip 30 %, HS FedAvg | 1 of 5 | 0 of 5 | 3 of 5 | 4 of 5 |
+| Sign flip 30 %, HSM ClusterFedAvg | 5 of 5 | 2 of 3 | 5 of 5 | 4 of 4 |
+
+Other attacks:
+
+| | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| Gap, Random flip 30 % | +15.3 | +7.1 | **+4.9** strong, no claim | +6.0 |
+| Gap, Random flip 20 % | -0.4 | +2.4 | +7.1 | +4.6 |
+| Gap, Random flip 10 % | +1.1 | **+6.7** weak | +3.2 | +2.5 |
+| Gap, Gaussian 30 % | +5.1 | +1.9 | +3.9 | +5.2 |
+| Left, Random flip 30 % | -1.4 | +0.3 | -0.2 | -0.8 |
+| Left, Random flip 20 % | -2.1 | +0.3 | -1.4 | -0.5 |
+| Left, Random flip 10 % | -1.8 | +0.6 | -0.3 | +0.5 |
+| Left, Gaussian 30 % | -1.8 | -0.1 | +1.1 | +2.4 |
+
+- **Why two sentences.** The gap holds at 10 % on all four, strong on both scales, and without the pair. At 20 % it carries a claim on IDS only, because on the images all sizes are near the bottom. What is left holds at 20 % on three datasets, at 10 % on the images only.
+- **By dataset:** ToN-IoT is not clear in what is left at 20 % (three seeds keep about 26 points more, two about 1).
+- **By attack:** with random flip or Gaussian noise neither half carries a claim, except the gap on ToN-IoT at 10 % random flip (+6.7 weak).
+- **By method:** only ClusterFedAvg is used. On 5G-NIDD distillation narrows the gap by 49 points at 20 %. On the images it does not at 20 %.
+- **FedAvg at 30 %** also stays damaged in 3 and 4 of 5 image runs, on IDS in 1 and 0 of 5.
+- **The image learning rate falls,** so recovery times are not general (rule 13).
+- **Selection:** 10 % for the gap was chosen after the image results. The frozen IDS number is the one at 20 %.
+- **Abstract:** "This damage was very unequal between the model sizes and often remained long after the attack."
+- **Results:** "At 10 %, chosen after seeing the results because the gap can be read there on all four datasets, the damage of the worst and the best size lay 33.7, 14.1, 14.2 and 37.8 points further apart than with FedAvg. At 20 %, 3 of 5 runs on each intrusion dataset and 5 of 5 on each image dataset still had at least 10 points of damage long after the attack, against none of 5 with FedAvg on every dataset."
+
+## Message 5: what server training does depends on the dataset. Keep, name attack and condition
+
+FedDF or DC-FL (our own method) minus ClusterFedAvg, HM, random flip 30 %. Registered main.
+
+| | Dataset | Points, strength | Seeds 42, 211, 307, 509, 701 | In % of the clean score | Claim | Macro-F1 under attack |
+|---|---|---|---|---|---|---:|
+| Random flip 30 %, FedDF | 5G-NIDD | **+6.4** [1.8, 11.1] weak | +4.7 +9.4 +7.5 +9.9 +0.8 | **+6.7** [2.0, 11.4] weak | yes | 81.1 and 85.9 |
+| Random flip 30 %, FedDF | 5G-NIDD, without the pair | **+9.0** [3.4, 14.7] strong | +7.7 +14.4 +11.6 +9.4 +2.2 | **+9.4** [3.7, 15.1] strong | yes | - |
+| Random flip 30 %, FedDF | ToN-IoT | **-8.5** [-11.8, -5.1] strong | -7.5 -6.9 -13.1 -8.3 -6.6 | **-9.1** [-12.6, -5.5] strong | yes | 91.5 and 82.8 |
+| Random flip 30 %, FedDF | CIFAR-10 | **-3.5** [-4.3, -2.8] strong | -3.0 -4.3 -3.0 -4.1 -3.3 | **-4.4** [-5.4, -3.4] strong | yes | 67.7 and 65.4 |
+| Random flip 30 %, FedDF | Fashion-MNIST | **-8.5** [-9.9, -7.2] strong | -9.5 -7.9 -9.8 -7.1 -8.3 | **-9.3** [-10.8, -7.8] strong | yes | 87.1 and 79.0 |
+| Random flip 30 %, DC-FL | 5G-NIDD | **+9.8** [4.4, 15.1] strong | +9.7 +8.5 +8.6 +16.9 +5.1 | **+9.9** [4.3, 15.5] strong | yes | 79.8 and 85.9 |
+| Random flip 30 %, DC-FL | 5G-NIDD, without the pair | **+11.7** [7.7, 15.6] strong | +11.7 +11.0 +11.9 +16.3 +7.3 | **+11.8** [7.8, 15.8] strong | yes | - |
+| Random flip 30 %, DC-FL | ToN-IoT | **-4.1** [-6.4, -1.9] strong | -3.7 -3.7 -4.2 -7.0 -2.0 | **-4.5** [-6.9, -2.0] strong | yes | 87.2 and 82.8 |
+| Random flip 30 %, DC-FL | CIFAR-10 | **-2.2** [-2.5, -1.8] strong | -1.9 -2.5 -2.1 -1.8 -2.5 | **-2.9** [-3.3, -2.4] strong | yes | 67.1 and 65.4 |
+| Random flip 30 %, DC-FL | Fashion-MNIST | **-5.5** [-7.4, -3.7] strong | -6.0 -5.6 -6.8 -3.0 -6.3 | **-6.1** [-8.1, -4.0] strong | yes | 84.7 and 79.0 |
+
+Other attacks and conditions:
+
+| | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| HM, Sign flip 30 %, FedDF | +0.3 | +3.2 | **-1.2** weak, no claim | -0.1 |
+| HM, Sign flip 30 %, DC-FL | **+3.7** weak | -3.6 | **-2.1** moderate | **-1.3** strong |
+| HM, Sign flip 20 %, FedDF | +1.2 | -0.0 | -0.1 | +0.0 |
+| HM, Sign flip 20 %, DC-FL | **+3.2** weak | **-0.5** weak | **-0.7** weak | **-0.3** strong |
+| HM, Sign flip 10 %, FedDF | -0.2 | -0.1 | -0.0 | +0.0 |
+| HM, Sign flip 10 %, DC-FL | +0.8 | **-0.3** weak | -0.3 | **-0.1** weak |
+| HM, Random flip 20 %, FedDF | **+10.2** strong | **-4.3** strong | -1.5 | **-3.1** strong |
+| HM, Random flip 20 %, DC-FL | **+10.3** strong | -2.6 | **-1.2** strong | **-2.4** strong |
+| HM, Random flip 10 %, FedDF | **+8.0** moderate | -0.6 | -0.4 | **-0.4** strong |
+| HM, Random flip 10 %, DC-FL | **+8.1** moderate | -0.3 | **-0.6** strong | **-0.4** strong |
+| HM, Gaussian 30 %, FedDF | +0.4 | -0.1 | -0.3 | -0.8 |
+| HM, Gaussian 30 %, DC-FL | +1.9 | -0.1 | **-5.8** strong | **-5.5** strong |
+| HSM, Sign flip 30 %, FedDF | -1.8 | 2 seeds collapsed | 4 seeds collapsed | 3 seeds collapsed |
+| HSM, Sign flip 30 %, DC-FL | -7.1 | 2 seeds collapsed | 1 seeds collapsed | 3 seeds collapsed |
+| HSM, Sign flip 20 %, FedDF | -3.4 | 1 seeds collapsed | **+7.2** strong, no claim | **+12.6** strong, no claim |
+| HSM, Sign flip 20 %, DC-FL | -10.2 | **-23.5** strong | +2.6 | +3.5 |
+| HSM, Sign flip 10 %, FedDF | -12.8 | **+12.1** moderate | +8.4 | **+19.6** strong |
+| HSM, Sign flip 10 %, DC-FL | -0.8 | **-8.5** weak | +1.7 | -5.5 |
+| HSM, Random flip 30 %, FedDF | +5.7 | -2.5 | +3.8 | -6.4 |
+| HSM, Random flip 30 %, DC-FL | +10.4 | -3.2 | +1.8 | -4.6 |
+| HSM, Random flip 20 %, FedDF | +6.7 | -2.3 | +2.7 | -2.4 |
+| HSM, Random flip 20 %, DC-FL | +12.3 | -4.4 | +4.3 | -1.1 |
+| HSM, Random flip 10 %, FedDF | +6.1 | -2.8 | +0.1 | -0.6 |
+| HSM, Random flip 10 %, DC-FL | +11.4 | **-5.4** strong | +1.0 | -2.1 |
+| HSM, Gaussian 30 %, FedDF | +5.3 | -0.3 | **+6.1** strong, no claim | +6.3 |
+| HSM, Gaussian 30 %, DC-FL | -1.9 | -1.1 | **+2.8** weak, no claim | -2.9 |
+
+| | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| Left, HM, random flip 30 %, FedDF | +1.9 | +0.1 | **+2.1** strong | **+0.3** weak |
+| Left, HM, random flip 30 %, DC-FL | **+2.4** weak | -0.1 | +0.1 | -0.0 |
+
+**Collapses, beside the message:**
+
+| Collapsed runs of five, HSM | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---:|---:|---:|---:|
+| Sign flip 30 %, ClusterFedAvg | 0 | 2 | 0 | 1 |
+| Sign flip 30 %, FedDF | 0 | 1 | 4 | 4 |
+| Sign flip 30 %, DC-FL | 0 | 1 | 2 | 3 |
+| Sign flip 30 %, HeteroFL | 0 | 2 | 0 | 1 |
+| Sign flip 30 %, FedRolex | 0 | 2 | 0 | 0 |
+| Sign flip 20 %, ClusterFedAvg | 0 | 0 | 0 | 0 |
+| Sign flip 20 %, FedDF | 0 | 1 | 0 | 0 |
+| Sign flip 20 %, DC-FL | 0 | 0 | 0 | 0 |
+| Sign flip 20 %, HeteroFL | 0 | 1 | 0 | 0 |
+| Sign flip 20 %, FedRolex | 0 | 2 | 0 | 0 |
+
+- **Why keep.** All eight results carry a claim. Three datasets point one way and 5G-NIDD the other. Without the pair 5G-NIDD becomes stronger, not weaker (FedDF +9.0, DC-FL +11.7, both strong).
+- **By attack:** for sign flip in HM the differences are at most 3.7 points. At 30 % DC-FL loses clearly less on the images and more on 5G-NIDD (weak). With Gaussian noise only DC-FL helps, on the images (-5.8 and -5.5).
+- **By condition:** with non-IID data no random-flip result at 30 % is clear. FedDF even loses more at 10 % sign flip on ToN-IoT (+12.1) and Fashion-MNIST (+19.6). DC-FL loses less at 20 % on ToN-IoT (-23.5 strong).
+- **After the attack** the help is gone. FedDF leaves 2.1 (CIFAR-10) and 0.3 points (Fashion-MNIST) more than ClusterFedAvg.
+- **Collapses on the images at 30 % sign flip in HSM, of ten runs:** FedDF 8, DC-FL 5, ClusterFedAvg 1. On ToN-IoT it is 1, 1 and 2 of five, on 5G-NIDD none. We found no sign that their models grew faster (five seeds, wide intervals). They stopped at shorter models than ClusterFedAvg in the same dataset and seed in 12 of 13 cases. Ending early more often is a practical disadvantage.
+- **Not a like-for-like comparison:** both server methods use trusted data that ClusterFedAvg does not have.
+- **Selection:** random flip was named after the IDS results. It is one of the registered main attacks.
+- **Abstract:** "With IID data and random label flips, server-side training reduced the damage on three datasets and increased it on 5G-NIDD."
+- **Results:** "Against ClusterFedAvg, FedDF changed the damage by +6.4, -8.5, -3.5 and -8.5 points, and our own method DC-FL by +9.8, -4.1, -2.2 and -5.5 (5G-NIDD, ToN-IoT, CIFAR-10, Fashion-MNIST). With non-IID data and 30 % sign flip on the images, 8 of 10 FedDF runs and 5 of 10 DC-FL runs collapsed, against 1 of 10 with ClusterFedAvg."
+
+## I2: what holds where
+
+Clear results in the direction named. "Holds" for macro-F1 differences means a claim on both scales unless the line says otherwise.
+
+| | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| Damage itself, HOM FedAvg, Sign flip 30 % | **+2.8** strong | **+3.4** strong | **+11.1** strong | **+2.4** strong |
+| Damage itself, HOM FedAvg, Random flip 30 % | **+5.9** strong | **+10.3** strong | **+10.6** strong | **+12.0** strong |
+| Damage itself, HOM FedAvg, Gaussian 30 % | -0.4 | -0.0 | **+28.9** strong | **+7.7** strong |
+| Both kinds minus their sum, Sign flip 30 %, ClusterFedAvg | +13.8 | 2 seeds collapsed | -11.8 | 1 seeds collapsed |
+| Both kinds minus their sum, Sign flip 20 %, ClusterFedAvg | **+25.7** strong | **+20.4** moderate | **+9.5** weak | **+32.5** strong |
+| Both kinds minus their sum, Sign flip 10 %, ClusterFedAvg | +13.2 | +7.8 | **+12.4** weak | **+36.8** strong |
+| Growth of the extra damage of ClusterFedAvg, Sign flip 30 % | +15.3 | 2 seeds collapsed | -1.6 | 1 seeds collapsed |
+| Growth of the extra damage of ClusterFedAvg, Sign flip 20 % | **+21.9** strong | **+20.0** strong | **+14.1** strong | **+16.0** strong, no claim |
+| Growth of the extra damage of ClusterFedAvg, Sign flip 10 % | +10.2 | **+6.3** weak | **+14.6** strong | **+23.4** strong |
+| Gap in HSM, Sign flip 20 %, HeteroFL minus ClusterFedAvg | **-23.2** strong | 1 seeds collapsed | +1.4 | -2.0 |
+| Gap in HSM, Sign flip 20 %, FedDF minus ClusterFedAvg | **-49.0** strong | 1 seeds collapsed | -0.5 | -7.8 |
+| Gap in HSM, Sign flip 20 %, DC-FL minus ClusterFedAvg | **-49.3** strong | **-25.0** weak | -3.5 | -0.2 |
+| Gap in HSM, Sign flip 10 %, HeteroFL minus ClusterFedAvg | **-27.2** strong | -2.0 | +0.3 | -17.2 |
+| Gap in HSM, Sign flip 10 %, FedDF minus ClusterFedAvg | **-33.8** strong | **-13.2** weak | +3.5 | **-21.7** strong |
+| Gap in HSM, Sign flip 10 %, DC-FL minus ClusterFedAvg | -24.6 | -9.5 | +2.5 | -9.7 |
+
+| Clean macro-F1, no attack | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| HS minus HOM, FedAvg | -3.6 | **-10.7** strong | **-25.4** strong | **-12.5** strong |
+| HM HeteroFL minus HOM | -2.0 | -0.3 | **-3.6** strong | **-1.4** strong |
+| HM FedRolex minus HOM | **-14.8** strong | **-23.1** strong | **-22.1** strong | **-13.1** strong |
+| HM ClusterFedAvg minus HOM | -0.4 | -0.1 | **-1.7** strong | **-0.5** strong |
+| HSM HeteroFL minus HS | **-11.8** strong | **-6.9** strong | **-15.1** strong | **-10.1** strong |
+| HSM FedRolex minus HS | **-24.8** strong | **-27.2** strong | **-24.8** strong | **-26.5** strong |
+| HSM ClusterFedAvg minus HS | **-16.5** strong | **-6.6** strong | **-18.2** strong | **-11.9** strong |
+| HM FedDF minus ClusterFedAvg | +1.6 | +0.2 | **-1.3** strong | **-0.4** strong |
+| HM DC-FL minus ClusterFedAvg | **+3.7** weak | +0.3 | **-0.5** strong | **+0.2** strong |
+
+| Finding | 5G-NIDD | ToN-IoT | CIFAR-10 | Fashion-MNIST |
+|---|---|---|---|---|
+| **On all four** | | | | |
+| Non-IID data add damage, sign flip 30 % (message 1) | yes, moderate | yes | yes | yes |
+| ClusterFedAvg adds damage in HSM, sign flip 20 % (message 3) | yes | yes, moderate | yes, weak | yes |
+| Wider gap between the sizes, sign flip 10 % (message 4) | yes | yes | yes | yes |
+| Both kinds cost more than their sum, ClusterFedAvg, sign flip 20 % | yes | yes, moderate | yes, weak | yes |
+| That extra damage grows during the attack, sign flip 20 % | yes | yes | yes | points only |
+| FedRolex adds damage with IID data, sign flip 30 % | yes, moderate | yes | yes | yes |
+| Clean score of HeteroFL, FedRolex and ClusterFedAvg is lower than FedAvg in HSM; FedRolex also in HM | yes | yes | yes | yes |
+| FedAvg in HS at 20 % sign flip: no run keeps 10 points | 0 of 5 | 0 of 5 | 0 of 5 | 0 of 5 |
+| **On three** | | | | |
+| Server training helps, HM, random flip 30 % (message 5) | **opposite** | yes | yes | yes |
+| ClusterFedAvg leaves more damage, sign flip 20 % (message 4) | yes | not clear | yes | yes |
+| Non-IID data add damage, sign flip 20 % | not clear | yes | yes | yes |
+| Runs collapse, only HSM with sign flip | none | 12 | 6 | 9 |
+| **Only on IDS** | | | | |
+| Wider gap between the sizes at 20 % | yes | yes, weak | points only | not clear |
+| Gaussian noise does no clear damage to FedAvg with IID data | yes | yes | no, +28.9 | no, +7.7 |
+| **Only on the images** | | | | |
+| Mixed sizes add damage with IID data under Gaussian noise, all three methods | no | no, ClusterFedAvg +0.2 | yes | yes |
+| ClusterFedAvg adds damage in HSM already at 10 % sign flip | not clear | not clear | yes, weak | yes |
+| It leaves more damage already at 10 % | not clear | not clear | yes, weak | yes |
+| FedAvg in HS keeps damage after 30 % sign flip in most runs | 1 of 5 | 0 of 5 | 3 of 5 | 4 of 5 |
+| DC-FL loses less under Gaussian noise, HM | no | no | yes | yes |
+| **On one dataset** | | | | |
+| Server training adds damage, random flip, HM | **yes** | no | no | no |
+| Distillation narrows the gap strongly at 20 % sign flip, both methods | **yes, -49** | DC-FL weak | no | no |
+| HeteroFL adds damage in HSM at the registered 30 % sign flip | **yes, moderate** | collapsed | not clear | collapsed |
+| Non-IID data add damage under random flip 30 % | not clear | not clear | **yes** | not clear |
+| Non-IID data add damage under Gaussian noise | no | no | no | **yes, +3.6** |
+| ClusterFedAvg adds damage in HSM under Gaussian noise | no | no | no | **yes, +12.8** |
+| **On none** | | | | |
+| ClusterFedAvg adds damage in HSM at the registered 30 % sign flip | not clear | collapsed | not clear | collapsed |
+| Non-IID data add damage at 10 % sign flip | not clear | not clear | not clear | not clear |
+
+"Not clear" never means "no effect". "Only on IDS" and "only on the images" describe these two datasets each, not the whole domain: classes, models, learning rate and number of rounds differ at the same time.
+
+## Main figures: at most four (proposal, nothing drawn)
+
+| No. | Shows | Message | State |
+|---|---|---|---|
+| 1 | Extra damage of non-IID data (HS minus HOM) and of mixed sizes (HM minus HOM, three methods) under sign and random flip at 30 %, four datasets, with intervals and single seeds. Gaussian noise as a third row | 1 and 2 | New drawing from existing numbers. Replaces `fig_main_heterogeneity.png` (IDS only) and `fig_core_images.png` (images only) |
+| 2 | Macro-F1 without and under sign flip, FedAvg in HS beside ClusterFedAvg in HSM, 30 % (registered) next to 20 %, four datasets, extra damage in points and percent | 3 | **Ready:** `fig_message3.png` |
+| 3 | Left: gap between the sizes at 10 %, four datasets, single seeds. Right: damage over the rounds at 20 % for both arms, four datasets, with the end of the attack marked | 4 | New drawing from the parts of `fig_f_images.png` (a), `fig_g_images.png` and `fig_g2_recovery.png` |
+| 4 | FedDF and DC-FL minus ClusterFedAvg, HM, random flip 30 %, four datasets, 5G-NIDD with and without the pair. Beside it the collapsed runs at 30 % sign flip in HSM | 5 | New drawing. Replaces `fig_h2_images.png` in the main text |
+
+If only three fit, leave out figure 4: its eight numbers and the collapses fit in a small table. All other figures go to the appendix. `fig_c5_images.png` was planned for the main text beside message 3 (Block 4). With these four it would move to the appendix, because figure 3 already shows the sizes. **This changes an earlier decision of the owner and needs his yes.**
+
+## Speaks against it
+
+(1) The four datasets share their draws, so "on all four" is one test of the splits, not four. (2) Three of the five messages concern sign flip in HS and HSM and share many runs. (3) Messages 3 and 4 compare the same two arms and are not independent of each other. (4) Percent on IDS was never registered. (5) "Little" in message 2 and "far more" in message 1 are words for sizes we saw. No limit was fixed before.
+
+**Do not write:** "confirmed on four independent datasets", "mixed sizes have no effect with IID data", "server training protects", "mixed sizes lower the threshold for poisoning", or any mean over the four datasets.
+
+**IDS, one line.** Messages 1 and 3 (20 %): same direction. Message 2: same size, but clearer on the images, and Gaussian noise is different. Message 4: same at 10 % for the gap; what is left is the same at 20 %, except that ToN-IoT is not clear. Message 5: ToN-IoT the same, 5G-NIDD the opposite.
