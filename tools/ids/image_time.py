@@ -20,6 +20,8 @@ G2 Every score is compared with the clean run in the SAME rounds, because clean 
    At similar damage: ClusterFedAvg in HSM at 20 % against FedAvg in HS at 30 %, the pair used for IDS.
    Contrasts of what is left: HS - HOM, HM - HOM, HSM - HS, server training minus ClusterFedAvg in HM and HSM. Claims by rule 6, FedRolex by rule 1 with rounds 129-192.
 Collapsed runs have no recovery. They are counted and never averaged in.
+Added after the first run: runs and size models with 10 points or more left, like with like and by condition (the IDS counts);
+   the fate of every size model by its own macro-F1 at the stop, with the IDS bins (0-5, 5-10, 10-20, 20 and more), to separate how deep a model fell from the condition.
 """
 import contextlib
 import statistics as st
@@ -43,6 +45,7 @@ SIGN = ('sign_flip-30', 'sign_flip-20', 'sign_flip-10')
 SHOWN = (*SIGN, 'label_random-30', 'gaussian-30')
 FEW = (('HOMO', 'FedAvg'), ('HM', 'ClusterFedAvg'), ('HS', 'FedAvg'), *(('HSM', m) for m in (*r.MIXED, *q.SERVER)))
 ALONE = ('HSM', 'ClusterFedAvg')
+BINS = ((0, 5), (5, 10), (10, 20), (20, 101))                                # as in ids_recovery
 WORDS = ('not hit', 'recovered', 'partly', 'not recovered')
 LATER = [('HS - HOM', 'HS', 'FedAvg', 'HOMO', 'FedAvg'), *((f'HM {m} - HOM', 'HM', m, 'HOMO', 'FedAvg') for m in r.MIXED),
          *((f'HSM {m} - HS', 'HSM', m, 'HS', 'FedAvg') for m in r.MIXED), *((f'{x} {m} - ClusterFedAvg', x, m, x, 'ClusterFedAvg') for x in ('HM', 'HSM') for m in q.SERVER)]
@@ -108,6 +111,12 @@ def fully(runs, d, arm, cell):
         y = [[v[i] for v in one] for one in x]
         out.append(None if y[0][0] is None else 'not hit' if all(v[0] == 'not hit' for v in y) else all(set(v) <= {'recovered', 'not hit'} for v in y))
     return out
+
+
+def fate(runs, d, arm, cells=SIGN):
+    """{bin: [points left of every finished size model that had this macro-F1 in rounds 89-96]}"""
+    x = [v for _, v in q.size_models(runs, cells, (arm[0],), (arm[1],), (d,)) if v]
+    return {one: [v[2] for v in x if one[0] <= v[3] < one[1]] for one in BINS}
 
 
 def early_clean(runs, d, arm, cell):
@@ -305,6 +314,25 @@ def page(runs):
                             good.append(v < 5), wrong.append(x < 5)
         lines.append(f"| {condition.replace('HOMO', 'HOM')} | {sum(good)} of {len(good)} | {sum(wrong)} of {len(wrong)} |")
     out['same rounds'] = lines
+    lines = head(('Sign flip', 'Dataset', 'Condition, method'), ('Runs with 10 points or more left', 'Size models with 10 or more left', 'Size models that lost 50 or more'))
+    for cell in SIGN:
+        for d in r.DATASETS:
+            for arm in (('HS', 'FedAvg'), ALONE):
+                gone, much, _, _ = q.outcomes(runs, (cell,), arm[0], (arm[1],), (d,))
+                x = q.size_models(runs, (cell,), (arm[0],), (arm[1],), (d,))
+                n = sum(v is not None for _, v in x)
+                lines.append(f"| {cell[10:]} % | {b.NAMES[d]} | {a.label(arm)} | {much} of {5 - gone}{f', {gone} collapsed' if gone else ''} | {q.lost(x, 10)} of {n} | {q.lost(x, 50)} of {n} |")
+    out['like with like'] = lines
+    lines = head(('Runs with 10 points or more left', 'Dataset'), ('HOM (one method)', 'HM (five methods)', 'HS (one method)', 'HSM (five methods)'))
+    for cell, d in cells:
+        row = [q.outcomes(runs, (cell,), v, [m for x, m in ARMS if x == v], (d,)) for v in ('HOMO', 'HM', 'HS', 'HSM')]
+        lines.append(f'| {name(cell)} | {b.NAMES[d]} | ' + ' | '.join(f"{v[1]} of {sum(v[1:])}{f', {v[0]} collapsed' if v[0] else ''}" for v in row) + ' |')
+    out['ten left'] = lines
+    lines = head(('Macro-F1 of the size model at the stop: below 5 left / 5 to 10 / 10 or more', 'Dataset'), (f"{lo} to {hi} %" if hi < 100 else f'{lo} % and more' for lo, hi in BINS))
+    for arm in (('HS', 'FedAvg'), *(('HSM', m) for m in (*r.MIXED, *q.SERVER))):
+        for d in r.DATASETS:
+            lines.append(f'| {a.label(arm)} | {b.NAMES[d]} | ' + ' | '.join(f'{sum(v < 5 for v in x)} / {sum(5 <= v < 10 for v in x)} / {sum(v >= 10 for v in x)}' if x else '-' for x in fate(runs, d, arm).values()) + ' |')
+    out['fate'] = lines
     lines = head(('Attack', 'Dataset'), map(a.label, FEW))
     for cell in SHOWN:
         for d in r.DATASETS:
