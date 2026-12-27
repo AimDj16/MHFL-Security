@@ -137,6 +137,8 @@ def interval(x):
 def judge(name, values, sign):
     """The rule of REPEAT-v1 for the five new seeds alone."""
     have = [v for v in values if v is not None]
+    if sign is None and len(have) < 5:      # M2 has only two verdicts, and a contrast with a collapsed run cannot be CONFIRMED
+        return f'NOT CONFIRMED ({len(have)} of 5 seeds have a result)'
     if len(have) < 5:
         if len(have) < 2:
             return 'NOT JUDGED: too few results'

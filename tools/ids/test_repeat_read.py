@@ -58,6 +58,7 @@ class Repeat(unittest.TestCase):
         self.assertEqual(x.judge('', [5, 6, 7, 5, 6], -1), 'NOT CONFIRMED')
         self.assertEqual(x.judge('', [-6, -8, -6, -6, -6], None), 'CONFIRMED')
         self.assertEqual(x.judge('', [8] * 5, None), 'NOT CONFIRMED')
+        self.assertTrue(x.judge('', [1, 1, None, None, None], None).startswith('NOT CONFIRMED (2 of 5'))
         self.assertIn('cannot be CONFIRMED', x.judge('', [5, 6, 7, 5, None], 1))
         self.assertIn('clear', x.ten([5] * 5 + [6] * 4 + [-.1])), self.assertIn('not clear', x.ten([5] * 5 + [6] * 3 + [-.1] * 2))
         with self.assertRaisesRegex(SystemExit, 'M1 on 5g-nidd'):
