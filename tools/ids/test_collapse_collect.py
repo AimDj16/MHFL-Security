@@ -32,6 +32,10 @@ class Collect(unittest.TestCase):
             self.assertIn('stopped 2 time(s): FloatingPointError', text)
             self.assertIn('round   7  small 1.0e+07   medium 1.0e+00   large 1.0e+00', text)
             self.assertEqual(text.count('1 stopped run(s)'), 2)
+            with contextlib.redirect_stdout(io.StringIO()) as again:
+                self.assertEqual(c.main(['--copies', '--cloud', str(cloud)]), 0)
+            for want in ('stopped 2 time(s): FloatingPointError', 'round   7  small 1.0e+07   medium 1.0e+00   large 1.0e+00', '1 copies in'):
+                self.assertIn(want, again.getvalue())
             files = list(cloud.iterdir())
             self.assertEqual(len(files), 1)
             with ZipFile(files[0]) as z:
