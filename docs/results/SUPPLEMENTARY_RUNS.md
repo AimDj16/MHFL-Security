@@ -1,6 +1,6 @@
 # Supplementary runs: proposal
 
-Written 24 December 2026. **Row 5 was approved by the owner on 26 December and is registered in `configs/studies/ids/IDS-HTTPFLOOD-v1.json`, with its predictions, before the first run.** Rows 1 to 4 are not approved: parked by the owner on 24 December, and the list may change. New results are analysed separately from the five main seeds.
+Written 24 December 2026. **Row 5 was approved by the owner on 26 December and is registered in `configs/studies/ids/IDS-HTTPFLOOD-v1.json`, with its predictions, before the first run.** **On 27 December the owner approved a wider version of row 2:** five new seeds on all four datasets, 580 runs, for messages 1 to 5, registered in `configs/studies/REPEAT-v1.json` with predictions before the first run. Rows 1, 3 and 4 are not approved, and the list may change. New results are analysed separately from the five main seeds.
 
 | Order | Runs | Claim it tests | Size |
 |---|---|---|---:|

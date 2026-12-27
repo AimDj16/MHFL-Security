@@ -29,6 +29,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 import numpy as np
 
+import repeat_seeds
 from boosting import Boosted
 from unified_attacks import UnifiedAttack, study_spec, AttackSpec
 
@@ -76,7 +77,7 @@ def parse_cell(cell):
 
 def check_allowed(reg, seed, cell, condition, method):
     kind, percent, multiplier = parse_cell(cell)
-    pilot, confirmatory = seed in reg['pilot_seeds'], seed in reg['confirmatory_seeds']
+    pilot, confirmatory = seed in reg['pilot_seeds'], seed in (*reg['confirmatory_seeds'], *repeat_seeds.SEEDS)
     if not (pilot or confirmatory):
         fail('Seed is neither a pilot nor a confirmatory seed')
     if condition not in CONDITIONS:

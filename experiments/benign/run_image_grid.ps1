@@ -4,6 +4,7 @@
 param(
     [ValidatePattern('^PC(0[1-9]|1[0-9]|2[0-4])$')][string]$Pc,
     [int]$Limit = 0,
+    [ValidateSet('main','repeat')][string]$Part = 'main',
     [switch]$SetupOnly,
     [switch]$DryRun
 )
@@ -20,6 +21,10 @@ $map = @{
 $known = $map[$env:COMPUTERNAME]
 if ($known -and $Pc -and $Pc -ne $known) { throw "This computer is $known, not $Pc" }
 if ($known) { $Pc = $known }
+if (!$Pc) {   # PC19 has no registered name. Its own earlier logs say which PC it is.
+    $was = @(Get-ChildItem (Join-Path $HOME 'MHFL-results') -Filter 'IMG-GRID-PC*.log' -ErrorAction SilentlyContinue | ForEach-Object { if ($_.Name -match '^IMG-GRID-(PC\d\d)-') { $Matches[1] } } | Sort-Object -Unique)
+    if ($was.Count -eq 1) { $Pc = $was[0] }
+}
 if (!$Pc) { $Pc = (Read-Host "This computer is $env:COMPUTERNAME. Which PC is it (PC01 to PC24)").Trim().ToUpper() }
 if ($Pc -notmatch '^PC(0[1-9]|1[0-9]|2[0-4])$') { throw 'Expected PC01 to PC24' }
 if (!$known -and ($map.Values -contains $Pc)) { throw "$Pc is another computer" }
@@ -110,7 +115,7 @@ try {
     $env:PYTHONPATH = $deps
     & $python -B -c 'import torch,numpy,fedagghub; assert torch.cuda.device_count()==1; print(torch.__version__,numpy.__version__,fedagghub.__version__,torch.cuda.get_device_name(0))'
     if ($LASTEXITCODE -ne 0) { throw 'CUDA check failed' }
-    & $python -B -m unittest test_image_attacks test_image_grid
+    & $python -B -m unittest test_image_attacks test_image_grid test_repeat_seeds
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
     $passed = Join-Path $base "IMG-GRID-tests-passed-$rev.txt"
     if (!(Test-Path -LiteralPath $passed)) {
@@ -125,9 +130,10 @@ try {
     if ($SetupOnly) { return }
 
     Write-Host '5/5 Runs' -ForegroundColor Cyan
-    $run = @('run','--pc',$Pc,'--repo',$hub,'--root',$data,'--work',(Join-Path $base 'IMG-GRID-v1'),
-             '--cloud',(Join-Path $cloud 'PhD/MHFL-Security/E6-Images/Grid-v1'))
-    if (Test-Path -LiteralPath 'D:/' -PathType Container) { $run += @('--backup','D:/ResearchData/MHFL-Image-Backups/IMG-GRID-v1') }
+    $store = @{main='IMG-GRID-v1'; repeat='IMG-REPEAT-v1'}[$Part]
+    $run = @('run','--part',$Part,'--pc',$Pc,'--repo',$hub,'--root',$data,'--work',(Join-Path $base $store),
+             '--cloud',(Join-Path $cloud ('PhD/MHFL-Security/E6-Images/' + @{main='Grid-v1'; repeat='Repeat-v1'}[$Part])))
+    if (Test-Path -LiteralPath 'D:/' -PathType Container) { $run += @('--backup',"D:/ResearchData/MHFL-Image-Backups/$store") }
     if ($Limit -gt 0) { $run += @('--limit',$Limit) }
     if ($DryRun) { & $python -B -u image_grid.py @run --dry-run; return }
     $others = 'ids_grid|ids_attacked|ids_tier_attacked|image_pilot|a1_homo192|a3_pilot_images|night192|image_e60'

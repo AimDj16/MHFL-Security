@@ -1,7 +1,8 @@
 """Read-only: progress of the image grid, from file names and status files in OneDrive. Shows no scores.
 
-Usage:  python -B image_grid_status.py [GRID_FOLDER] [--compare]
+Usage:  python -B image_grid_status.py [GRID_FOLDER] [--compare] [--repeat]
 
+--repeat shows the five new seeds (REPEAT-v1, folder Repeat-v1).
 --compare opens runs that two PCs have finished and checks that both give the same round table.
 """
 import collections
@@ -18,13 +19,15 @@ import image_grid as g  # noqa: E402
 DEFAULT = Path.home() / 'OneDrive - UWE Bristol/PhD/MHFL-Security/E6-Images/Grid-v1'
 
 
-def summary(folder, now=None):
+def summary(folder, now=None, part='main'):
     now, reg = now or datetime.now(), g.load_registration()
-    rows = g.plan(reg)
+    rows = g.plan(reg, part)
     done, _ = g.Cloud(folder, 'PC01').read(rows)
     lines = []
-    for title, test in [(f'Seed {s}', lambda r, s=s: r['seed'] == s and r['cell'] in g.CELLS) for s in reg['seeds']] + \
-                       [('Boosted target', lambda r: r['cell'] in g.BOOSTED), ('Placement test', lambda r: r['cell'] in g.PLACED)]:
+    titles = [(f'Seed {s}', lambda r, s=s: r['seed'] == s) for s in g.repeat_seeds.SEEDS] if part == 'repeat' else \
+        [(f'Seed {s}', lambda r, s=s: r['seed'] == s and r['cell'] in g.CELLS) for s in reg['seeds']] + \
+        [('Boosted target', lambda r: r['cell'] in g.BOOSTED), ('Placement test', lambda r: r['cell'] in g.PLACED)]
+    for title, test in titles:
         part = [r for r in rows if test(r)]
         lines.append(f"{title:<15}{sum(g.name_of(r) in done for r in part):>4}/{len(part)}"
                      f"{'  (Gaussian runs locked)' if any(g.locked(reg, r) for r in part) else ''}")
@@ -63,8 +66,9 @@ def compare(folder):
 
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if a != '--compare']
+    part = 'repeat' if '--repeat' in sys.argv else 'main'
+    args = [a for a in sys.argv[1:] if a not in ('--compare', '--repeat')]
     if len(args) > 1:
         raise SystemExit(__doc__)
-    target = Path(args[0]) if args else DEFAULT
-    print('\n'.join(compare(target) if '--compare' in sys.argv else summary(target)))
+    target = Path(args[0]) if args else DEFAULT.with_name('Repeat-v1') if part == 'repeat' else DEFAULT
+    print('\n'.join(compare(target) if '--compare' in sys.argv else summary(target, part=part)))

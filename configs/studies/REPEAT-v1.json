@@ -1,0 +1,112 @@
+{
+  "id": "REPEAT-v1",
+  "written": "2026-12-27",
+  "status": "SUPPLEMENTARY. Approved by the owner on 27 December 2026, written and pushed before the first run.",
+  "question": "Do the five main messages hold on five new random draws?",
+  "why": "Messages 3 and 4 stress 20 and 10 percent attackers, and message 5 names one attack, after the results were seen. All four datasets share the same five draws. New draws can test these choices.",
+  "seeds": [
+    1009,
+    1013,
+    1019,
+    1021,
+    1031
+  ],
+  "seed_rule": "The five smallest primes above 1000. None appears in the repository before. Checked before the first run, pass or fail only: the non-IID allocation of all four datasets meets its size and fitting limits. No allocation, attacker or result was looked at. If a seed cannot be set up, it is replaced by the next prime (1033, 1039, ...) and this is reported.",
+  "changes_with_the_seed": "Which client owns which rows, the size of each client, the attackers, the starting weights, the wrong labels of the random flip. Data, models, attacks, rounds and evaluation rows stay the same.",
+  "blocks": [
+    [
+      "HOMO",
+      [
+        "FedAvg-Small",
+        "FedAvg-Medium",
+        "FedAvg-Large"
+      ],
+      [
+        "clean",
+        "sign_flip-30"
+      ]
+    ],
+    [
+      "HS",
+      [
+        "FedAvg-Small",
+        "FedAvg-Medium",
+        "FedAvg-Large"
+      ],
+      [
+        "clean",
+        "sign_flip-30",
+        "sign_flip-20",
+        "sign_flip-10"
+      ]
+    ],
+    [
+      "HSM",
+      [
+        "ClusterFedAvg"
+      ],
+      [
+        "clean",
+        "sign_flip-30",
+        "sign_flip-20",
+        "sign_flip-10"
+      ]
+    ],
+    [
+      "HM",
+      [
+        "ClusterFedAvg"
+      ],
+      [
+        "clean",
+        "sign_flip-30",
+        "label_random-30"
+      ]
+    ],
+    [
+      "HM",
+      [
+        "FedDF",
+        "DCFL-S4"
+      ],
+      [
+        "clean",
+        "label_random-30"
+      ]
+    ]
+  ],
+  "runs": "580 = 29 per dataset and seed x 5 seeds x 4 datasets (145 per dataset).",
+  "measure": "As in the main study: macro-F1 damage in points against the clean run of the same block, rounds 65 to 96, sizes first, then seeds. Later rounds: 225 to 256 on IDS, 161 to 192 on images. Damage in percent of the clean score stands beside it.",
+  "predictions": {
+    "M1": "Sign flip 30: damage of FedAvg in HS minus HOMO is above zero on all four datasets.",
+    "M2": "Sign flip 30: damage of ClusterFedAvg in HM minus FedAvg in HOMO lies between -7 and +7 points on all four datasets. Only ClusterFedAvg is repeated.",
+    "M3": "Sign flip 20: damage of ClusterFedAvg in HSM minus FedAvg in HS is above zero on all four datasets.",
+    "M4a": "Sign flip 10: the gap between the damage of the worst and the best size is larger for ClusterFedAvg in HSM than for FedAvg in HS, on all four datasets.",
+    "M4b": "Sign flip 20, later rounds: more runs of ClusterFedAvg in HSM than of FedAvg in HS keep at least 10 points of damage (mean of the sizes), on all four datasets.",
+    "M5": "Random flip 30, HM: FedDF and DC-FL minus ClusterFedAvg is below zero on ToN-IoT, CIFAR-10 and Fashion-MNIST, and above zero on 5G-NIDD."
+  },
+  "judgement": {
+    "order": "The five new seeds alone first. Then all ten together. The five original seeds stay the main results of the paper.",
+    "new_seeds_M1_M3_M4a_M5": {
+      "CONFIRMED": "predicted direction in all five new seeds and the 95 percent t interval excludes zero",
+      "SAME DIRECTION": "the mean has the predicted direction, but not clear",
+      "NOT CONFIRMED": "the mean has the opposite direction"
+    },
+    "new_seeds_M2": {
+      "CONFIRMED": "the mean of the five lies within 7 points of zero",
+      "NOT CONFIRMED": "it does not"
+    },
+    "new_seeds_M4b": {
+      "CONFIRMED": "more runs than FedAvg",
+      "NOT CONFIRMED": "as many or fewer"
+    },
+    "ten_seeds": "Clear if the 95 percent t interval (9 degrees of freedom, 2.262) excludes zero and at least nine of ten seeds agree in direction.",
+    "consequence": "A message is weakened or removed for every dataset where it is NOT CONFIRMED. SAME DIRECTION is written as such."
+  },
+  "not_registered": "Sign flip 30 in HSM is run and reported, without a prediction: it was not clear or had collapsed runs in the main study.",
+  "collapse": "Same rules as in the main study (IDS-COLLAPSE-v1, IMAGE192_POLICY_v1.1). Collapsed runs are reported and never averaged away. A contrast with a collapsed run cannot be CONFIRMED.",
+  "known_when_written": "All results of the main study, of the boosted flips, of HTTPFlood and of the placement test. Nothing about these seeds except the check above.",
+  "stop": "No run starts after 2 January 2027. What is not finished is reported as missing.",
+  "rules": "Every result is reported, also against the predictions. Results are stored apart from the main grids. No frozen number changes.",
+  "code": "experiments/benign/repeat_seeds.py; ids_grid.py --part repeat; image_grid.py --part repeat"
+}

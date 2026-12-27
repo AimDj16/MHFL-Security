@@ -18,6 +18,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import repeat_seeds
 from ids_grid import copy_checked, sha, stay_awake
 
 CONFIG = Path(__file__).resolve().parents[2] / 'configs/studies/images'
@@ -62,10 +63,14 @@ def locked(reg, r):
     return r['cell'].startswith('gaussian') and reg['gaussian_multiplier'] is None
 
 
-def plan(reg):
+def plan(reg, part='main'):
     configs = [(c, m) for c, ms in reg['configurations'].items() for m in ms]
     block = lambda d, s, c, m, cells: [dict(dataset=d, seed=s, condition=c, method=m, cell=x) for x in cells]
     phases = []
+    if part == 'repeat':        # REPEAT-v1: one phase per new seed, no FedRolex
+        phases = [[r for c, m, cells in repeat_seeds.blocks() for d in reg['datasets'] for r in block(d, s, c, m, cells)]
+                  for s in repeat_seeds.SEEDS]
+        return deal(phases)
     for s in reg['seeds']:
         for last in (False, True):
             phases.append([r for c, m in configs if (m == 'FedRolex') == last for d in reg['datasets']
@@ -75,6 +80,10 @@ def plan(reg):
     for s in reg['seeds']:
         phases.append([r for m in ('HeteroFL', 'ClusterFedAvg', 'FedRolex') for d in reg['datasets']
                        for r in block(d, s, 'HM', m, PLACED)])
+    return deal(phases)
+
+
+def deal(phases):
     rows = []
     for n, phase in enumerate(phases):
         for i, r in enumerate(phase):
@@ -190,8 +199,9 @@ def launch_worker(args, r, out):
 
 
 def run(args, reg, launch=launch_worker, free_gb=lambda p: shutil.disk_usage(p).free / 1e9):
-    rows = [r for r in plan(reg) if not locked(reg, r)]
-    waiting = len(plan(reg)) - len(rows)
+    every = plan(reg, getattr(args, 'part', 'main'))
+    rows = [r for r in every if not locked(reg, r)]
+    waiting = len(every) - len(rows)
     args.work.mkdir(parents=True, exist_ok=True)
     cloud = Cloud(args.cloud, args.pc)
     failures, given_up, copies, minutes, collapsed, count = {}, set(), {}, {}, [], 0
@@ -256,11 +266,12 @@ def main(argv=None):
     for n in ('repo', 'root', 'work', 'cloud', 'backup'):
         p.add_argument('--' + n, type=Path)
     p.add_argument('--limit', type=int, default=0)
+    p.add_argument('--part', choices=('main', 'repeat'), default='main')
     p.add_argument('--dry-run', action='store_true')
     args = p.parse_args(argv)
     reg = load_registration()
     if args.action == 'plan':
-        rows = plan(reg)
+        rows = plan(reg, args.part)
         w = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator='\n')
         w.writeheader()
         w.writerows(rows)

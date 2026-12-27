@@ -27,6 +27,7 @@ from datetime import datetime
 from pathlib import Path
 
 import ids_attacked as ia
+import repeat_seeds
 
 DESIGN = Path(__file__).resolve().parents[2] / 'configs/studies/ids/IDS-GRID-v1.json'
 PCS = [f'PC{n:02}' for n in range(1, 17)]
@@ -39,7 +40,8 @@ CELLS = (['clean'] + [f'{k}-30' for k in DOSED + NULLS] + [f'{k}-{p}' for p in (
 BOOSTED = ['boosted_target-30']                               # IDS-BOOST-v1: a separate small grid, --part boost
 HTTPFLOOD = ['label_httpflood-30', 'boosted_httpflood-30']      # IDS-HTTPFLOOD-v1: 5G-NIDD only, --part http
 LABEL_FREE = ['clean', 'label_random-30', 'label_toward_benign-30', 'sign_flip-30']  # IDS-DCFL-V0-v1, --part dcfl
-FOLDERS = {'main': 'IDS-GRID-v1', 'boost': 'IDS-BOOST-v1', 'dcfl': 'IDS-DCFL-V0-v1', 'http': 'IDS-HTTPFLOOD-v1'}
+FOLDERS = {'main': 'IDS-GRID-v1', 'boost': 'IDS-BOOST-v1', 'dcfl': 'IDS-DCFL-V0-v1', 'http': 'IDS-HTTPFLOOD-v1',
+           'repeat': 'IDS-REPEAT-v1'}
 SIZE_GB = {'5g-nidd': 0.03, 'ton-iot': 0.30}  # one finished run: folder plus full archive
 
 
@@ -47,6 +49,8 @@ def plan(reg, part='main'):
     if part == 'dcfl':
         # DC-FL without validation runs on the PC that ran the matching DCFL-S4 block, with its own clean run.
         return [dict(r, method='DCFL-V0') for r in plan(reg) if r['method'] == 'DCFL-S4' and r['cell'] in LABEL_FREE]
+    if part == 'repeat':
+        return repeat_seeds.ids_rows(PCS)
     if part == 'http':
         # Same PC and same clean runs as the main grid.
         return [dict(r, cell=c) for r in plan(reg) if r['dataset'] == '5g-nidd' and r['cell'] == 'clean' for c in HTTPFLOOD]

@@ -22,6 +22,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 
 import image_grid as grid
+import repeat_seeds
 from boosting import boost, factor_for
 from image_attacks import ImageAttack
 from image_pilot import SignFlip
@@ -317,7 +318,7 @@ def main(argv=None):
     import night192 as night
     from image_hs import PINS, skew
     reg = grid.load_registration()
-    row = next((r for r in grid.plan(reg) if grid.name_of(r) == args.name), None)
+    row = next((r for r in grid.plan(reg) + grid.plan(reg, 'repeat') if grid.name_of(r) == args.name), None)
     if row is None or args.out.name != args.name or grid.locked(reg, row):
         raise SystemExit('Not a run of the grid, or still locked: ' + args.name)
     d, seed, mode, method, cell = (row[k] for k in ('dataset', 'seed', 'condition', 'method', 'cell'))
@@ -332,7 +333,7 @@ def main(argv=None):
     args.out.mkdir(exist_ok=True)
     w = grid.WIDTH.get(method, 0)
     kind = 'FedAvg' if w else method
-    env = dict(policy=reg['policy'], grid=reg['id'], dataset=d, seed=seed, mode=mode, method=kind, width=w, cell=cell,
+    env = dict(policy=reg['policy'], grid='REPEAT-v1' if seed in repeat_seeds.SEEDS else reg['id'], dataset=d, seed=seed, mode=mode, method=kind, width=w, cell=cell,
                rounds=192, clients=30, batch=64, epochs=2, split_seed=6001, split=[90, 5, 5],
                alpha=.1 if mode in ('HS', 'HSM') else None, architecture='ResNet-20 Option A', lr='cosine192',
                datahub=f.DH, handoff=f.LOCK, fedagghub_commit=FED_PIN, torch=str(torch.__version__),
