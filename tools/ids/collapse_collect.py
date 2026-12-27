@@ -31,10 +31,12 @@ def stopped(work):
 
 
 def weights(folder):
-    out = {}
-    for p in sorted(folder.rglob('round-*.npz')):
-        with np.load(p, allow_pickle=False) as a:
-            out[int(p.stem[-3:])] = origin.tiers(a) if any('/' in k for k in a.files) else origin.slices(a)
+    """Only the rounds that are shown."""
+    files = {int(p.stem[-3:]): p for p in folder.rglob('round-*.npz')}
+    last, out = max(files, default=0), {}
+    for r in sorted({1, last - 20, last - 10, last - 5, last - 2, last - 1, last} & set(files)):
+        with np.load(files[r], allow_pickle=False) as a:
+            out[r] = origin.tiers(a) if any('/' in k for k in a.files) else origin.slices(a)
     return out
 
 
@@ -56,22 +58,27 @@ def main(argv=None):
     p.add_argument('--work', type=Path, default=Path.home() / 'MHFL-results/IDS-REPEAT-v1')
     p.add_argument('--cloud', type=Path, default=Path.home() / 'OneDrive - UWE Bristol/PhD/MHFL-Security/E6-IDS/Collapsed-Repeat-v1')
     args = p.parse_args(argv)
+    print(f'Looking in {args.work}', flush=True)
+    if not args.work.is_dir():
+        print('This folder does not exist on this PC.')
+        return 1
     n = 0
     for folder, why, times in stopped(args.work):
         n += 1
+        print(f"\n{folder.name.replace('IDS-ATK-', '')}\n  stopped {times} time(s): {why[:120]}", flush=True)
         w = weights(folder)
-        print(f"\n{folder.name.replace('IDS-ATK-', '')}\n  stopped {times} time(s): {why[:120]}")
         if not w:
             print('  no checkpoints found')
             continue
         last = max(w)
         print(f'  last saved round {last}. Largest server weight:')
-        for r in sorted({1, last - 20, last - 10, last - 5, last - 2, last - 1, last} & set(w)):
+        for r in sorted(w):
             print(f'    round {r:3}  ' + '   '.join(f'{s} {w[r][s]:.1e}' for s in origin.SIZES))
+        print('  copying to OneDrive, this can take some minutes ...', flush=True)
         target = args.cloud / f'{folder.name}-{socket.gethostname()}.zip'
         if not target.exists():
             save(folder, target)
-        print('  copy in OneDrive:', target.name)
+        print('  copy in OneDrive:', target.name, flush=True)
     print(f'\n{n} stopped run(s) on this PC')
     return 0
 
