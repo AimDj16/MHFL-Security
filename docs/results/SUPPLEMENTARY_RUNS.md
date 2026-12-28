@@ -19,6 +19,8 @@ For the paper:
 - Say which runs were added after results had been seen. All of the rows above were added during the study.
 - The five main seeds and the extra runs are analysed separately.
 - REPEAT was first opened at 514 of 580 runs. No run, rule or prediction changed after that.
+- PLACE: from 28 December, 13:00, free PCs also take image runs of other PCs (commit 3faa046). Only who takes which run
+  changed, before any PLACE result was opened. So the six runs of an image block can come from different PCs.
 - PLACE was registered after the main and repeat results were known. Its predictions are new, its comparison runs are not.
 - Report every extra run, also when it goes against a claim.
 
