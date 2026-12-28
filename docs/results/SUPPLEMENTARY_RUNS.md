@@ -10,7 +10,7 @@ images 1,440 runs, 15 of them collapsed and recorded). The proposal of 24 Decemb
 | 24 Dec | DC-FL without validation, IDS (DC-FL is our own method) | 80 | 79 finished, 1 collapsed | `configs/studies/ids/IDS-DCFL-V0-v1.json` |
 | 26 Dec | HTTPFlood to Benign, plain and boosted, 5G-NIDD | 160 | run and read; confirm the finished count from the run folders | `configs/studies/ids/IDS-HTTPFLOOD-v1.json` |
 | 27 Dec | Five new seeds for messages 1 to 5, four datasets | 580 | 575 finished, 5 collapsed (`REPEAT_COLLAPSES.md`) | `configs/studies/REPEAT-v1.json` |
-| 28 Dec | Attackers placed by how much of a class they hold | 120 | written and pushed, not yet finished | `configs/studies/PLACE-v1.json` |
+| 28 Dec | Attackers placed by how much of a class they hold | 120 | IDS 60 of 60 finished and read (`PLACE_RESULTS_IDS.md`); images running | `configs/studies/PLACE-v1.json` |
 
 Not in this table: the placement of attackers by model size (images, 120 runs). It was part of the image grid from
 its first version on 22 December.
