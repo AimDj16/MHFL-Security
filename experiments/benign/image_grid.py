@@ -68,7 +68,7 @@ def plan(reg, part='main'):
     configs = [(c, m) for c, ms in reg['configurations'].items() for m in ms]
     block = lambda d, s, c, m, cells: [dict(dataset=d, seed=s, condition=c, method=m, cell=x) for x in cells]
     phases = []
-    if part == 'place':         # PLACE-v1: fixed PC per block, nothing is shared
+    if part == 'place':         # PLACE-v1: own block first, then help the others
         return placement.image_rows()
     if part == 'repeat':        # REPEAT-v1: one phase per new seed, no FedRolex
         phases = [[r for c, m, cells in repeat_seeds.blocks() for d in reg['datasets'] for r in block(d, s, c, m, cells)]
@@ -158,10 +158,11 @@ def choose(rows, pc, work, done, claims, given_up, now, shared):
                 if r['pc'] != pc and free(r, False):
                     left.setdefault(r['pc'], []).append(r)
             if left:
-                # Take the last run of the longest remaining share. Ties depend on the PC, so helpers spread out.
-                turn = PCS.index(pc)
-                owner = max(left, key=lambda p: (len(left[p]), (PCS.index(p) - turn) % len(PCS)))
-                return left[owner][-1]
+                # Take a run from the end of the longest remaining share. Among equal shares the PC number decides
+                # which share and how far from its end, so helpers that start together spread out.
+                turn, longest = PCS.index(pc), max(map(len, left.values()))
+                owners = sorted(p for p in left if len(left[p]) == longest)
+                return left[owners[turn % len(owners)]][-1 - (turn // len(owners)) % longest]
     return None
 
 
@@ -229,8 +230,7 @@ def run(args, reg, launch=launch_worker, free_gb=lambda p: shutil.disk_usage(p).
                 print(f'STOPPED: less than {MIN_FREE_GB} GB free on this PC', flush=True)
                 break
             done, claims = cloud.read(rows)
-            r = choose(rows, args.pc, args.work, done, claims, given_up, cloud.now(),
-                       args.cloud is not None and getattr(args, 'part', 'main') != 'place')
+            r = choose(rows, args.pc, args.work, done, claims, given_up, cloud.now(), args.cloud is not None)
             if r is None:
                 break
             name, out, tick = name_of(r), args.work / name_of(r), time.time()

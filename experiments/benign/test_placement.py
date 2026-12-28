@@ -79,6 +79,25 @@ class Placement(unittest.TestCase):
             honest = next(i for i in range(30) if i not in sign.members)
             self.assertIs(sign.submission(base, local, honest, 0), local)
 
+    def test_helpers_that_start_together_take_different_runs(self):
+        import tempfile
+        from datetime import datetime, timezone
+        from pathlib import Path
+        rows, now = image_grid.plan(IMG, 'place'), datetime.now(timezone.utc)
+        with tempfile.TemporaryDirectory() as t:
+            pick = lambda pc, claims: image_grid.choose(rows, pc, Path(t), set(), claims, set(), now, True)
+            first = {pc: pick(pc, {}) for pc in image_grid.PCS[6:16]}
+            self.assertTrue(all(r['pc'] == pc and r['cell'] == 'clean' for pc, r in first.items()))   # own share first
+            # Four owners not started yet, six at their first run: helpers see no claim of each other.
+            claims = {image_grid.name_of(first[pc]): {pc: now} for pc in image_grid.PCS[10:16]}
+            helped = [image_grid.name_of(pick(pc, claims)) for pc in image_grid.PCS[:6] + image_grid.PCS[16:]]
+            self.assertEqual(len(set(helped)), 14)
+            self.assertFalse(set(helped) & set(claims))
+            self.assertFalse(set(helped[:6]) & {image_grid.name_of(r) for r in first.values()})   # PC01 to PC06
+            # An owner leaves a run that a helper has claimed.
+            taken = {image_grid.name_of(first['PC07']): {'PC01': now}}
+            self.assertNotEqual(image_grid.name_of(pick('PC07', taken)), image_grid.name_of(first['PC07']))
+
     def test_image_worker_builds_every_placement_cell(self):
         import image_grid_worker as w
         names = dict(cifar10=['airplane', 'automobile', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck'])

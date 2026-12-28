@@ -75,7 +75,7 @@ class Choice(unittest.TestCase):
         done = {g.name_of(r) for r in mine}
         helped = self.pick('PC17', done)
         self.assertNotEqual(helped['pc'], 'PC17')
-        self.assertEqual(helped, [r for r in first if r['pc'] == helped['pc']][-1])
+        self.assertNotEqual(helped, [r for r in first if r['pc'] == helped['pc']][0])   # not the run its owner starts with
         self.assertEqual(self.pick('PC17', done, shared=False)['phase'], 1)
         self.assertEqual(self.pick('PC17', {g.name_of(r) for r in first})['phase'], 1)
         self.assertIsNone(self.pick('PC17', {g.name_of(r) for r in ROWS}))
