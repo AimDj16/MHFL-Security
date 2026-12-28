@@ -29,6 +29,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 import numpy as np
 
+import placement
 import repeat_seeds
 from boosting import Boosted
 from unified_attacks import UnifiedAttack, study_spec, AttackSpec
@@ -67,6 +68,9 @@ def parse_cell(cell):
     """'clean', 'label_random-30', 'label_targeted-30', 'label_toward_benign-30', 'sign_flip-30' or 'gaussian-30-m0.25'."""
     if cell == 'clean':
         return None, None, None
+    cell, arm = placement.split(cell)
+    if arm and cell not in {placement.split(c)[0] for c in placement.load()['cells']['ids']}:
+        fail('Unknown placement cell: ' + cell)
     match = re.fullmatch(r'(label_random|label_targeted|label_toward_benign|sign_flip|boosted_target|label_httpflood|boosted_httpflood)-(10|20|30)|gaussian-(10|20|30)(?:-m(0\.25|0\.5|1\.0|4|8|16|32|64))?', cell)
     if not match:
         fail('Unknown cell: ' + cell)
@@ -183,6 +187,16 @@ def build_attack(reg, dataset, seed, cell, widths, ids, labels, names, trained_w
     spec = study_spec('label_targeted' if kind in TARGETED else kind, percent, window, **fields)
     attack = UnifiedAttack(spec, strata_from_widths(widths), seed, owner=owner,
                            labels=np.asarray(labels) if owner is not None else None)
+    arm = placement.split(cell)[1]
+    if arm:
+        if owner is None:
+            owner = np.full(len(labels), -1, dtype='<i4')
+            for i, rows in enumerate(ids):
+                owner[rows] = i
+        wanted = placement.class_of(dataset, kind)
+        if list(names).count(wanted) != 1:
+            fail('Placement class is not in the dataset vocabulary')
+        return placement.apply_ids(attack, owner, labels, list(names).index(wanted), arm)
     return Boosted(attack) if kind.startswith('boosted_') else attack
 
 

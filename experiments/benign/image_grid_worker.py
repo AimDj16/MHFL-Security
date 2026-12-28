@@ -22,6 +22,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 
 import image_grid as grid
+import placement
 import repeat_seeds
 from boosting import boost, factor_for
 from image_attacks import ImageAttack
@@ -104,7 +105,8 @@ def build(reg, dataset, seed, cell, mark, widths, labels, classes):
         return None
     kind, percent, where = grid.parse(cell)
     owner, strata = np.asarray(mark['owner']), np.asarray(mark['matching_strata'])
-    size = 30 if where else percent
+    arm = where if where in placement.ARMS else None
+    size = 30 if where and not arm else percent
     if kind == 'sign_flip':
         a = SignFlip(size, owner, strata, labels, seed)
     elif kind == 'gaussian':
@@ -118,6 +120,11 @@ def build(reg, dataset, seed, cell, mark, widths, labels, classes):
         a = (BoostedTarget(size, e['source'], e['target'], owner, strata, labels, seed) if kind == 'boosted_target' else
              ImageAttack(dict(kind='A2', percent=size, fraction=1.0, source=e['source'], target=e['target']),
                          owner, strata, labels, seed))
+    if arm:
+        wanted = placement.class_of(dataset, kind)
+        if list(classes).count(wanted) != 1:
+            raise ValueError('Placement class is not in the dataset vocabulary')
+        return placement.apply_images(a, owner, labels, list(classes).index(wanted), arm)
     return place(a, ({'small': 0, 'large': 2}[where], strata), labels) if where else a
 
 
@@ -318,7 +325,7 @@ def main(argv=None):
     import night192 as night
     from image_hs import PINS, skew
     reg = grid.load_registration()
-    row = next((r for r in grid.plan(reg) + grid.plan(reg, 'repeat') if grid.name_of(r) == args.name), None)
+    row = next((r for r in grid.plan(reg) + grid.plan(reg, 'repeat') + grid.plan(reg, 'place') if grid.name_of(r) == args.name), None)
     if row is None or args.out.name != args.name or grid.locked(reg, row):
         raise SystemExit('Not a run of the grid, or still locked: ' + args.name)
     d, seed, mode, method, cell = (row[k] for k in ('dataset', 'seed', 'condition', 'method', 'cell'))

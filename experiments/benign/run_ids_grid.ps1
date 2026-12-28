@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$As,
-    [ValidateSet('main','boost','dcfl','http','repeat')][string]$Part = 'main',
+    [ValidateSet('main','boost','dcfl','http','repeat','place')][string]$Part = 'main',
     [int]$Limit = 0,
     [ValidateRange(1,4)][int]$Workers = 1,
     [switch]$DryRun,
@@ -25,10 +25,10 @@ if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Use a clean MHFL-Security checkout'
 if (!$Python) { $Python = 'D:/Research/DataHub/.venv/Scripts/python.exe' }
 if (!(Test-Path -LiteralPath $Python -PathType Leaf)) { throw "Python not found: $Python" }
 $root = Join-Path $HOME 'MHFL-results'
-$common = @('run','--pc',$pc,'--part',$Part,'--root',$root,'--backup',('D:/ResearchData/MHFL-IDS-Backups/' + @{main='IDS-GRID-v1'; boost='IDS-BOOST-v1'; dcfl='IDS-DCFL-V0-v1'; http='IDS-HTTPFLOOD-v1'; repeat='IDS-REPEAT-v1'}[$Part]))
+$common = @('run','--pc',$pc,'--part',$Part,'--root',$root,'--backup',('D:/ResearchData/MHFL-IDS-Backups/' + @{main='IDS-GRID-v1'; boost='IDS-BOOST-v1'; dcfl='IDS-DCFL-V0-v1'; http='IDS-HTTPFLOOD-v1'; repeat='IDS-REPEAT-v1'; place='IDS-PLACE-v1'}[$Part]))
 $cloud = Join-Path $HOME 'OneDrive - UWE Bristol/PhD/MHFL-Security/E6-IDS'
 if (Test-Path -LiteralPath $cloud -PathType Container) {
-    $common += @('--cloud',(Join-Path $cloud @{main='Grid-v1'; boost='Boost-v1'; dcfl='DcflV0-v1'; http='HttpFlood-v1'; repeat='Repeat-v1'}[$Part]))
+    $common += @('--cloud',(Join-Path $cloud @{main='Grid-v1'; boost='Boost-v1'; dcfl='DcflV0-v1'; http='HttpFlood-v1'; repeat='Repeat-v1'; place='Place-v1'}[$Part]))
 } else {
     Write-Host 'OneDrive folder not found. Results stay on this PC and D: and can be copied later.' -ForegroundColor Yellow
 }
@@ -73,7 +73,7 @@ try {
     $env:PYTHONPATH = $deps
     & $Python -B -c 'import torch,numpy,fedagghub,sys; assert torch.cuda.device_count()==1; print(sys.version.split()[0],numpy.__version__,torch.__version__,fedagghub.__version__,torch.cuda.get_device_name(0))'
     if ($LASTEXITCODE -ne 0) { throw 'CUDA or FedAggHub dependency check failed' }
-    & $Python -B -m unittest test_unified_attacks test_ids_attacked test_ids_tier_attacked test_ids_grid test_ids_grid_training test_boosting test_dcfl_label_free test_repeat_seeds
+    & $Python -B -m unittest test_unified_attacks test_ids_attacked test_ids_tier_attacked test_ids_grid test_ids_grid_training test_boosting test_dcfl_label_free test_repeat_seeds test_placement
     if ($LASTEXITCODE -ne 0) { throw 'Worker tests failed' }
     & $Python -B -u ids_grid.py @common
     if ($LASTEXITCODE -ne 0) { throw 'Some runs failed. Run the same command again: finished runs are skipped and failed ones are retried.' }

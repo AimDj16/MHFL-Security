@@ -4,7 +4,7 @@
 param(
     [ValidatePattern('^PC(0[1-9]|1[0-9]|2[0-4])$')][string]$Pc,
     [int]$Limit = 0,
-    [ValidateSet('main','repeat')][string]$Part = 'main',
+    [ValidateSet('main','repeat','place')][string]$Part = 'main',
     [switch]$SetupOnly,
     [switch]$DryRun
 )
@@ -115,7 +115,7 @@ try {
     $env:PYTHONPATH = $deps
     & $python -B -c 'import torch,numpy,fedagghub; assert torch.cuda.device_count()==1; print(torch.__version__,numpy.__version__,fedagghub.__version__,torch.cuda.get_device_name(0))'
     if ($LASTEXITCODE -ne 0) { throw 'CUDA check failed' }
-    & $python -B -m unittest test_image_attacks test_image_grid test_repeat_seeds
+    & $python -B -m unittest test_image_attacks test_image_grid test_repeat_seeds test_placement
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
     $passed = Join-Path $base "IMG-GRID-tests-passed-$rev.txt"
     if (!(Test-Path -LiteralPath $passed)) {
@@ -130,9 +130,9 @@ try {
     if ($SetupOnly) { return }
 
     Write-Host '5/5 Runs' -ForegroundColor Cyan
-    $store = @{main='IMG-GRID-v1'; repeat='IMG-REPEAT-v1'}[$Part]
+    $store = @{main='IMG-GRID-v1'; repeat='IMG-REPEAT-v1'; place='IMG-PLACE-v1'}[$Part]
     $run = @('run','--part',$Part,'--pc',$Pc,'--repo',$hub,'--root',$data,'--work',(Join-Path $base $store),
-             '--cloud',(Join-Path $cloud ('PhD/MHFL-Security/E6-Images/' + @{main='Grid-v1'; repeat='Repeat-v1'}[$Part])))
+             '--cloud',(Join-Path $cloud ('PhD/MHFL-Security/E6-Images/' + @{main='Grid-v1'; repeat='Repeat-v1'; place='Place-v1'}[$Part])))
     if (Test-Path -LiteralPath 'D:/' -PathType Container) { $run += @('--backup',"D:/ResearchData/MHFL-Image-Backups/$store") }
     if ($Limit -gt 0) { $run += @('--limit',$Limit) }
     if ($DryRun) { & $python -B -u image_grid.py @run --dry-run; return }

@@ -1,0 +1,42 @@
+{
+  "id": "PLACE-v1",
+  "written": "2026-12-28",
+  "status": "SUPPLEMENTARY. Approved by the owner on 28 December 2026, written and pushed before the first run.",
+  "known_when_written": "All main and REPEAT results, including the nine-random-attacker runs that are reused here, and the class ownership of every client (read from the data, no attacked outcome of the new arms exists).",
+  "question": "At the same number of attackers, does the damage to a class depend on how much of that class the attackers hold?",
+  "setting": "Non-IID, every client trains the Medium model (HS, FedAvg-Medium), seeds of the main study, attack in rounds 1 to 96, impact window 65 to 96.",
+  "seeds": [42, 211, 307, 509, 701],
+  "attackers": 3,
+  "arms": {
+    "high": "the three clients with the most training rows of the class",
+    "none": "three of the clients with no row of the class, drawn by the seed"
+  },
+  "untargeted_class": {"5g-nidd": "HTTPFlood", "ton-iot": "dos", "cifar10": "airplane", "fashion-mnist": "Trouser"},
+  "untargeted_class_rule": "The class the clean model learns most reliably, Benign and UDPFlood excluded (chosen during the feasibility check on 28 December).",
+  "targeted_source": {"5g-nidd": "UDPFlood", "ton-iot": "ddos", "cifar10": "automobile", "fashion-mnist": "Pullover"},
+  "targeted_rule": "The source classes and directions already registered for the main study. IDS flips to Benign (normal), images flip source to target.",
+  "cells": {
+    "ids": ["label_random-10-high", "label_random-10-none", "sign_flip-10-high", "sign_flip-10-none", "label_toward_benign-10-high"],
+    "images": ["label_random-10-high", "label_random-10-none", "sign_flip-10-high", "sign_flip-10-none", "label_targeted-10-high"]
+  },
+  "not_run": "Targeted flip with the none arm: those clients hold no row of the source class, so nothing is flipped and the run equals the clean run.",
+  "comparison_from_existing_runs": "The same condition, method and seeds with 30 percent (nine) random attackers: label_random-30, sign_flip-30, label_toward_benign-30 (IDS), label_targeted-30 (images). Each new block also repeats its clean run, to show whether the PC changes anything.",
+  "share_of_the_class_held": {
+    "untargeted_high_mean_pct": {"5g-nidd": 73.7, "ton-iot": 64.4, "cifar10": 55.1, "fashion-mnist": 66.5},
+    "targeted_high_mean_pct": {"5g-nidd": 26.5, "ton-iot": 73.8, "cifar10": 66.5, "fashion-mnist": 65.8},
+    "targeted_nine_random_mean_pct": {"5g-nidd": 27.5, "ton-iot": 26.1, "cifar10": 13.9, "fashion-mnist": 25.9}
+  },
+  "measures": {
+    "untargeted": "recall of the class, clean minus attacked, in points",
+    "targeted": "share of source-class rows predicted as the target class, attacked minus clean, in points"
+  },
+  "predictions": {
+    "P1": "Untargeted: the class loses more recall with the high arm than with the none arm, for random flip and for sign flip, on each dataset.",
+    "P2": "Untargeted: three high attackers cost the class more recall than nine random attackers, on each dataset.",
+    "P3": "Targeted: three high attackers move more source rows to the target than nine random attackers on ToN-IoT, CIFAR-10 and Fashion-MNIST.",
+    "P4": "Targeted: not on 5G-NIDD, where the three high attackers hold about the same share of UDPFlood as nine random ones."
+  },
+  "reading": "Confirmed on a dataset: five of five seeds agree and the 95 percent t interval of the paired difference excludes zero. Same direction: the mean agrees but not that. Not confirmed: the mean disagrees. P4 is confirmed unless the three high attackers are clearly higher by the same rule. Every result is reported.",
+  "limit": "The arms differ in two things at once: how many wrong rows of the class enter training and how many honest rows of it remain. The design cannot separate them.",
+  "runs": 120
+}

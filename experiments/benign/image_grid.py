@@ -18,6 +18,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import placement
 import repeat_seeds
 from ids_grid import copy_checked, sha, stay_awake
 
@@ -28,7 +29,7 @@ CELLS = ['clean', 'label_random-30', 'sign_flip-30', 'label_targeted-30', 'label
          'label_random-10', 'sign_flip-10', 'gaussian-30']
 PLACED = [f'{k}-10-{w}' for k in ('label_random', 'sign_flip') for w in ('large', 'small')]
 BOOSTED = ['boosted_target-30']
-CELL = re.compile(r'(label_random|sign_flip|label_targeted|gaussian|boosted_target)-(10|20|30)(?:-(large|small))?')
+CELL = re.compile(r'(label_random|sign_flip|label_targeted|gaussian|boosted_target)-(10|20|30)(?:-(large|small|high|none))?')
 STALE = timedelta(hours=5)
 MAX_CLAIMS = 3
 MIN_FREE_GB = 12
@@ -50,7 +51,7 @@ def sigma_reference():
 
 def parse(cell):
     m = CELL.fullmatch(cell)
-    if not m or (m[3] and cell not in PLACED) or (not m[3] and cell not in CELLS + BOOSTED):
+    if not m or (m[3] and cell not in PLACED + placement.cells('images')) or (not m[3] and cell not in CELLS + BOOSTED):
         raise ValueError('Unknown cell: ' + cell)
     return m[1], int(m[2]), m[3]
 
@@ -67,6 +68,8 @@ def plan(reg, part='main'):
     configs = [(c, m) for c, ms in reg['configurations'].items() for m in ms]
     block = lambda d, s, c, m, cells: [dict(dataset=d, seed=s, condition=c, method=m, cell=x) for x in cells]
     phases = []
+    if part == 'place':         # PLACE-v1: fixed PC per block, nothing is shared
+        return placement.image_rows()
     if part == 'repeat':        # REPEAT-v1: one phase per new seed, no FedRolex
         phases = [[r for c, m, cells in repeat_seeds.blocks() for d in reg['datasets'] for r in block(d, s, c, m, cells)]
                   for s in repeat_seeds.SEEDS]
@@ -226,7 +229,8 @@ def run(args, reg, launch=launch_worker, free_gb=lambda p: shutil.disk_usage(p).
                 print(f'STOPPED: less than {MIN_FREE_GB} GB free on this PC', flush=True)
                 break
             done, claims = cloud.read(rows)
-            r = choose(rows, args.pc, args.work, done, claims, given_up, cloud.now(), args.cloud is not None)
+            r = choose(rows, args.pc, args.work, done, claims, given_up, cloud.now(),
+                       args.cloud is not None and getattr(args, 'part', 'main') != 'place')
             if r is None:
                 break
             name, out, tick = name_of(r), args.work / name_of(r), time.time()
@@ -266,7 +270,7 @@ def main(argv=None):
     for n in ('repo', 'root', 'work', 'cloud', 'backup'):
         p.add_argument('--' + n, type=Path)
     p.add_argument('--limit', type=int, default=0)
-    p.add_argument('--part', choices=('main', 'repeat'), default='main')
+    p.add_argument('--part', choices=('main', 'repeat', 'place'), default='main')
     p.add_argument('--dry-run', action='store_true')
     args = p.parse_args(argv)
     reg = load_registration()
