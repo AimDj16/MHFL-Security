@@ -43,3 +43,8 @@ This was looked at after the results were known. It may describe message 3 and m
 ## Sign flip 30 % with non-IID data (no prediction)
 
 ClusterFedAvg minus FedAvg, new seeds: +1.6, too few, -7.3, +1.6. None is clear. The main text must not claim extra damage at 30 %.
+
+## The reason for messages 2, 3 and 4
+
+See `SPLIT_NOT_SIZE.md`: the damage comes from splitting the clients into groups, not from the sizes themselves.
+On ToN-IoT with IID data 5 of 10 seeds lost at least one ClusterFedAvg model (`REPEAT_COLLAPSES.md`).

@@ -21,8 +21,13 @@ In round 1 every weight was below 0.5. Tool: `tools/ids/collapse_collect.py --co
 - Original seed 211 with IID data failed in the same configuration without stopping: Small fell to 1.8 % macro-F1 around round 92 and ended at 3.5 %. With it, 4 of 10 seeds lost at least one of the three ClusterFedAvg models with IID data. This count mixes two kinds of failure and must say so.
 - FedAvg of the same sizes: no run stopped, old or new (30 runs). Whether the new ones are healthy is not known until the results are opened.
 
+## Added on 28 December, after the results were opened
+
+- **New seed 1013 with IID data failed like old seed 211:** its Small model loses 38.9 points in rounds 65-96 and 90.9 points in rounds 225-256. So **5 of 10 seeds** lost at least one of the three ClusterFedAvg models with IID data: three runs stopped (1019, 1021, 1031) and in two the Small model was destroyed (211, 1013). The "4 of 10" above is out of date.
+- The FedAvg models of the same sizes are healthy in all ten seeds: the largest damage is 8.7 (Small), 5.4 (Medium) and 3.7 (Large) points.
+
 ## Limits
 
 - No size is always the first: Small, Medium and Large each failed.
-- In ClusterFedAvg each model averages 10 clients, in FedAvg 30. So the cause may be the number of clients per model and not the mix of sizes. These runs cannot separate the two.
+- In ClusterFedAvg each model averages 10 clients, in FedAvg 30. So the cause is the split into groups and not contact between the sizes: see `SPLIT_NOT_SIZE.md` (28 December).
 - One dataset, one method, one attack, the highest attacker share.
