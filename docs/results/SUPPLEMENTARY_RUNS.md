@@ -1,3 +1,29 @@
+# Extra runs: the record
+
+Updated 28 December 2026. Everything run on top of the main grids (IDS 1,920 runs, 1,908 finished, 12 collapsed;
+images 1,440 runs, 15 of them collapsed and recorded). The proposal of 24 December follows below.
+
+| Added | Extra runs | How many | State on 28 December | Rules written before the runs |
+|---|---|---:|---|---|
+| 23 Dec | Boosted targeted flip, IDS | 160 | all finished | `configs/studies/attacks/TARGETED-MODEL-POISONING-v1.json` |
+| 23 Dec | Boosted targeted flip, images | 160 | finished (collapses recorded in the run folders) | the same file |
+| 24 Dec | DC-FL without validation, IDS (DC-FL is our own method) | 80 | 79 finished, 1 collapsed | `configs/studies/ids/IDS-DCFL-V0-v1.json` |
+| 26 Dec | HTTPFlood to Benign, plain and boosted, 5G-NIDD | 160 | run and read; confirm the finished count from the run folders | `configs/studies/ids/IDS-HTTPFLOOD-v1.json` |
+| 27 Dec | Five new seeds for messages 1 to 5, four datasets | 580 | 575 finished, 5 collapsed (`REPEAT_COLLAPSES.md`) | `configs/studies/REPEAT-v1.json` |
+| 28 Dec | Attackers placed by how much of a class they hold | 120 | written and pushed, not yet finished | `configs/studies/PLACE-v1.json` |
+
+Not in this table: the placement of attackers by model size (images, 120 runs). It was part of the image grid from
+its first version on 22 December.
+
+For the paper:
+- Say which runs were added after results had been seen. All of the rows above were added during the study.
+- The five main seeds and the extra runs are analysed separately.
+- REPEAT was first opened at 514 of 580 runs. No run, rule or prediction changed after that.
+- PLACE was registered after the main and repeat results were known. Its predictions are new, its comparison runs are not.
+- Report every extra run, also when it goes against a claim.
+
+---
+
 # Supplementary runs: proposal
 
 Written 24 December 2026. **Row 5 was approved by the owner on 26 December and is registered in `configs/studies/ids/IDS-HTTPFLOOD-v1.json`, with its predictions, before the first run.** **On 27 December the owner approved a wider version of row 2:** five new seeds on all four datasets, 580 runs, for messages 1 to 5, registered in `configs/studies/REPEAT-v1.json` with predictions before the first run. Rows 1, 3 and 4 are not approved, and the list may change. New results are analysed separately from the five main seeds.
