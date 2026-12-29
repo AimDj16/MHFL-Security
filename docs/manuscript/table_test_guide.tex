@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{How to test a model-heterogeneous FL system
+against poisoning, based on the results of this study.}
+\label{tab:test_guide}
+\footnotesize
+\begin{tabular}{p{0.38\columnwidth}p{0.52\columnwidth}}
+\hline
+What to test & Why \\
+\hline
+Use non-IID as well as IID data &
+Sign flipping causes $27.0$ to $65.8$~pp more
+damage under non-IID data (RQ1) \\
+Report every model capacity, not only the mean &
+The gap between capacities widens by $14.1$ to
+$37.8$~pp under ClusterFedAvg (RQ2) \\
+Continue after the attack stops &
+At least $10$~pp remain in 5, 5, 10 and 10 of ten
+ClusterFedAvg runs, against 1, 0, 1 and 2 of ten
+FedAvg runs (RQ2) \\
+Repeat server-side training on your own data &
+It reduces damage on three datasets and increases
+it on 5G-NIDD (RQ3) \\
+Vary where the attackers are, not only how many &
+With three of 30 clients malicious, damage to one
+class differs by $4.7$ to $87.3$~pp (RQ4) \\
+Measure source-to-target errors beside macro-F1 &
+$94.4$~pp more HTTPFlood is classified as Benign,
+while macro-F1 falls by only $8.9$~pp (RQ5) \\
+\hline
+\end{tabular}
+\end{table}
