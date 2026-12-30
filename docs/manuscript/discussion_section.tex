@@ -1,0 +1,86 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Interpretation of the Main Findings}
+\label{sec:discussion_findings}
+
+Our findings suggest that accommodating model-size heterogeneity can amplify, reduce or redistribute poisoning damage, depending on the aggregation mechanism and the underlying data distribution. Of these outcomes, the redistribution of damage across model capacities is the most consistently observed. Under non-IID data distributions and sign flipping with $20\%$ malicious clients, ClusterFedAvg introduces additional mean degradation of $10.8$--$33.0$~pp in the main experiments, although this difference remains clear on only two datasets across all ten seeds. This effect is not limited to separate models, as HeteroFL, in which all clients share a common core, also exhibits clear additional degradation on both image datasets in the main experiments. Reductions in degradation are comparatively uncommon. Of the $30$ macro-F1 contrasts associated with H1, only two indicate clearly lower degradation, with only HeteroFL under random label flipping on Fashion-MNIST retaining support after the additional checks ($-6.4$~pp). In contrast, at $10\%$ malicious clients under sign flipping and non-IID data, the gap in degradation between model capacities widens under ClusterFedAvg by $34.7$, $10.5$, $10.9$ and $27.6$~pp on 5G-NIDD, ToN-IoT, CIFAR-10 and Fashion-MNIST, respectively. This difference is clear across all four datasets when considering all ten seeds.
+
+The unequal degradation observed under ClusterFedAvg follows from the partitioning of clients into separate aggregation groups, since both sides of the comparison use the same model capacities. With $10\%$ malicious clients, when each model capacity is trained using all $30$ clients, the gap in degradation between capacities ranges from $3.6$ to $4.9$~pp. With ten clients contributing to each model, this gap increases to $14.1$--$39.5$~pp. Furthermore, the most affected capacity varies across random seeds, providing little evidence that a particular model capacity is consistently more susceptible to poisoning. Partitioning clients also reduces the amount of training data available to each model and may limit its class coverage under non-IID data distributions. The present experiments cannot distinguish the individual contributions of group size, data availability and class coverage to the observed degradation.
+
+The distribution of malicious clients provides a further explanation for unequal exposure to poisoning. With three malicious clients in a federation of $30$, concentrating them within a single model group increases the malicious proportion experienced by that model from $10\%$ to $30\%$. On the image datasets under IID data, this introduces between $3.2$ and $14.4$~pp of additional degradation in the attacked group under ClusterFedAvg. Similarly, under non-IID data and FedAvg with a single model capacity, three malicious clients holding most of a particular class cause more damage to that class than three clients holding none of it. This difference is clear in seven of eight comparisons, ranging from $4.7$ to $87.3$~pp. These observations suggest that the federation-wide proportion of malicious clients alone provides an incomplete characterisation of adversarial exposure. The clients contributing to each model and the classes represented in their local data also influence the observed damage.
+
+Server-side training introduces a further source of variation in poisoning behaviour. Relative to ClusterFedAvg, FedDF and DC-FL reduce degradation under random label flipping with IID data on three datasets, but both exhibit greater degradation on 5G-NIDD. The additional degradation on this dataset is concentrated primarily in two minority classes: ICMPFlood under both mechanisms, and TCPConnectScan most clearly under DC-FL. This suggests that the effects of server-side knowledge transfer under poisoning may vary across classes, even within the same classification task. While the class-specific analysis identifies where the additional degradation occurs, its underlying cause remains unresolved. Consequently, access to trusted server-side data and the introduction of server-side training do not, by themselves, guarantee improved robustness to poisoning.
+
+% ==================================================
+\subsection{Comparison with Earlier Work}
+\label{sec:comparison_previous_work}
+
+Our observations regarding statistical heterogeneity are broadly consistent with previous studies. Ferrag et al.~\cite{ferrag2023poisoning} report substantially greater accuracy degradation under label poisoning with non-IID data, although seven of their ten clients are malicious. Similarly, Fang et al.~\cite{fang2020local} observe generally increasing classification error with increasing statistical heterogeneity under robust aggregation. Zhang et al.~\cite{zhang2025flpoison} describe sign flipping as more effective under IID data. However, calculating the accuracy degradation from their Table~4 yields greater degradation under non-IID data in three of the four comparisons.
+
+Regarding model heterogeneity, Park and Joe-Wong~\cite{park2024fedfa} argue that model parameters updated by fewer clients may be more susceptible to malicious contributions. Our observations under ClusterFedAvg are consistent with this explanation at the model-group level. We extend this investigation by comparing poisoning damage against same-capacity homogeneous FedAvg references and examining its distribution across individual model capacities.
+
+Previous studies also report differing outcomes regarding knowledge distillation under poisoning. Sturluson et al.~\cite{sturluson2021fedrad} report a mean test error of $17.3\%$ under FedAvg and $65.2\%$ under FedDF when ten of $30$ clients perform label flipping on IID MNIST data, although the FedDF results vary considerably across seeds. Conversely, Yu et al.~\cite{yu2024logit} observe lower poisoning damage under FedDF than under two other distillation-based methods, without a FedAvg reference. Roux et al.~\cite{roux2025byzantine} find prediction-based federated distillation more resilient to Byzantine clients than FedAvg under IID data. Our findings further indicate that the effect of server-side training depends on the dataset and attack mechanism.
+
+Finally, Tolpegin et al.~\cite{tolpegin2020datapoisoning} observe rapid recovery of source-class recall following the termination of label flipping at round $75$. Similarly, none of our $960$ runs under random label flipping retains macro-F1 degradation of $10$~pp or more in the final evaluation window. In contrast, under sign flipping with $20\%$ malicious clients and non-IID data, degradation of at least $10$~pp persists in $16$ of the $20$ ClusterFedAvg runs in the main experiments.
+
+% ==================================================
+\subsection{Implications for Testing and Defence}
+\label{sec:testing_defence}
+
+Evaluating poisoning exclusively through average macro-F1 under IID data distributions can conceal capacity-specific degradation, persistent poisoning effects and targeted misclassification. Table~\ref{tab:test_guide} summarises the resulting recommendations for evaluating poisoning in model-heterogeneous FL.
+
+From a defence perspective, client update magnitude may provide an initial indication of poisoning. Under FedAvg and boosted targeted label flipping, malicious updates are, on average, $2.4$ to $3.1$ times as large as honest updates across the four datasets. However, under plain targeted label flipping on the image datasets, the corresponding ratios range from $0.99$ to $1.06$, although the attack still succeeds. A defence based on update magnitude alone may therefore miss plain targeted label flipping. On the IDS datasets, the ratio under plain flipping decreases between IID and non-IID data, from $2.17$ to $1.21$ on 5G-NIDD and from $1.40$ to $1.14$ on ToN-IoT. These observations suggest that statistical heterogeneity may weaken the distinction between malicious and honest updates based on their magnitude alone.
+
+An alternative direction is to examine the influence of client updates on class-specific predictions. Under IID data distributions, boosted targeted label flipping on 5G-NIDD increases HTTPFlood misclassification as Benign by $94.4$~pp, despite a macro-F1 reduction of only $8.9$~pp. Similarly, plain targeted label flipping on CIFAR-10 increases source-to-target misclassification by $30.4$~pp, while macro-F1 decreases by $2.7$~pp. Evaluating changes in class-specific recall and source-to-target misclassification could therefore complement update-based detection, although this would require access to trusted labelled data at the server.
+
+Finally, the design of poisoning defences should account for the distribution of malicious clients across model groups. Under the evaluated ClusterFedAvg configuration, five malicious clients concentrated within a single group would represent $50\%$ of the clients contributing to that model, despite representing only $16.7\%$ of the federation. This illustrative scenario motivates the investigation of heterogeneity-aware defences that account for model-group composition and capacity-specific update behaviour. The effectiveness of such defences remains an open question for future work.
+
+\begin{table}[H]
+    \centering
+    \caption{Recommendations for evaluating poisoning
+    in model-heterogeneous FL. The corresponding
+    research questions specify the attack configurations
+    and malicious client proportions.}
+    \label{tab:test_guide}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{p{0.38\columnwidth}p{0.52\columnwidth}}
+        \hline
+        \textbf{Evaluation recommendation} &
+        \textbf{Empirical motivation} \\
+        \hline
+        Evaluate both IID and non-IID data distributions &
+        Sign flipping introduces $27.0$--$65.8$~pp of additional degradation under non-IID data (RQ1). \\
+        \hline
+        Report degradation for each model capacity, relative to FedAvg with the same capacity &
+        Under non-IID data and sign flipping, the gap between capacities widens by $10.5$--$34.7$~pp under ClusterFedAvg across ten seeds (RQ2). \\
+        \hline
+        Continue evaluation after the attack ends &
+        After sign flipping under non-IID data, at least $10$~pp of degradation persists in 5, 5, 10 and 10 of ten ClusterFedAvg runs, compared with 1, 0, 1 and 2 of ten FedAvg runs across the four respective datasets (RQ2). \\
+        \hline
+        Evaluate server-side training on the intended application data &
+        Under random label flipping with IID data, server-side training reduces degradation on three datasets and increases it on 5G-NIDD (RQ3). \\
+        \hline
+        Vary attacker placement alongside the proportion of malicious clients &
+        With three of 30 clients malicious, class-specific recall degradation is $4.7$--$87.3$~pp greater when they hold most of the class instead of none, in seven of eight comparisons (RQ4). \\
+        \hline
+        Report source-to-target misclassification alongside macro-F1 &
+        Under boosted flipping with IID data, HTTPFlood misclassification as Benign increases by $94.4$~pp, while macro-F1 decreases by $8.9$~pp (RQ5). \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+% ==================================================
+\subsection{Limitations}
+\label{sec:limitations}
+
+Our experiments consider $30$ clients with full participation in every communication round and a single level of statistical heterogeneity (Dirichlet $\alpha=0.1$). Model-size heterogeneity is introduced by varying network width within one model family per classification domain. The model-heterogeneous mechanisms also differ from FedAvg in how parameters are aggregated and how many clients train each parameter, so the effect of model size alone is not isolated. Furthermore, the findings may not generalise to larger federations, partial participation, other levels of statistical heterogeneity or models with fundamentally different architectures.
+
+The four datasets use the same five main random seeds, with CIFAR-10 and Fashion-MNIST additionally sharing client partitions and attacker assignments. Agreement across datasets therefore does not constitute fully independent evidence. Only selected findings were evaluated using five additional seeds, and inconclusive comparisons should not be interpreted as evidence of an absence of effect. Collapsed runs are reported separately, so averages over the remaining runs may underestimate the degradation. Furthermore, the emphasis on sign flipping with $10\%$ and $20\%$ malicious clients was determined after examining the experimental results. The additional seeds, HTTPFlood and class-ownership experiments were also introduced after examining earlier results, although their predictions were recorded before execution.
+
+Poisoning begins in the first communication round and continues until round~96. The experiments therefore exclude late-stage attacks and adversaries that adapt to a defence. Malicious clients are distributed equally across model capacities in the main experiments, while the class-ownership analysis is restricted to FedAvg with a single model capacity and the group-placement analysis to the image datasets under IID data. The evaluation of poisoning defences and backdoor attacks remains outside the scope of this study.
+
+FedDF and DC-FL benefit from access to trusted server-side training data unavailable to the remaining mechanisms. On 5G-NIDD, the substantial feature overlap between UDPFlood and Benign limits the interpretation of targeted poisoning, motivating the supplementary HTTPFlood experiments. Finally, all reported results are obtained using the development data. The reserved test sets remain unused.
