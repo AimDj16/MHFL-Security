@@ -174,7 +174,7 @@ contrasts are clear, compared with four of the $12$ on the
 IDS datasets, three of which involve FedRolex. All six
 Gaussian noise contrasts on the image datasets are clear.
 Outside Gaussian noise, the means remain below $7$~pp.
-Three of the $12$ targeted contrasts are clear, all under
+Three of the $12$ registered targeted contrasts (plain flipping, Table~\ref{tab:h1h2}) are clear, all under
 FedRolex. Poisoning damage in mixed-size systems therefore
 often differs from that of same-capacity FedAvg, as stated
 in H1, but the direction and magnitude depend on the
@@ -306,7 +306,7 @@ Under non-IID data, neither FedDF nor DC-FL exhibits a clear difference from Clu
 
 Repeating the IID random label flipping experiments with five additional seeds confirms the reductions in degradation on ToN-IoT, CIFAR-10 and Fashion-MNIST for both mechanisms. FedDF reduces degradation by $7.1$, $3.7$ and $9.3$~pp, respectively, compared with reductions of $5.1$, $2.2$ and $6.5$~pp under DC-FL. On 5G-NIDD, the additional degradation remains positive, at $5.5$ and $5.9$~pp, respectively, although only four of the five additional seeds agree for each mechanism. Across all ten seeds, the differences are clear, with additional degradation of $6.0$~pp under FedDF and $7.8$~pp under DC-FL (Table~\ref{tab:repeat}). The non-IID collapse experiments were not repeated for FedDF and DC-FL.
 
-Regarding H2, $14$ of the $20$ macro-F1 contrasts under HM are clear: $11$ show less damage and three show more, all three on 5G-NIDD. Three of the eight targeted contrasts are clear, and all show less damage, although the one for DC-FL on ToN-IoT is only $0.1$~pp. Server-side training therefore changes poisoning damage, but not consistently in one direction.
+Regarding H2, $14$ of the $20$ macro-F1 contrasts under HM are clear: $11$ show less damage and three show more, all three on 5G-NIDD. Three of the eight registered targeted contrasts (plain flipping, Table~\ref{tab:h1h2}) are clear, and all show less damage, although the one for DC-FL on ToN-IoT is only $0.1$~pp. Server-side training therefore changes poisoning damage, but not consistently in one direction.
 
 \begin{quote}
     \textbf{Finding 5.} Under IID data distributions and $30\%$ malicious clients, FedDF and DC-FL reduce random label flipping degradation relative to ClusterFedAvg on three datasets but increase it on 5G-NIDD. They also reduce the success of boosted targeted flipping on the image datasets, but not on the IDS datasets.
