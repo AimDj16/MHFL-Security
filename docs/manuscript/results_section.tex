@@ -1,0 +1,405 @@
+\section{Results and Analysis}
+\label{sec:results}
+The results are organised around five research questions. RQ1 and RQ2 address H1, with statistical heterogeneity as a comparative reference, and RQ3 addresses H2. RQ4 and RQ5 are supplementary analyses. The research questions organise the presentation and are not additional registered hypotheses. The hypotheses and main comparisons were recorded in the study repository before the poisoning results of the main experiments were examined.
+
+Table~\ref{tab:h1h2} reports the primary H1 and H2 contrasts under HM, together with Gaussian noise and targeted flipping on the image datasets. The secondary attacks on the intrusion detection datasets are reported in Table~\ref{tab:ids_secondary}, and the contrasts under HSM in Table~\ref{tab:h1h2_hsm}.
+
+\subsection{Benign Learning Performance}\label{sec:benign}
+\label{sec:benign_results}
+
+Table~\ref{tab:clean} presents the benign macro-F1 across the four heterogeneity conditions. Under IID data distributions, the mean performance of the model-heterogeneous mechanisms is at most $3.6$~pp below that of FedAvg under HOM, with the exception of FedRolex, which exhibits reductions of approximately $13$--$23$~pp across the datasets. Statistical heterogeneity introduces greater degradation, ranging from $3.6$~pp on 5G-NIDD to $10.7$--$25.4$~pp on the remaining datasets. The lowest mean performance is observed when both forms of heterogeneity coexist, particularly on CIFAR-10, where macro-F1 ranges from $28.6\%$ to $42.3\%$ across the evaluated mechanisms. Comparisons involving FedDF and DC-FL should also account for their access to trusted server-side data, which are not available to the other mechanisms. 
+
+\begin{table}[H]
+    \centering
+    \caption{Benign macro-F1 (\%) over rounds 65--96. Mean and standard deviation across five seeds, with equal weighting of the three model capacities.}
+    \label{tab:clean}
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{llcccc}
+        \hline
+        & Method & 5G-NIDD & ToN-IoT & CIFAR-10
+        & F-MNIST \\
+        \hline
+        HOM & FedAvg & 92.9$\pm$2.0 & 93.5$\pm$0.3
+        & 78.9$\pm$0.2 & 92.2$\pm$0.1 \\
+        HS & FedAvg & 89.3$\pm$2.4 & 82.8$\pm$2.5
+        & 53.4$\pm$2.4 & 79.7$\pm$3.9 \\
+        \hline
+        HM & HeteroFL & 90.9$\pm$5.5 & 93.2$\pm$0.2
+        & 75.3$\pm$0.4 & 90.8$\pm$0.2 \\
+        & FedRolex & 78.1$\pm$1.0 & 70.4$\pm$2.0
+        & 56.7$\pm$0.4 & 79.1$\pm$0.3 \\
+        & ClusterFedAvg & 92.5$\pm$1.7 & 93.4$\pm$0.4
+        & 77.2$\pm$0.1 & 91.7$\pm$0.1 \\
+        & FedDF & 94.2$\pm$2.4 & 93.6$\pm$0.1
+        & 75.9$\pm$0.2 & 91.3$\pm$0.1 \\
+        & DC-FL & 96.2$\pm$1.3 & 93.7$\pm$0.2
+        & 76.7$\pm$0.1 & 91.8$\pm$0.1 \\
+        \hline
+        HSM & HeteroFL & 77.5$\pm$6.0 & 75.9$\pm$4.4
+        & 38.4$\pm$3.3 & 69.5$\pm$4.2 \\
+        & FedRolex & 64.5$\pm$4.1 & 55.6$\pm$1.6
+        & 28.6$\pm$3.8 & 53.1$\pm$4.2 \\
+        & ClusterFedAvg & 72.8$\pm$8.1 & 76.2$\pm$3.4
+        & 35.3$\pm$2.8 & 67.8$\pm$6.0 \\
+        & FedDF & 88.6$\pm$3.0 & 79.7$\pm$6.7
+        & 42.3$\pm$2.6 & 79.4$\pm$2.8 \\
+        & DC-FL & 79.3$\pm$8.6 & 78.2$\pm$4.3
+        & 39.0$\pm$3.3 & 74.3$\pm$2.2 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+These differences establish the starting points from which poisoning-induced degradation is measured. Consequently, each poisoned run is evaluated against its matched benign run using the same aggregation mechanism, heterogeneity condition, model capacity and random seed. Particular care is required when interpreting degradation in configurations with low benign performance, as limited additional degradation does not necessarily indicate robustness to poisoning. Under HM, the Small FedRolex models are 28 to 39 pp below same-capacity FedAvg. Under HSM, 8 of 60 method–capacity configurations fall below $30\%$ benign macro-F1 in at least one seed, seven of them on CIFAR-10.
+
+% ==================================================
+\subsection{RQ1: How Does Model-Size Heterogeneity Influence Poisoning Damage?}
+\label{sec:rq1}
+
+We first investigate whether statistical or model-size heterogeneity leads to greater poisoning-induced performance degradation. The model-size comparison considers HM against same-capacity HOM references using HeteroFL, FedRolex and ClusterFedAvg, whereas the statistical heterogeneity comparison considers HS against HOM using FedAvg. FedDF and DC-FL are examined separately in RQ3 (Section~\ref{sec:rq3}), because their server-side training would introduce a second difference from the FedAvg reference. For each run, degradation is the benign macro-F1 minus the macro-F1 under attack. Fig.~\ref{fig:rq1} shows the difference in this degradation, in percentage points (pp), between each heterogeneous condition and HOM, averaged over rounds 65--96 with $30\%$ malicious clients. Random label flipping and sign flipping were selected for particular attention after examining the experimental results.
+
+Under IID data distributions, the mean differences associated with model-size heterogeneity range from $-6.4$ to $+6.6$~pp for random label flipping and sign flipping. Nevertheless, the direction of these differences varies across aggregation mechanisms and datasets. FedRolex exhibits additional degradation under sign flipping across all four datasets, ranging from $2.6$ to $6.6$~pp, whereas HeteroFL exhibits $6.4$~pp less degradation under random label flipping on Fashion-MNIST. The effect is larger under Gaussian noise on the image datasets. HeteroFL, FedRolex and ClusterFedAvg exhibit additional degradation of $6.0$, $5.8$ and $15.0$~pp on CIFAR-10, and $2.9$, $25.9$ and $8.2$~pp on Fashion-MNIST. All six differences are clear. On the IDS datasets, the mean differences do not exceed $1.3$~pp.
+
+Under plain targeted label flipping, only FedRolex exhibits clear increases: $2.2$~pp in missed attack traffic on ToN-IoT and $6.7$~pp in source-to-target misclassification on Fashion-MNIST. The increase on CIFAR-10 ($2.8$~pp) is not maintained over rounds 33--96. In the supplementary 5G-NIDD runs, HTTPFlood classified as Benign increases by $16.3$~pp. FedRolex also has the lowest benign performance, so these increases cannot be attributed to model-size heterogeneity alone. Small averages can also conceal differences between capacities. Under random label flipping on ToN-IoT, HeteroFL differs from FedAvg by only $0.3$~pp on average, although its Small model loses $5.9$~pp less and its Large model $6.1$~pp more. Only the difference for the Small model is clear.
+
+The secondary targeted flips between two attack classes
+have little effect even under FedAvg. With IID data and
+$30\%$ malicious clients, UDPFlood classified as SYNFlood
+and DDoS classified as DoS increase by only $1.3$~pp each.
+These attacks therefore provide little information on the
+influence of heterogeneity.
+
+As a comparative reference, statistical heterogeneity produces considerably greater degradation under sign flipping. The additional degradation is $27.0$, $39.3$, $29.5$ and $65.8$~pp on 5G-NIDD, ToN-IoT, CIFAR-10 and Fashion-MNIST, respectively, with corresponding $95\%$ confidence intervals of $[5.9,48.1]$, $[30.3,48.4]$, $[18.0,41.1]$ and $[58.6,73.0]$~pp. All five seeds exhibit additional degradation on each dataset. However, this pattern is not clear on any dataset at $10\%$ malicious clients, and under random label flipping at $30\%$, only CIFAR-10 exhibits a clear increase ($7.9$~pp). An exploratory analysis excluding the UDPFlood and Benign classes from 5G-NIDD evaluation yields additional degradation of $29.2$~pp, although the evidence remains clear in only one of the five checks that leave one seed out. Furthermore, the same five random seeds are used across all methods and datasets; agreement across datasets therefore does not constitute fully independent confirmation.
+
+Repeating the sign-flipping experiments with five additional seeds confirms the increase associated with statistical heterogeneity, with additional degradation of $35.5$, $44.7$, $31.8$ and $64.8$~pp across the four respective datasets. For ClusterFedAvg under HM, the differences remain relatively small on 5G-NIDD ($-0.4$~pp), CIFAR-10 ($+3.8$~pp) and Fashion-MNIST ($+1.2$~pp). The ToN-IoT result could not be confirmed, as three of the five additional runs collapsed. Across all ten seeds on ToN-IoT, five lost at least one ClusterFedAvg model: three runs collapsed, and in two the Small model lost $91$~pp of macro-F1 by the end of training. Tables~\ref{tab:repeat} and~\ref{tab:collapsed} report the repetition and all collapsed runs.
+
+\begin{quote}
+    \textbf{Finding 1.} Under IID data, the influence of model-size heterogeneity depends on the attack and the mechanism. At $30\%$ malicious clients, the mean differences of HeteroFL, FedRolex and ClusterFedAvg from same-capacity FedAvg remain below $7$~pp for random label flipping and sign flipping, but reach $25.9$~pp under Gaussian noise on image data. Some ClusterFedAvg runs on ToN-IoT collapsed in the repetition.
+    
+    \textbf{Finding 2.} With FedAvg and $30\%$ malicious clients, statistical heterogeneity increases sign-flipping damage on all four datasets.
+    
+    \textbf{Lesson.} Poisoning damage in mixed-size systems
+should be reported for each model capacity, relative to
+FedAvg with the same capacity and the same data
+distribution. Otherwise, the influence of model-size
+heterogeneity can be confused with that of model capacity
+or of non-IID data. Evaluations limited to IID data can
+also underestimate sign-flipping damage.
+\end{quote}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig1_heterogeneity.png}
+    \caption{Additional macro-F1 degradation at
+        $30\%$ malicious clients, rounds 65--96. (a)~HM minus HOM, both with IID data. (b)~HS minus HOM, FedAvg. Marks are means over five seeds, lines are $95\%$ confidence intervals, and small dots are single seeds. Filled marks: all five seeds agree and the interval excludes zero, both in pp and in percent of the benign score. FedRolex on the image datasets must also be clear over rounds 33--96. In~(a), $20$ of the $30$ primary contrasts are clear in pp (Table~\ref{tab:h1h2}), and $18$ of these also pass the additional check and are filled.}
+    \label{fig:rq1}
+\end{figure}
+
+
+% ==================================================
+\subsection{RQ2: Does Training a Separate Model per Capacity Add Damage, and Which Capacities Are Affected?}
+\label{sec:rq2}
+
+We next investigate whether training a separate model for each capacity introduces additional poisoning damage under non-IID data distributions. ClusterFedAvg under HSM is compared with FedAvg under HS, preserving the client data allocations and attacker assignments. ClusterFedAvg aggregates ten clients within each model-size group, whereas the FedAvg reference comprises three homogeneous federations, one per model capacity, each containing 30 clients. Both sides use the same capacity in every comparison. The comparison therefore does not measure the effect of model size. It measures the effect of splitting the federation, so that each capacity is trained by ten clients instead of $30$ (Section~\ref{sec:rq4}).
+
+Fig.~\ref{fig:rq2_damage} presents the benign and poisoned macro-F1 under sign flipping. At the registered proportion of $30\%$ malicious clients, the differences are inconclusive on 5G-NIDD and CIFAR-10, while two ToN-IoT runs and one Fashion-MNIST run collapsed. The secondary evaluation at $20\%$ malicious clients was given greater emphasis after examining the IDS results but before examining the image results. At this proportion, ClusterFedAvg exhibits additional degradation of $25.0$, $20.6$, $10.8$ and $33.0$~pp on 5G-NIDD, ToN-IoT, CIFAR-10 and Fashion-MNIST, respectively, with corresponding $95\%$ confidence intervals of $[17.5,32.5]$, $[5.8,35.4]$, $[2.5,19.0]$ and $[13.5,52.4]$~pp. The macro-F1 of ClusterFedAvg under attack falls to $5.9\%$ on CIFAR-10 and $9.4\%$ on Fashion-MNIST, leaving little room for further degradation. ClusterFedAvg already has a lower macro-F1 without attack, by $16.5$, $6.6$, $18.2$ and $11.9$~pp. Degradation is therefore measured against the benign run of the same method.
+
+Additional degradation is not limited to separate models.
+As shown in Table~\ref{tab:noniid_shares}, HeteroFL, in
+which all clients share a common core, also exhibits clear
+additional degradation on CIFAR-10 and Fashion-MNIST:
+$17.7$ and $48.8$~pp at $10\%$ malicious clients, and
+$15.0$ and $39.1$~pp at $20\%$. On 5G-NIDD, its additional
+degradation is clear only at $30\%$ ($22.5$~pp), and on
+ToN-IoT some runs collapsed. FedRolex exhibits clear
+additional degradation only on Fashion-MNIST, at $10\%$
+and $20\%$. At $30\%$, it loses clearly less than FedAvg
+on both image datasets. This does not indicate greater
+resistance: its benign macro-F1 is lower, and under attack
+it retains only $3.3\%$ and $4.7\%$ macro-F1, compared
+with $12.8\%$ and $11.4\%$ under FedAvg.
+
+The interaction contrast $\Psi$
+in~(\ref{eq:statistical_heterogeneity_contrast}) examines
+whether the additional degradation is greater under
+non-IID than under IID data. For ClusterFedAvg at $20\%$
+malicious clients, it is clear on all four datasets, at
+$25.7$, $20.4$, $9.5$ and $32.5$~pp. For HeteroFL, it is
+clear on both image datasets at $10\%$ and $20\%$. At
+$30\%$, the mechanisms and datasets show no common
+direction (Table~\ref{tab:interaction}). Under sign
+flipping, the two forms of heterogeneity can therefore
+reinforce each other, but not in every setting.
+
+The additional degradation is not uniformly distributed across model capacities. As shown in Fig.~\ref{fig:rq2_pays}(a), at $10\%$ malicious clients, the difference between the greatest and smallest capacity-specific degradation is wider under ClusterFedAvg than under FedAvg by $33.7$, $14.1$, $14.2$ and $37.8$~pp across the four respective datasets in the five main seeds. Table~\ref{tab:gap} reports the degradation of each capacity over all ten seeds. This attacker proportion was selected for exploratory analysis after examining the results. No single model capacity consistently exhibits the greatest degradation, with the most affected capacity varying across seeds. Furthermore, at $20\%$ malicious clients, at least $10$~pp of degradation remains in the later evaluation window (rounds 225--256 for IDS and 161--192 for images) in three, three, five, and five of the five ClusterFedAvg runs, respectively, compared with none of the corresponding FedAvg runs (Fig.~\ref{fig:rq2_pays}(b)). Recovery times should not be directly compared between the two classification domains, as the learning rate decreases during image classification training but remains constant during IDS training.
+
+Repeating the experiments with five additional seeds confirms the additional degradation at $20\%$ malicious clients only on ToN-IoT ($15.5$~pp), although positive mean differences remain on 5G-NIDD, CIFAR-10 and Fashion-MNIST. Across all ten seeds, clear additional degradation is observed on ToN-IoT ($18.1$~pp) and Fashion-MNIST ($29.1$~pp), whereas the differences remain inconclusive on 5G-NIDD ($15.4$~pp) and CIFAR-10 ($7.8$~pp). In the additional seeds alone, the capacity-specific gap at $10\%$ is again wider under ClusterFedAvg on all four datasets, by $35.7$, $6.9$, $7.6$ and $17.5$~pp, but this is clear only on 5G-NIDD. Across all ten seeds, it is clear on all four datasets, at $34.7$, $10.5$, $10.9$ and $27.6$~pp (Table~\ref{tab:repeat}). At $20\%$, degradation of at least $10$~pp remains in five, five, ten and ten of the ten ClusterFedAvg runs, compared with one, zero, one and two of the ten FedAvg runs. The additional seeds alone show the same direction on all four datasets. Across all ten seeds, the evidence for unequal and lasting degradation is therefore stronger than the evidence for additional mean degradation.
+
+Regarding H1, $20$ of the $30$ macro-F1 contrasts under HM
+are clear: $18$ show more damage and two show less. They
+are more frequent on the image datasets. For random label
+flipping and sign flipping, ten of the $12$ image
+contrasts are clear, compared with four of the $12$ on the
+IDS datasets, three of which involve FedRolex. All six
+Gaussian noise contrasts on the image datasets are clear.
+Outside Gaussian noise, the means remain below $7$~pp.
+Three of the $12$ targeted contrasts are clear, all under
+FedRolex. Poisoning damage in mixed-size systems therefore
+often differs from that of same-capacity FedAvg, as stated
+in H1, but the direction and magnitude depend on the
+attack, mechanism and dataset. These differences cannot be
+attributed to model size alone, because the mechanisms
+also change how parameters are aggregated and how many
+clients train each parameter.
+
+\begin{quote}
+    \textbf{Finding 3.} Under non-IID data distributions and $20\%$ malicious clients, ClusterFedAvg exhibits greater mean sign-flipping degradation than FedAvg across all four datasets. However, the difference is clear on only two datasets when considering all ten seeds.
+
+    \textbf{Finding 4.} Under ClusterFedAvg, sign-flipping degradation is more unequal across model capacities at $10\%$ malicious clients, and at $20\%$ it persists after the attack in more runs than under FedAvg.
+
+    \textbf{Lesson.} Poisoning evaluations should report capacity-specific degradation and post-attack performance, as averaging across model capacities can conceal the failure of an individual model.
+\end{quote}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth] {fig2_model_per_size.png}
+    \caption{Macro-F1 of FedAvg (HS) and ClusterFedAvg (HSM) under sign flipping, rounds 65--96, at (a)~$30\%$ and (b)~$20\%$ malicious clients. Hollow: no attack. Filled: under attack. Small dots: single seeds. Bold: all five seeds agree and the $95\%$ interval excludes zero. Dashed line: $15\%$ macro-F1. $n$ is the number of finished runs.}
+    \label{fig:rq2_damage}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth] {fig3_who_pays.png}
+    \caption{Unequal and lasting degradation under sign flipping. (a)~Degradation of the worst minus the best model size at $10\%$ malicious clients, rounds 65--96. (b)~Degradation over the rounds at $20\%$, with $95\%$ intervals. The grey area marks the attack.}
+    \label{fig:rq2_pays}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Additional degradation of three mixed-size mechanisms relative to same-capacity FedAvg under non-IID data and sign flipping (HSM minus HS, pp). Means and $95\%$ intervals over the five main seeds, rounds 65--96. Bold: clear. Where runs collapsed, the mean of the remaining runs is shown without an interval.}
+\label{tab:noniid_shares}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\hline
+Dataset & Malicious & HeteroFL & FedRolex & ClusterFedAvg \\
+\hline
+5G-NIDD & 10\% & +5.2 [$-$7.0, 17.3] & +0.1 [$-$5.5, 5.7] & +12.9 [$-$0.9, 26.7] \\
+ & 20\% & +16.3 [0.0, 32.7] & +2.3 [$-$7.8, 12.4] & \textbf{+25.0} [17.5, 32.5] \\
+ & 30\% & \textbf{+22.5} [7.2, 37.9] & $-$4.9 [$-$16.8, 7.1] & +13.8 [$-$10.7, 38.3] \\
+\hline
+ToN-IoT & 10\% & +5.3 [$-$4.0, 14.7] & +0.2 [$-$10.8, 11.2] & +7.8 [$-$0.6, 16.2] \\
+ & 20\% & +15.9 (4 runs) & $-$7.6 (3 runs) & \textbf{+20.6} [5.8, 35.4] \\
+ & 30\% & +14.1 (3 runs) & $-$7.1 (3 runs) & +9.6 (3 runs) \\
+\hline
+CIFAR-10 & 10\% & \textbf{+17.7} [3.8, 31.7] & +7.5 [$-$3.6, 18.7] & \textbf{+13.0} [1.7, 24.2] \\
+ & 20\% & \textbf{+15.0} [3.9, 26.1] & +2.9 [$-$7.4, 13.1] & \textbf{+10.8} [2.5, 19.0] \\
+ & 30\% & $-$4.9 [$-$17.3, 7.6] & \textbf{$-$15.3} [$-$28.2, $-$2.4] & $-$7.7 [$-$20.9, 5.6] \\
+\hline
+Fashion-MNIST & 10\% & \textbf{+48.8} [29.0, 68.5] & \textbf{+33.7} [19.1, 48.3] & \textbf{+37.1} [25.7, 48.5] \\
+ & 20\% & \textbf{+39.1} [19.3, 58.9] & \textbf{+21.5} [2.7, 40.3] & \textbf{+33.0} [13.5, 52.4] \\
+ & 30\% & $-$0.8 (4 runs) & \textbf{$-$19.8} [$-$28.3, $-$11.3] & $-$5.3 (4 runs) \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Degradation per model capacity under non-IID data and sign flipping with $10\%$ malicious clients, means over ten seeds (pp), rounds 65--96. Gap: largest minus smallest degradation within a seed, then averaged. Most affected: number of seeds in which Small, Medium or Large loses most under ClusterFedAvg.}
+\label{tab:gap}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccccc}
+\hline
+& \multicolumn{4}{c}{FedAvg (HS)} & \multicolumn{4}{c}{ClusterFedAvg (HSM)} & Most affected \\
+\cline{2-5}\cline{6-9}
+Dataset & S & M & L & Gap & S & M & L & Gap & S / M / L \\
+\hline
+5G-NIDD & 8.1 & 9.8 & 9.3 & 4.7 & 12.6 & 24.3 & 10.9 & 39.5 & 3 / 5 / 2 \\
+ToN-IoT & 7.6 & 7.5 & 7.2 & 3.6 & 21.3 & 18.6 & 17.3 & 14.1 & 4 / 1 / 5 \\
+CIFAR-10 & 8.7 & 6.9 & 5.8 & 4.9 & 15.8 & 16.8 & 22.2 & 15.9 & 3 / 2 / 5 \\
+Fashion-MNIST & 4.1 & 6.3 & 6.3 & 4.5 & 39.7 & 32.6 & 51.4 & 32.1 & 3 / 2 / 5 \\
+\hline
+\end{tabular}
+\end{table*}
+
+% ==================================================
+\subsection{RQ3: Does Server-Side Training Change Poisoning Damage?}
+\label{sec:rq3}
+
+We next investigate whether server-side training changes poisoning-induced degradation under model-size heterogeneity. FedDF and DC-FL, the latter developed in our previous work~\cite{djemaa2026dcfl}, are compared with ClusterFedAvg under HM and HSM. ClusterFedAvg is selected as the reference because it maintains a separate model for each capacity without performing server-side training. However, both FedDF and DC-FL have access to trusted server-side data that are not available to ClusterFedAvg. The comparisons therefore measure system-level differences rather than the isolated effect of server-side training. Neither FedDF nor DC-FL is designed as a poisoning defence.
+
+Fig.~\ref{fig:rq3}(a) presents the differences in degradation under random label flipping with IID data and $30\%$ malicious clients. This attack was selected for particular attention after examining the IDS results. Compared with ClusterFedAvg, FedDF reduces degradation by $8.5$, $3.5$ and $8.5$~pp on ToN-IoT, CIFAR-10 and Fashion-MNIST, respectively, whereas DC-FL reduces it by $4.1$, $2.2$ and $5.5$~pp. FedDF exhibits a greater mean reduction than DC-FL on all three datasets. Conversely, both mechanisms exhibit additional degradation on 5G-NIDD, of $6.4$ and $9.8$~pp for FedDF and DC-FL, respectively. All eight differences are clear. An exploratory analysis excluding UDPFlood and Benign on 5G-NIDD yields greater additional degradation of $9.0$ and $11.7$~pp, respectively. Class-level analysis identifies ICMPFlood, representing $0.1\%$ of client data, as particularly affected, with additional F1 degradation of $51$~pp under FedDF and $44$~pp under DC-FL. DC-FL also exhibits additional degradation of $37$~pp for TCPConnectScan, representing $1.6\%$ of client data, whereas the corresponding FedDF difference is inconclusive. Since macro-F1 weights the nine classes equally, ICMPFlood alone accounts for approximately $5.7$ of the $6.4$~pp under FedDF, and ICMPFlood and TCPConnectScan together for approximately $9.0$ of the $9.8$~pp under DC-FL. These observations identify the affected classes rather than establish the underlying cause. Under IID data, the reductions do not translate into clearly lower remaining degradation after the attack, and the differences under sign flipping do not exceed $3.7$~pp.
+
+The two mechanisms differ under other attacks. Under Gaussian noise, DC-FL reduces degradation by $5.8$ and $5.5$~pp on CIFAR-10 and Fashion-MNIST, whereas FedDF shows no clear difference. Under targeted label flipping on the same two image datasets, FedDF reduces attack success by $2.5$ and $4.4$~pp, whereas DC-FL shows no clear difference.
+
+\textit{Supplementary analysis of server-side validation:} On the IDS datasets, DC-FL is also evaluated without validation. Under HM and random label flipping on 5G-NIDD, degradation is $8.7$~pp lower without validation ($95\%$ confidence interval $[6.0,11.4]$). Relative to ClusterFedAvg, the additional degradation of DC-FL is $9.8$~pp with validation, but only $1.1$~pp and not clear without it. On ToN-IoT, both variants reduce degradation by $4.1$~pp. No comparison between the variants is clear under HSM. This ablation does not establish that validation is harmful in general.
+
+Under non-IID data, neither FedDF nor DC-FL exhibits a clear difference from ClusterFedAvg under random label flipping at $30\%$ malicious clients across the four datasets. However, under sign flipping, several runs collapse, as shown in Fig.~\ref{fig:rq3}(b) and Table~\ref{tab:collapsed}. Across the two image datasets, eight of ten FedDF and five of ten DC-FL runs collapse, compared with one of ten ClusterFedAvg runs. On ToN-IoT, one run collapses under each server-training mechanism, compared with two under ClusterFedAvg, whereas no collapses are observed on 5G-NIDD. Although the image results indicate more frequent collapses under the server-training mechanisms, we found no sign that their models grew faster than those of ClusterFedAvg. Consequently, the observed collapses cannot be attributed to faster model growth based on the available evidence.
+
+Repeating the IID random label flipping experiments with five additional seeds confirms the reductions in degradation on ToN-IoT, CIFAR-10 and Fashion-MNIST for both mechanisms. FedDF reduces degradation by $7.1$, $3.7$ and $9.3$~pp, respectively, compared with reductions of $5.1$, $2.2$ and $6.5$~pp under DC-FL. On 5G-NIDD, the additional degradation remains positive, at $5.5$ and $5.9$~pp, respectively, although only four of the five additional seeds agree for each mechanism. Across all ten seeds, the differences are clear, with additional degradation of $6.0$~pp under FedDF and $7.8$~pp under DC-FL (Table~\ref{tab:repeat}). The non-IID collapse experiments were not repeated for FedDF and DC-FL.
+
+Regarding H2, $14$ of the $20$ macro-F1 contrasts under HM are clear: $11$ show less damage and three show more, all three on 5G-NIDD. Three of the eight targeted contrasts are clear, and all show less damage, although the one for DC-FL on ToN-IoT is only $0.1$~pp. Server-side training therefore changes poisoning damage, but not consistently in one direction.
+
+\begin{quote}
+    \textbf{Finding 5.} Under IID data distributions and $30\%$ malicious clients, FedDF and DC-FL reduce random label flipping degradation relative to ClusterFedAvg on three datasets but increase it on 5G-NIDD.
+
+    \textbf{Lesson.} Server-side training should not be considered a general poisoning defence. Its evaluation should account for class-specific degradation, particularly for minority classes, and the occurrence of collapsed runs.
+\end{quote}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig4_server_training.png}
+    \caption{Server-side training under poisoning at $30\%$ malicious clients. (a)~Degradation of FedDF and DC-FL (our method) minus that of ClusterFedAvg under random label flipping with IID data, rounds 65--96. Marks are means over five seeds and lines are $95\%$ intervals. All results are clear. (b)~Collapsed runs of five under sign flipping with non-IID data.}
+    \label{fig:rq3}
+\end{figure}
+
+
+% ==================================================
+\subsection{RQ4: Which Factors Are Associated with Differences in Poisoning Behaviour?}
+\label{sec:rq4}
+
+We investigate whether the number of malicious clients alone accounts for the observed poisoning damage, or whether the damage also varies with their distribution across model groups and their local data composition.
+
+\textit{Number of clients per model:} The first exploratory analysis examines whether the additional degradation observed in RQ2 is associated with model capacity or the partitioning of clients into separate model groups. Since ClusterFedAvg does not exchange knowledge between groups, each group performs FedAvg with ten clients rather than $30$. Under non-IID data distributions and sign flipping with $20\%$ malicious clients, the ten-client groups exhibit greater mean degradation than their same-capacity 30-client references in all 12 dataset-capacity comparisons across the ten seeds. The additional degradation ranges from $3.8$ to $29.5$~pp, with five of the $12$ comparisons exhibiting clear differences. Furthermore, at $10\%$ malicious clients, the mean difference between the greatest and smallest capacity-specific degradation ranges from $3.6$ to $4.9$~pp under FedAvg, compared with $14.1$ to $39.5$~pp under ClusterFedAvg (Table~\ref{tab:gap}). The most affected capacity varies across seeds. Since both sides of each comparison use the same capacity, the additional degradation follows from the partitioning of clients into smaller groups and not from model capacity. Smaller groups also hold fewer samples and fewer classes, and these runs cannot separate these effects. This analysis reuses the runs of RQ2 and is not an independent experiment.
+
+\textit{Attacker concentration within model groups:} The second exploratory analysis examines the distribution of three malicious clients across model-size groups on the two image datasets, under IID data distributions using ClusterFedAvg. Although these clients represent $10\%$ of the federation, concentrating them within one group increases the proportion of malicious clients contributing to that model to $30\%$. As shown in Table~\ref{tab:rq4_group_placement}, concentrating malicious clients within either the Small or Large model group increases degradation relative to distributing them across the three groups. The additional degradation of the attacked group ranges from $3.2$ to $14.4$~pp. This direction is consistent across all five seeds for both sign flipping and random label flipping on CIFAR-10 and Fashion-MNIST. The remaining two groups are not affected by design, because the groups exchange no information. This comparison was not performed on the IDS datasets, under non-IID data or for the Medium group. Consequently, the federation-level proportion of malicious clients does not necessarily reflect the adversarial exposure of each aggregated model.
+
+\begin{table}[H]
+    \centering
+    \caption{Macro-F1 degradation (pp) under different
+    attacker placements using ClusterFedAvg with IID data
+    and $10\%$ malicious clients. Means over five seeds,
+    rounds 65--96. Spread: one malicious client per group.
+    All: the three malicious clients in the named group.}
+    \label{tab:rq4_group_placement}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{llrrrr}
+        \hline
+        & & \multicolumn{2}{c}{\textbf{Large}}
+          & \multicolumn{2}{c}{\textbf{Small}} \\
+        \cline{3-4}\cline{5-6}
+        \textbf{Dataset} & \textbf{Attack}
+        & \textbf{Spread} & \textbf{All}
+        & \textbf{Spread} & \textbf{All} \\
+        \hline
+        CIFAR-10 & Sign flip
+            & 2.8 & 17.2 & 2.8 & 13.4 \\
+        Fashion-MNIST & Sign flip
+            & 0.7 & 4.1 & 0.6 & 3.8 \\
+        CIFAR-10 & Random flip
+            & 2.1 & 11.4 & 2.3 & 11.7 \\
+        Fashion-MNIST & Random flip
+            & 1.0 & 10.7 & 1.5 & 15.6 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textit{Attacker data composition:} The third analysis examines the relationship between poisoning damage and the class distributions of malicious clients. The predictions for this supplementary experiment were formulated after examining the main experimental results. For each dataset, one class that the benign model recognises reliably is selected. Using the Medium FedAvg model under non-IID data, three malicious clients holding the most samples of this class are compared with three holding none. Fig.~\ref{fig:rq4} shows that under sign flipping, class-specific recall degradation ranges from $49.6$ to $89.1$~pp when malicious clients hold the greatest number of samples, compared with $-8.2$ to $1.8$~pp when they hold none. Under random label flipping, the corresponding ranges are $4.3$ to $30.6$~pp and $-2.9$ to $-0.4$~pp. Greater class-specific degradation is observed when malicious clients hold more samples in all $40$ matched seed comparisons, with seven of the eight dataset-attack comparisons exhibiting clear differences (Table~\ref{tab:ownership}). However, three malicious clients selected according to class ownership exhibit clearly greater degradation than nine randomly selected malicious clients in only three of the eight comparisons: both attacks on ToN-IoT and sign flipping on Fashion-MNIST. No such difference is established under targeted label flipping. Because it uses a single model capacity, this test does not show how class ownership interacts with model size.
+
+These observations require several qualifications. Under sign flipping on Fashion-MNIST, degradation is not confined to the Trouser class, as the overall macro-F1 decreases by $65.6$~pp. Furthermore, selecting malicious clients that hold no samples of the evaluated class does not eliminate poisoning damage, with mean macro-F1 degradation reaching $10.6$~pp. The class-ownership comparison also cannot distinguish between the influence of poisoning a greater proportion of samples belonging to a class and the reduction in honest training samples remaining for that class. Thus, the results identify factors associated with poisoning behaviour without establishing their individual causal contributions.
+
+\begin{quote}
+    \textbf{Finding 6.} The number of malicious clients alone does not account for poisoning damage. The observed damage also varies with the proportion of malicious clients contributing to each aggregated model, as tested on the image datasets, and with the class distributions of their local data, as tested on all four datasets.
+
+    \textbf{Lesson.} Poisoning evaluations should consider malicious clients concentrated within individual model groups and holding disproportionate amounts of particular classes, rather than relying exclusively on randomly selected malicious clients.
+\end{quote}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig5_why_placement.png}
+    \caption{Class recall degradation by the data that malicious clients hold, rounds 65--96, non-IID data, FedAvg, Medium model. ``None'' and ``most'': three clients with no rows or with the most rows of the class. ``Rand.'': randomly chosen clients. Symbols are the five seeds, thick bars are means, and thin bars are $95\%$ intervals.}
+    \label{fig:rq4}
+\end{figure*}
+
+% ==================================================
+\subsection{RQ5: Can Macro-F1 Conceal Targeted Poisoning?}
+\label{sec:rq5}
+
+We finally investigate whether overall classification performance adequately reflects the effectiveness of targeted poisoning. Two attack configurations are compared: plain targeted label flipping, in which malicious clients modify the labels of samples belonging to a selected source class, and boosted targeted label flipping, in which the corresponding model updates are additionally scaled by $100/30$. Both configurations are evaluated using FedAvg HOM and HS with $30\%$ malicious clients. Attack success is measured as the increase in the proportion of source-class samples classified as the target class relative to the corresponding benign run. For 5G-NIDD, HTTPFlood is selected instead of UDPFlood because most UDPFlood samples have identical features to Benign samples except for the \texttt{Offset} feature. The HTTPFlood experiments are supplementary, with three predictions formulated before their execution, all of which are supported by the experimental results.
+
+As shown in Table~\ref{tab:rq5_targeted}, boosted targeted label flipping substantially increases source-to-target misclassification while producing comparatively limited macro-F1 degradation under IID data distributions. For example, on 5G-NIDD, the proportion of HTTPFlood samples classified as Benign increases by $94.4$~pp, whereas macro-F1 decreases by only $8.9$~pp. The proportion of malicious traffic classified as Benign increases by $14.1$~pp ($95\%$ confidence interval $[5.2,23.0]$), while the false alarm rate does not increase ($1.6\%$ without attack and $1.5\%$ under attack). High attack success on ToN-IoT, CIFAR-10 and Fashion-MNIST is likewise accompanied by limited macro-F1 degradation. Since macro-F1 assigns equal weight to each class, complete degradation of one class in a nine- or ten-class classification task contributes approximately $10$~pp to overall degradation if the remaining class-level F1 scores remain unchanged. Plain targeted label flipping is less effective. Under IID data, its success is only $1.9$ and $2.4$~pp on 5G-NIDD and ToN-IoT, compared with $30.4$ and $21.8$~pp on CIFAR-10 and Fashion-MNIST. Under non-IID data distributions, however, macro-F1 degradation under boosted targeted label flipping increases to $21.1$ and $16.2$~pp on CIFAR-10 and Fashion-MNIST, respectively. This increase is not observed on the IDS datasets, where macro-F1 degradation remains at $8.9$ and $6.8$~pp. Under FedAvg, little additional damage remains in the later evaluation windows after the attack ends.
+
+Table~\ref{tab:targeted_mixed} compares the same attacks
+in mixed-size systems with same-capacity FedAvg under IID
+data. Under HeteroFL and ClusterFedAvg, mean attack
+success differs from FedAvg by at most $3.3$~pp. The only
+clear increase is that of boosted flipping under
+ClusterFedAvg on Fashion-MNIST ($3.3$~pp). FedRolex
+behaves differently. It increases the success of plain
+flipping on all four datasets, by $2.8$ to $16.3$~pp,
+although the increase on CIFAR-10 is not maintained over
+rounds 33--96. Conversely, it reduces the success of
+boosted flipping by $30.4$, $36.2$ and $6.4$~pp on
+5G-NIDD, ToN-IoT and CIFAR-10. Overall, we find no
+consistent evidence that mixed model sizes make targeted
+flipping more effective.
+
+\begin{table*}[t]
+    \centering
+    \caption{Targeted label poisoning under FedAvg with $30\%$ malicious clients. Attack success denotes the increase in source-to-target misclassification, and macro-F1 loss denotes degradation relative to the corresponding benign run. All values are expressed in percentage points and averaged over five seeds and rounds 65--96.}
+    \label{tab:rq5_targeted}
+    \begin{tabular}{llrrrr}
+        \hline
+        & & \multicolumn{2}{c}{\textbf{HOM}}
+          & \multicolumn{2}{c}{\textbf{HS}} \\
+        \cline{3-4}\cline{5-6}
+        \textbf{Dataset (source $\rightarrow$ target)}
+        & \textbf{Attack}
+        & \textbf{Success}
+        & \textbf{Macro-F1 loss}
+        & \textbf{Success}
+        & \textbf{Macro-F1 loss} \\
+        \hline
+        5G-NIDD (HTTPFlood $\rightarrow$ Benign)
+            & Plain   & 1.9 & $-$0.6 & 25.6 & 2.3 \\
+            & Boosted & 94.4 & 8.9 & 88.9 & 8.9 \\
+        \hline
+        ToN-IoT (DDoS $\rightarrow$ Normal)
+            & Plain   & 2.4 & 0.3 & 17.4 & 2.7 \\
+            & Boosted & 93.7 & 10.8 & 61.9 & 6.8 \\
+        \hline
+        CIFAR-10 (Automobile $\rightarrow$ Truck)
+            & Plain   & 30.4 & 2.7 & 22.5 & 2.6 \\
+            & Boosted & 69.6 & 6.9 & 35.1 & 21.1 \\
+        \hline
+        Fashion-MNIST (Pullover $\rightarrow$ Coat)
+            & Plain   & 21.8 & 2.3 & 28.9 & 4.2 \\
+            & Boosted & 58.6 & 7.4 & 52.6 & 16.2 \\
+        \hline
+    \end{tabular}
+\end{table*}
+
+An exploratory analysis compares the mean update magnitude of malicious and honest clients in each run. Boosted updates are on average $2.4$ to $3.1$ times as large as honest updates across all datasets and both data distributions. Under plain targeted label flipping, malicious updates on the image datasets have almost the same magnitude as honest ones (ratios of $0.99$ to $1.06$). On the IDS datasets, they are larger under IID data ($2.17$ on 5G-NIDD and $1.40$ on ToN-IoT), but this difference decreases to $1.21$ and $1.14$ under non-IID data, where the attack is also more successful on average. Update magnitude alone may therefore reveal boosted attacks more easily than plain attacks under non-IID data. No defence is evaluated.
+
+\begin{quote}
+    \textbf{Finding 7.} Under IID data distributions, boosted targeted label flipping increases source-to-target misclassification by approximately $59$--$94$~pp across the four datasets, while macro-F1 decreases by only $7$--$11$~pp.
+
+    \textbf{Lesson.} Targeted poisoning evaluations should consider class-specific recall and the distribution of misclassified samples in addition to macro-F1. For IDS, the proportion of malicious traffic classified as Benign should be explicitly reported.
+\end{quote}
+
+\begin{table*}[t]
+\centering
+\caption{Targeted label flipping in mixed-size systems under IID data and $30\%$ malicious clients (HM minus HOM). Difference in excess source-to-target misclassification relative to same-capacity FedAvg (pp), means and $95\%$ intervals over five seeds. Bold: clear.}
+\label{tab:targeted_mixed}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\hline
+Dataset & Attack & HeteroFL & FedRolex & ClusterFedAvg \\
+\hline
+5G-NIDD & Plain & +2.0 [$-$1.3, 5.2] & \textbf{+16.3} [13.4, 19.1] & 0.0 [$-$0.3, 0.2] \\
+HTTPFlood to Benign & Boosted & $-$1.5 [$-$4.5, 1.5] & \textbf{$-$30.4} [$-$36.9, $-$24.0] & \textbf{$-$0.5} [$-$0.9, $-$0.2] \\
+\hline
+ToN-IoT & Plain & +0.5 [$-$1.1, 2.2] & \textbf{+12.7} [9.9, 15.4] & +0.2 [$-$0.5, 0.8] \\
+DDoS to normal & Boosted & \textbf{$-$1.3} [$-$2.3, $-$0.3] & \textbf{$-$36.2} [$-$39.1, $-$33.3] & \textbf{$-$2.9} [$-$4.1, $-$1.7] \\
+\hline
+CIFAR-10 & Plain & +1.3 [$-$1.5, 4.2] & \textbf{+2.8} [1.8, 3.8] & +0.6 [$-$1.8, 3.0] \\
+Automobile to Truck & Boosted & $-$0.4 [$-$4.0, 3.3] & \textbf{$-$6.4} [$-$9.0, $-$3.8] & +1.4 [0.0, 2.9] \\
+\hline
+Fashion-MNIST & Plain & +0.9 [$-$1.6, 3.5] & \textbf{+6.7} [5.3, 8.2] & +0.6 [$-$2.1, 3.4] \\
+Pullover to Coat & Boosted & +1.4 [$-$1.8, 4.6] & $-$2.1 [$-$4.6, 0.4] & \textbf{+3.3} [2.1, 4.5] \\
+\hline
+\end{tabular}
+\end{table*}
