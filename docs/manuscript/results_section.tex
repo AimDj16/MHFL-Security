@@ -91,7 +91,7 @@ also underestimate sign-flipping damage.
     \centering
     \includegraphics[width=\columnwidth]{fig1_heterogeneity.png}
     \caption{Additional macro-F1 degradation at
-        $30\%$ malicious clients, rounds 65--96. (a)~HM minus HOM, both with IID data. (b)~HS minus HOM, FedAvg. Marks are means over five seeds, lines are $95\%$ confidence intervals, and small dots are single seeds. Filled marks: all five seeds agree and the interval excludes zero, both in pp and in percent of the benign score. FedRolex on the image datasets must also be clear over rounds 33--96. In~(a), $20$ of the $30$ primary contrasts are clear in pp (Table~\ref{tab:h1h2}), and $18$ of these also pass the additional check and are filled.}
+        $30\%$ malicious clients, rounds 65--96. (a)~HM minus HOM, both with IID data. (b)~HS minus HOM, FedAvg. Marks are means over five seeds, lines are $95\%$ confidence intervals, and small dots are single seeds. The horizontal scales of the two panels differ. Filled marks: all five seeds agree and the interval excludes zero, both in pp and in percent of the benign score. FedRolex on the image datasets must also be clear over rounds 33--96. In~(a), $20$ of the $30$ primary contrasts are clear in pp (Table~\ref{tab:h1h2}), and $18$ of these also pass the additional check and are filled.}
     \label{fig:rq1}
 \end{figure}
 
@@ -250,7 +250,7 @@ Regarding H2, $14$ of the $20$ macro-F1 contrasts under HM are clear: $11$ show 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{fig4_server_training.png}
-    \caption{Server-side training under poisoning at $30\%$ malicious clients. (a)~Degradation of FedDF and DC-FL (our method) minus that of ClusterFedAvg under random label flipping with IID data, rounds 65--96. Marks are means over five seeds and lines are $95\%$ intervals. All results are clear. (b)~Collapsed runs of five under sign flipping with non-IID data.}
+    \caption{Server-side training under poisoning at $30\%$ malicious clients. (a)~Degradation of FedDF and DC-FL minus that of ClusterFedAvg under random label flipping with IID data, rounds 65--96. Marks are means over five seeds and lines are $95\%$ intervals. All results are clear. (b)~Collapsed runs of five under sign flipping with non-IID data.}
     \label{fig:rq3}
 \end{figure}
 
