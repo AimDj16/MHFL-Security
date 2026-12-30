@@ -1,6 +1,6 @@
 \section{Results and Analysis}
 \label{sec:results}
-The results are organised around five research questions. RQ1 and RQ2 address H1, with statistical heterogeneity as a comparative reference, and RQ3 addresses H2. RQ4 and RQ5 are supplementary analyses. The research questions organise the presentation and are not additional registered hypotheses. The hypotheses and their contrasts were recorded in the study repository before the poisoning results of the main experiments were examined. HM was designated as the primary condition later, as described in Section~\ref{subsec:research_hypotheses}.
+The results are organised around five research questions. RQ1 and RQ2 address H1, with statistical heterogeneity as a comparative reference, and RQ3 addresses H2. ClusterFedAvg links the two hypotheses: RQ2 examines the damage that arises when each capacity is aggregated separately, and RQ3 examines whether transferring knowledge between these separate models changes this damage. RQ4 and RQ5 are supplementary analyses. The research questions organise the presentation and are not additional registered hypotheses. The hypotheses and their contrasts were recorded in the study repository before the poisoning results of the main experiments were examined. HM was designated as the primary condition later, as described in Section~\ref{subsec:research_hypotheses}.
 
 Table~\ref{tab:h1h2} reports the primary H1 and H2 contrasts under HM, together with Gaussian noise and targeted flipping on the image datasets. Of the $70$ registered contrasts in this table, $40$ are clear, compared with approximately three expected by chance. The secondary attacks on the intrusion detection datasets are reported in Table~\ref{tab:ids_secondary}, and the contrasts under HSM in Table~\ref{tab:h1h2_hsm}.
 
@@ -292,7 +292,7 @@ Fashion-MNIST & Plain & 28.9 & 20.8 & \textbf{$-$8.1} [$-$14.0, $-$2.2] & 12.2 &
 \subsection{RQ3: Does Server-Side Training Change Poisoning Damage?}
 \label{sec:rq3}
 
-We next investigate whether server-side training changes poisoning-induced degradation under model-size heterogeneity. FedDF and DC-FL, the latter developed in our previous work~\cite{djemaa2026dcfl}, are compared with ClusterFedAvg under HM and HSM. ClusterFedAvg is selected as the reference because it maintains a separate model for each capacity without performing server-side training. However, both FedDF and DC-FL have access to trusted server-side data that are not available to ClusterFedAvg. The comparisons therefore measure system-level differences rather than the isolated effect of server-side training. Neither FedDF nor DC-FL is designed as a poisoning defence.
+RQ2 shows that aggregating each capacity separately can leave some capacities much more exposed to poisoning than others. We next investigate whether server-side training, which transfers knowledge between these separate models, changes poisoning damage. FedDF and DC-FL, the latter developed in our previous work~\cite{djemaa2026dcfl}, are compared with ClusterFedAvg under HM and HSM. ClusterFedAvg is selected as the reference because it maintains a separate model for each capacity without performing server-side training. However, both FedDF and DC-FL have access to trusted server-side data that are not available to ClusterFedAvg. The comparisons therefore measure system-level differences rather than the isolated effect of server-side training. Neither FedDF nor DC-FL is designed as a poisoning defence.
 
 Fig.~\ref{fig:rq3}(a) presents the differences in degradation under random label flipping with IID data and $30\%$ malicious clients. This attack was selected for particular attention after examining the IDS results. Compared with ClusterFedAvg, FedDF reduces degradation by $8.5$, $3.5$ and $8.5$~pp on ToN-IoT, CIFAR-10 and Fashion-MNIST, respectively, whereas DC-FL reduces it by $4.1$, $2.2$ and $5.5$~pp. FedDF exhibits a greater mean reduction than DC-FL on all three datasets. Conversely, both mechanisms exhibit additional degradation on 5G-NIDD, of $6.4$ and $9.8$~pp for FedDF and DC-FL, respectively. All eight differences are clear. An exploratory analysis excluding UDPFlood and Benign on 5G-NIDD yields greater additional degradation of $9.0$ and $11.7$~pp, respectively. Class-level analysis identifies ICMPFlood, representing $0.1\%$ of client data, as particularly affected, with additional F1 degradation of $51$~pp under FedDF and $44$~pp under DC-FL. DC-FL also exhibits additional degradation of $37$~pp for TCPConnectScan, representing $1.6\%$ of client data, whereas the corresponding FedDF difference is inconclusive. Since macro-F1 weights the nine classes equally, ICMPFlood alone accounts for approximately $5.7$ of the $6.4$~pp under FedDF, and ICMPFlood and TCPConnectScan together for approximately $9.0$ of the $9.8$~pp under DC-FL. These observations identify the affected classes rather than establish the underlying cause. Under IID data, the reductions do not translate into clearly lower remaining degradation after the attack, and the differences under sign flipping do not exceed $3.7$~pp.
 
@@ -306,10 +306,12 @@ Under non-IID data, neither FedDF nor DC-FL exhibits a clear difference from Clu
 
 Repeating the IID random label flipping experiments with five additional seeds confirms the reductions in degradation on ToN-IoT, CIFAR-10 and Fashion-MNIST for both mechanisms. FedDF reduces degradation by $7.1$, $3.7$ and $9.3$~pp, respectively, compared with reductions of $5.1$, $2.2$ and $6.5$~pp under DC-FL. On 5G-NIDD, the additional degradation remains positive, at $5.5$ and $5.9$~pp, respectively, although only four of the five additional seeds agree for each mechanism. Across all ten seeds, the differences are clear, with additional degradation of $6.0$~pp under FedDF and $7.8$~pp under DC-FL (Table~\ref{tab:repeat}). The non-IID collapse experiments were not repeated for FedDF and DC-FL.
 
+\textit{Link between H1 and H2:} Table~\ref{tab:h1_h2_link} brings the two comparisons together under non-IID data. This analysis is exploratory and was performed after examining the other results. As shown in Section~\ref{sec:rq2}, separate aggregation widens the gap between capacities on all four datasets under both attacks. Server-side training can narrow this gap, but not on every dataset. Under boosted targeted flipping, both FedDF and DC-FL clearly narrow it on the two IDS datasets, from $68.1$ and $47.7$~pp to at most $7.1$~pp, whereas neither does so clearly on the image datasets. Under sign flipping with $10\%$ malicious clients, FedDF clearly narrows it on 5G-NIDD, ToN-IoT and Fashion-MNIST, while DC-FL shows no clear change. At $20\%$, the narrowing is clear only on the IDS datasets. A narrower gap does not imply less damage. At $10\%$, FedDF increases mean degradation by $12.1$~pp on ToN-IoT and $19.6$~pp on Fashion-MNIST. Even the least affected capacity then loses $25.1$ and $52.8$~pp, compared with $5.3$ and $19.6$~pp under ClusterFedAvg. In contrast, DC-FL narrows the gap under boosted flipping on the IDS datasets while also reducing mean attack success. Knowledge transfer between capacities can therefore reduce the inequality introduced by separate aggregation, but this may be accompanied by greater damage overall.
+
 Regarding H2, $14$ of the $20$ macro-F1 contrasts under HM are clear: $11$ show less damage and three show more, all three on 5G-NIDD. Three of the eight registered targeted contrasts (plain flipping, Table~\ref{tab:h1h2}) are clear, and all show less damage, although the one for DC-FL on ToN-IoT is only $0.1$~pp. Server-side training therefore changes poisoning damage, but not consistently in one direction.
 
 \begin{quote}
-    \textbf{Finding 5.} Under IID data distributions and $30\%$ malicious clients, FedDF and DC-FL reduce random label flipping degradation relative to ClusterFedAvg on three datasets but increase it on 5G-NIDD. They also reduce the success of boosted targeted flipping on the image datasets, but not on the IDS datasets.
+    \textbf{Finding 5.} Under IID data distributions and $30\%$ malicious clients, FedDF and DC-FL reduce random label flipping degradation relative to ClusterFedAvg on three datasets but increase it on 5G-NIDD. They also reduce the success of boosted targeted flipping on the image datasets, but not on the IDS datasets. In an exploratory analysis under non-IID data, they can narrow the gap between capacities introduced by separate aggregation, but this does not always mean less damage.
 
     \textbf{Lesson.} Server-side training should not be considered a general poisoning defence. Its evaluation should account for class-specific degradation, particularly for minority classes, and the occurrence of collapsed runs.
 \end{quote}
@@ -345,6 +347,33 @@ CIFAR-10 & Plain & \textbf{$-$2.5} [$-$4.7, $-$0.4] & $-$0.6 [$-$1.4, 0.3] & \te
 \hline
 Fashion-MNIST & Plain & \textbf{$-$4.4} [$-$7.3, $-$1.4] & $-$1.9 [$-$3.9, 0.2] & +28.6 [$-$0.7, 57.9] & $-$2.0 [$-$14.7, 10.7] \\
  & Boosted & \textbf{$-$19.5} [$-$25.0, $-$14.1] & \textbf{$-$5.4} [$-$8.5, $-$2.4] & +7.7 [$-$0.4, 15.8] & +4.1 [$-$5.7, 13.9] \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{From separate aggregation to server-side training under non-IID data: poisoning damage (pp) averaged over the three capacities, and the gap between the most and least affected capacities within a run. FedAvg (HS) is the reference for H1, and ClusterFedAvg (HSM) is the reference for H2. Means over five seeds, rounds 65--96. Bold: clearly different from ClusterFedAvg (all five seeds agree and the $95\%$ interval excludes zero). Exploratory analysis.}
+\label{tab:h1_h2_link}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccccccc}
+\hline
+& \multicolumn{4}{c}{Mean damage} & \multicolumn{4}{c}{Gap between capacities} \\
+\cline{2-5}\cline{6-9}
+Dataset & FedAvg & ClusterFedAvg & FedDF & DC-FL & FedAvg & ClusterFedAvg & FedDF & DC-FL \\
+\hline
+\multicolumn{9}{l}{\textit{Sign flip, $10\%$ (macro-F1 loss)}} \\
+5G-NIDD & 2.1 & 15.0 & 2.3 & 14.2 & 2.6 & 36.3 & \textbf{2.6} & 11.8 \\
+ToN-IoT & 7.6 & 15.4 & \textbf{27.5} & \textbf{6.9} & 3.5 & 17.5 & \textbf{4.3} & 8.1 \\
+CIFAR-10 & 6.2 & 19.2 & 27.5 & 20.8 & 3.8 & 18.0 & 21.5 & 20.5 \\
+Fashion-MNIST & 7.9 & 45.1 & \textbf{64.6} & 39.5 & 5.9 & 43.7 & \textbf{22.0} & 34.0 \\
+\hline
+\multicolumn{9}{l}{\textit{Boosted targeted flip, $30\%$ (attack success)}} \\
+5G-NIDD & 88.9 & 64.4 & 74.2 & \textbf{28.6} & 2.4 & 68.1 & \textbf{4.3} & \textbf{1.4} \\
+ToN-IoT & 61.9 & 49.3 & 60.1 & \textbf{28.2} & 7.6 & 47.7 & \textbf{7.1} & \textbf{3.8} \\
+CIFAR-10 & 35.1 & 20.8 & 29.8 & 24.4 & 7.8 & 39.5 & 43.0 & 30.9 \\
+Fashion-MNIST & 52.6 & 40.4 & 48.1 & 44.5 & 8.9 & 33.4 & 24.1 & 21.3 \\
 \hline
 \end{tabular}
 \end{table*}
