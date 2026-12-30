@@ -1,0 +1,454 @@
+\section{Experimental Methodology}
+\label{sec:methodology}
+
+\subsection{Datasets and Preprocessing}
+\label{subsec:datasets}
+
+We conduct our empirical study on four multiclass classification datasets across two application domains: network intrusion detection and image classification. The selected datasets include ToN-IoT~\cite{moustafa2021toniot}, 5G-NIDD~\cite{siriwardhana2025nidd}, Fashion-MNIST~\cite{xiao2017fashionmnist}, and CIFAR-10~\cite{krizhevsky2009cifar}.
+
+The inclusion of network intrusion detection datasets enables the investigation of model heterogeneity within the context of distributed cybersecurity applications. ToN-IoT represents IoT network traffic, whereas 5G-NIDD represents traffic collected from a functional 5G network. Fashion-MNIST and CIFAR-10 are included to examine whether the observed effects extend beyond network intrusion detection to conventional image classification tasks. The four datasets differ in their input dimensionality, population size, class distribution and learning complexity, reducing the dependence of our findings on a particular dataset or application domain.
+
+\textit{1) Data preprocessing:}
+The datasets were qualified prior to federated participation through schema verification, class distribution analysis, duplicate assessment and numerical validation. For the tabular datasets, numerical features were processed using signed logarithmic transformation followed by Z-score standardisation, subject to the qualified feature policy of each dataset. Categorical features in ToN-IoT were represented using one-hot encoding, including dedicated indicators for previously unobserved categories. Missing values in 5G-NIDD were imputed using medians fitted on the client training population.
+
+For Fashion-MNIST and CIFAR-10, pixel intensities were scaled to the interval $[0,1]$ and subsequently standardised using channel-wise means and standard deviations derived from the client training population. To maintain a consistent input configuration for the image classification models, Fashion-MNIST images are padded with a two-pixel black border and replicated across three channels, resulting in an input dimension of $3\times32\times32$, consistent with CIFAR-10.
+
+The downstream preprocessing parameters were fitted exclusively on the pooled client training population and retained across all experimental conditions. The same fitted transformations were applied to the corresponding server-held and development partitions.
+
+\textit{2) Dataset partitioning:}
+To ensure a consistent client training population across aggregation mechanisms, the qualified training pool of each dataset was partitioned into three disjoint subsets using a 90/5/5 ratio. The first subset, comprising 90\% of the observations, was allocated to the clients. The remaining subsets were reserved for server-side knowledge distillation ($\mathcal{D}_{\mathrm{KD}}$) and labelled server validation ($\mathcal{D}_{\mathrm{val}}$), respectively.
+
+The unlabelled KD subset was accessible exclusively to FedDF and DC-FL, whereas the labelled validation subset was used only by DC-FL to support its adaptive server-side decisions. Both subsets remained unused by the other aggregation mechanisms. This design ensures that differences in client training population size do not confound comparisons across aggregation mechanisms, while preserving their respective server-side learning requirements.
+
+The partitions were constructed using stratified allocation with group isolation for duplicated observations. Duplicated observations therefore do not cross partitions, although they may be shared between clients. The development partition, denoted by $\mathcal{D}_{\mathrm{dev}}$, remained separate from client training, server-side distillation and server validation. All results reported in this study are obtained on $\mathcal{D}_{\mathrm{dev}}$. The reserved test partitions were not accessed at any stage. Table~\ref{tab:datasets} summarises the resulting dataset characteristics and partition sizes.
+
+% ==================================================
+\subsection{Heterogeneity Configurations}
+\label{subsec:heterogeneity_configurations}
+
+Following the heterogeneity model introduced in Section~\ref{sec:models}, we consider four experimental conditions: HOM, HS, HM, and HSM. Each condition comprises $N=30$ clients with full participation throughout the learning process.
+
+\textit{1) Statistical heterogeneity:}
+The IID and non-IID allocations follow Section~\ref{subsec:heterogeneity}, with a Dirichlet concentration parameter of $\alpha=0.1$. Balanced client dataset sizes ensure that the non-IID setting reflects differences in class distributions rather than in data quantity.
+
+\textit{2) Model heterogeneity:}
+We consider three model capacities, denoted by Small (S), Medium (M), and Large (L), corresponding to $\mathcal{A}_{\mathrm{S}}$, $\mathcal{A}_{\mathrm{M}}$, and $\mathcal{A}_{\mathrm{L}}$, respectively. The architectures are selected through benign learning qualification and subsequently retained throughout the poisoning evaluation.
+
+For intrusion detection datasets, we employ multilayer perceptrons (MLPs), whereas for the image classification datasets, we employ width-scaled variants of ResNet-20 with Option A residual connections~\cite{he2016resnet}.
+
+Within each dataset, model capacity is varied through the number of hidden units or convolutional channels, while preserving the model family, network depth and output dimensionality. The Small and Medium models use one-quarter and one-half of the hidden or convolutional width of the Large model, respectively. Consequently, this study focuses on model-size heterogeneity rather than heterogeneity arising from different model families or network depths.
+
+This architecture selection follows the width-based model heterogeneity considered in HeteroFL~\cite{diao2021heterofl} and FedRolex~\cite{alam2022fedrolex}. It enables the construction of structurally related models for partial parameter sharing, while remaining compatible with architecture-specific aggregation and server-side knowledge distillation.
+
+Under HM and HSM, ten clients are assigned to each model capacity.
+
+Architecture assignments remain fixed throughout each experimental trajectory and are preserved between HM and HSM for each random seed. Table~\ref{tab:architectures} summarises the selected architectures and their corresponding trainable parameter counts.
+
+\begin{table*}[t]
+    \centering
+    \caption{Model architectures and trainable parameter
+    counts across the three capacity configurations.}
+    \label{tab:architectures}
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{llcccccc}
+        \hline
+        & & \multicolumn{2}{c}{\textbf{Small}}
+        & \multicolumn{2}{c}{\textbf{Medium}}
+        & \multicolumn{2}{c}{\textbf{Large}} \\
+        \cline{3-8}
+        \textbf{Dataset} & \textbf{Model family}
+        & \textbf{Width} & \textbf{Parameters}
+        & \textbf{Width} & \textbf{Parameters}
+        & \textbf{Width} & \textbf{Parameters} \\
+        \hline
+
+        ToN-IoT & MLP
+        & (32,16) & 28,922
+        & (64,32) & 58,858
+        & (128,64) & 121,802 \\
+
+        5G-NIDD & MLP
+        & (8) & 801
+        & (16) & 1,593
+        & (32) & 3,177 \\
+
+        Fashion-MNIST & ResNet-20
+        & (4,8,16) & 17,326
+        & (8,16,32) & 68,050
+        & (16,32,64) & 269,722 \\
+
+        CIFAR-10 & ResNet-20
+        & (4,8,16) & 17,326
+        & (8,16,32) & 68,050
+        & (16,32,64) & 269,722 \\
+
+        \hline
+    \end{tabular}
+\end{table*}
+
+\textit{3) Capacity-matched homogeneous references:}
+For HOM and HS, three independent FedAvg configurations are considered, in which all 30 clients use the same model capacity, corresponding to S, M, or L.
+
+For HM and HSM, we consider HeteroFL, FedRolex, ClusterFedAvg, FedDF, and DC-FL. Each model capacity obtained under a heterogeneous configuration is compared with its corresponding homogeneous reference under the same statistical heterogeneity setting. Accordingly, HM is compared with HOM, whereas HSM is compared with HS.
+
+These comparisons preserve the client population, data partitions, local optimisation settings and communication budget. Model initialisation and random streams are matched wherever permitted by the corresponding aggregation mechanisms.
+
+This design accounts for differences in model capacity that may independently influence benign learning performance and the measured impact of poisoning. Nevertheless, comparisons involving different aggregation mechanisms represent system-level effects rather than the effect of model-size heterogeneity alone.
+
+% ==================================================
+\subsection{Training Configuration and Qualification}
+\label{subsec:training_configuration}
+
+The training configurations were established through benign learning qualification prior to conducting the main poisoning evaluation. We use FedAvg under the HOM condition as the reference for selecting the local optimisation settings. This avoids introducing aggregation-specific local hyperparameter optimisation as an additional experimental factor when investigating the influence of model heterogeneity.
+
+\textit{1) Local optimisation:}
+All client models are trained using the cross-entropy loss function and stochastic gradient descent (SGD). The local optimisation settings are selected separately for each dataset through preliminary experiments considering model capacity, learning rate, batch size, number of local epochs and optimiser selection.
+
+For ToN-IoT and 5G-NIDD, we use a constant learning rate of $0.05$ and a batch size of $128$. ToN-IoT uses five local epochs per communication round, whereas 5G-NIDD uses one local epoch. These configurations were selected based on benign learning performance and stability.
+
+Given a local dataset of size $n_i$, a batch size $B$ and $E$ local epochs, the number of local optimisation steps per communication round is given by
+\begin{equation}
+    J_i = E \left\lceil \frac{n_i}{B} \right\rceil.
+    \label{eq:local_steps}
+\end{equation}
+This results in $175$ and $200$ local steps per round for ToN-IoT and 5G-NIDD, respectively, despite the difference in client dataset size.
+
+For Fashion-MNIST and CIFAR-10, we use two local epochs, a batch size of $64$, a momentum coefficient of $0.9$ and a weight decay coefficient of $5\times10^{-4}$. The learning rate follows a cosine decay schedule with an initial learning rate of $0.05$, defined as
+\begin{equation}
+    \eta_r = \frac{\eta_0}{2}
+    \left(1+\cos\left(\frac{\pi(r-1)}{R}\right)\right),
+    \label{eq:cosine_schedule}
+\end{equation}
+where $\eta_0$ denotes the initial learning rate, $r$ denotes the communication round, and $R$ denotes the total communication budget.
+
+Random cropping and horizontal flipping are employed as data augmentation procedures during local training on the image classification datasets.
+
+Within each dataset, the selected local optimisation settings are retained across all model capacities, heterogeneity conditions and aggregation mechanisms. The local optimiser is reinitialised at the beginning of each communication round, while its state is retained across local epochs within that round. Table~\ref{tab:training_configuration} summarises these settings.
+
+\textit{2) Communication budget:}
+We establish a fixed communication budget of $256$ rounds for the intrusion detection datasets and $192$ rounds for the image classification datasets. These budgets were determined through preliminary benign learning experiments examining learning progression, late-stage performance stability and computational requirements.
+
+The selection also accounts for the periodic nature of rolling submodel extraction in FedRolex. However, a fixed communication budget does not necessarily imply that all models have converged, particularly under combined statistical and model heterogeneity.
+
+All aggregation mechanisms evaluated on the same dataset operate under the corresponding communication budget. The main experiments are conducted using five matched random seeds (42, 211, 307, 509, and 701), with consistent client partitions, architecture assignments and corresponding random streams wherever applicable. The benign learning experiments used to establish the training configurations were conducted using seeds $42$ and $211$, which are also retained in the main experimental analysis. Seeds $17$ and $29$ are used exclusively for preliminary poisoning pilot experiments and are excluded from the main experimental analysis.
+
+\textit{3) Server-side optimisation:}
+For FedDF and DC-FL, server-side knowledge distillation is performed in addition to local client optimisation.
+
+FedDF uses one pass over the unlabelled server KD subset per distillation phase, with a temperature of $1$, a batch size of $256$ and an initial Adam learning rate of $0.001$ with cosine decay. Server-side student gradients are clipped using a maximum gradient norm of $5$.
+
+DC-FL uses three distillation epochs per student model, a temperature of $3$, a batch size of $256$ and Adam with a constant learning rate of $0.001$. Server validation accuracy is used for teacher selection and candidate model acceptance, following the adaptive S4 strategy without a master model.
+
+For both mechanisms, server-side distillation optimisers are reinitialised at each communication round. The additional server computation and data access constitute part of the respective aggregation mechanisms and are accounted for separately from the local client training.
+
+\textit{4) Batch normalisation:}
+For the image classification datasets, batch normalisation running statistics are recalibrated on the server prior to evaluating the delivered models. A fixed subset of $1024$ images drawn from the client training population is used for recalibration across the evaluated aggregation mechanisms.
+
+For FedDF and DC-FL, a separate calibration subset of $1024$ unlabelled images drawn from the server KD population is used during server-side processing. Batch normalisation statistics are recalculated without gradient-based optimisation of the model parameters.
+
+The calibration subsets remain fixed within each matched experimental configuration. Consequently, the evaluation procedure assumes server access to the designated unlabelled client images. These client images are used only for evaluation and do not influence training or aggregation. Development data are not used for batch normalisation recalibration.
+
+% ==================================================
+\subsection{Research Hypotheses}
+\label{subsec:research_hypotheses}
+
+Based on the research gap identified in Section~\ref{sec:related}, we formulate two hypotheses to investigate the influence of model-size heterogeneity and server-side training on poisoning behaviour in FL. Both hypotheses were established after the preliminary poisoning pilot experiments, but prior to examining attacked results from the main experiments.
+
+\textit{H1 (Model-size heterogeneity):} The impact of poisoning under model-heterogeneous FL differs from that observed under capacity-matched model-homogeneous FL.
+
+This hypothesis is examined by comparing the poisoning-induced degradation obtained under HeteroFL, FedRolex, and ClusterFedAvg with that obtained under their corresponding capacity-matched FedAvg references. These mechanisms are selected because they reduce to FedAvg when all clients use the same model capacity.
+
+\textit{H2 (Server-side training):} The impact of poisoning under model-heterogeneous FL differs between aggregation mechanisms employing server-side training on trusted data and architecture-specific aggregation without server-side training.
+
+This hypothesis is examined by comparing FedDF and DC-FL with ClusterFedAvg under the corresponding model-heterogeneous configurations. Whereas ClusterFedAvg restricts parameter aggregation to clients sharing the same architecture, FedDF and DC-FL additionally perform server-side knowledge distillation using trusted server-held data. H2 therefore concerns these specific server-side procedures rather than server involvement in general.
+
+DC-FL, previously proposed by the authors~\cite{djemaa2026dcfl}, additionally employs a labelled server validation dataset to support teacher selection and candidate model acceptance. Although these decisions are not explicitly designed to mitigate poisoning, they may influence the transfer of poisoning effects between model capacities.
+
+We therefore conduct a supplementary comparison between DC-FL with and without access to the labelled server validation dataset. Without validation (denoted $\mathrm{V0}$, compared with the standard configuration $\mathrm{S4}$), the Large model always serves as the teacher, and every distilled candidate model with finite numerical values is accepted. This comparison measures the combined effect of teacher selection and candidate acceptance, and cannot separate their individual contributions. It is restricted to the intrusion detection datasets under HM and HSM, considering random label flipping, targeted label flipping towards the benign class, and sign flipping at a malicious-client proportion of $30\%$.
+
+For both hypotheses, the primary evaluation considers HM at a malicious-client proportion of $\rho=0.30$ over communication rounds 65--96, corresponding to the final 32 rounds of the poisoning period. The primary measure is the average over the three model capacities with equal weights, and the results for each capacity are also reported. Comparisons under HSM, and at $\rho=0.10$ and $\rho=0.20$ for the attacks evaluated at these proportions, are considered secondary. HM isolates the introduction of different model capacities from statistical heterogeneity, while $\rho=0.30$ is the strongest evaluated exposure and the final 32 rounds capture the accumulated effect of poisoning.
+
+HM was designated as primary after the benign results had been examined, as these showed greater variability across random seeds under combined statistical and model heterogeneity. For the intrusion detection datasets, a small subset of attacked results, limited to label flipping towards the benign class and its boosted variant, had also been examined at that stage.
+
+Both hypotheses are two-sided and are evaluated relative to matched benign references without presupposing the direction of the observed effects. Each aggregation mechanism is evaluated separately, and comparisons involving distinct aggregation and server-side learning procedures are interpreted as system-level effects.
+
+\subsection{Evaluation Metrics}
+\label{subsec:evaluation_metrics}
+
+The evaluation considers both the classification performance of the delivered models and the changes in performance associated with poisoning. Since model capacity, statistical heterogeneity and aggregation mechanisms may independently influence benign learning performance, poisoning impact is evaluated relative to matched benign references rather than solely through the classification performance obtained under poisoning.
+
+\textit{1) Classification performance:}
+We employ macro-F1 to evaluate the delivered models on the development dataset $\mathcal{D}_{\mathrm{dev}}$, as it assigns equal importance to each class irrespective of its representation within the dataset.
+
+Let $K=|\mathcal{Y}|$ denote the number of classes. For each class $c \in \mathcal{Y}$, the F1-score is defined as
+\begin{equation}
+    F_{1,c} =
+    \frac{2TP_c}{2TP_c+FP_c+FN_c},
+    \label{eq:class_f1}
+\end{equation}
+where $TP_c$, $FP_c$, and $FN_c$ denote the number of true positives, false positives, and false negatives associated with class $c$, respectively.
+
+Macro-F1 is subsequently calculated as
+\begin{equation}
+    F_{1,\mathrm{macro}} =
+    \frac{1}{K}\sum_{c\in\mathcal{Y}} F_{1,c}.
+    \label{eq:macro_f1}
+\end{equation}
+
+Under model-heterogeneous configurations, classification performance is evaluated separately for each delivered model capacity. For mechanisms employing partial parameter sharing, the evaluation is performed on the models delivered to the corresponding clients rather than solely on the shared parent model.
+
+\textit{2) Poisoning-induced degradation:}
+Let $F_{\mathrm{b}}^{r}$ and $F_{\mathrm{p}}^{r}$ denote the macro-F1 scores obtained at communication round $r$ under matched benign and poisoned configurations, respectively.
+
+For an evaluation window $W$, the corresponding mean classification performances are defined as
+\begin{equation}
+    C(W) =
+    \frac{1}{|W|}
+    \sum_{r\in W} F_{\mathrm{b}}^{r},
+    \label{eq:benign_window}
+\end{equation}
+and
+\begin{equation}
+    P(W) =
+    \frac{1}{|W|}
+    \sum_{r\in W} F_{\mathrm{p}}^{r}.
+    \label{eq:poisoned_window}
+\end{equation}
+
+Both measures are expressed on the interval $[0,1]$. The absolute poisoning-induced degradation is defined as
+\begin{equation}
+    D(W) = 100\left[C(W)-P(W)\right],
+    \label{eq:absolute_degradation}
+\end{equation}
+where $D(W)$ is expressed in percentage points (pp).
+
+Positive values indicate performance degradation relative to the matched benign reference, whereas negative values indicate higher observed performance under the poisoned configuration. Negative values are retained rather than truncated to zero.
+
+Relative degradation is additionally calculated as
+\begin{equation}
+    D_{\mathrm{rel}}(W) =
+    100\frac{C(W)-P(W)}{C(W)},
+    \qquad C(W)>0,
+    \label{eq:relative_degradation}
+\end{equation}
+and is expressed as a percentage.
+
+Relative degradation is considered a secondary measure due to its sensitivity to low benign performance. Benign classification performance is reported alongside degradation. Limited degradation associated with low benign performance is not interpreted independently as evidence of robustness.
+
+\textit{3) Capacity-matched evaluation (H1):}
+To evaluate H1, the poisoning-induced degradation obtained for each model capacity under a heterogeneous configuration is compared with that obtained under its corresponding model-homogeneous reference.
+
+Let $D_{m,k}(W)$ denote the poisoning-induced degradation associated with aggregation mechanism $m$ and model capacity $k\in\{\mathrm{S,M,L}\}$. The capacity-matched excess degradation is defined as
+\begin{equation}
+    \Phi_{m,k}(W) =
+    D_{m,k}(W)-D_{\mathrm{FedAvg},k}(W),
+    \label{eq:capacity_matched_degradation}
+\end{equation}
+where $D_{\mathrm{FedAvg},k}(W)$ denotes the degradation obtained under the corresponding capacity-matched homogeneous FedAvg configuration.
+
+The comparisons are performed between HM and HOM under IID data distributions, and between HSM and HS under non-IID data distributions. The dataset, random seed, model capacity, attack configuration, malicious-client proportion and evaluation window are matched within each comparison.
+
+Positive values of $\Phi_{m,k}(W)$ indicate greater degradation under the heterogeneous configuration, whereas negative values indicate lower degradation relative to the corresponding homogeneous reference.
+
+To examine poisoning impact at the federation level, the degradation values associated with the three delivered model capacities are combined according to their corresponding client population sizes:
+\begin{equation}
+    D_m^{\mathrm{fed}}(W) =
+    \sum_{k\in\{\mathrm{S,M,L}\}}
+    \frac{|\mathcal{U}_k|}{N}
+    D_{m,k}(W).
+    \label{eq:federation_degradation}
+\end{equation}
+
+Since clients are equally distributed across the three model capacities, $|\mathcal{U}_k|/N=1/3$ for each capacity.
+
+The corresponding homogeneous reference is constructed using the same capacity weights across the three independent FedAvg configurations. Consequently, the federation-level excess degradation is given by
+\begin{equation}
+    \Phi_m^{\mathrm{fed}}(W) =
+    \frac{1}{3}
+    \sum_{k\in\{\mathrm{S,M,L}\}}\Phi_{m,k}(W).
+    \label{eq:federation_excess_degradation}
+\end{equation}
+
+Federation-level measures are complemented by capacity-specific measures (Table~\ref{tab:capacity}) to account for differences that may not be reflected in the aggregate performance.
+
+The gap between the most and least affected capacities within a run is defined as
+\begin{equation}
+    G_m(W) =
+    \max_k D_{m,k}(W) - \min_k D_{m,k}(W),
+    \label{eq:capacity_disparity}
+\end{equation}
+and is compared with the corresponding gap across the three homogeneous FedAvg references.
+
+To examine the influence of statistical heterogeneity on the capacity-matched comparisons, we additionally calculate
+\begin{equation}
+    \Psi_{m,k}(W) =
+    \Phi_{m,k}^{\mathrm{HSM-HS}}(W)
+    -
+    \Phi_{m,k}^{\mathrm{HM-HOM}}(W).
+    \label{eq:statistical_heterogeneity_contrast}
+\end{equation}
+
+This secondary contrast quantifies the change in capacity-matched excess degradation between the non-IID and IID settings. As a comparative reference, the degradation of FedAvg under HS is also compared with that under HOM.
+
+\textit{4) Server-side learning and validation evaluation (H2):}
+To evaluate H2, poisoning-induced degradation under FedDF and DC-FL is compared with that obtained under ClusterFedAvg, which serves as the architecture-specific aggregation reference without cross-architecture knowledge transfer.
+
+For each model capacity $k$, the server-side learning contrast is defined as
+\begin{equation}
+    \Gamma_{m,k}(W) =
+    D_{m,k}(W)
+    -
+    D_{\mathrm{ClusterFedAvg},k}(W),
+    \label{eq:server_learning_contrast}
+\end{equation}
+where $m\in\{\mathrm{FedDF,DC\text{-}FL}\}$.
+
+Positive values indicate greater degradation relative to ClusterFedAvg, whereas negative values indicate lower degradation. Federation-level comparisons are obtained by applying the same capacity weighting defined in (\ref{eq:federation_degradation}).
+
+For the supplementary comparison of DC-FL with and without validation described in Section~\ref{subsec:research_hypotheses}, the validation-policy contrast for model capacity $k$ is defined as
+\begin{equation}
+    V_k(W) =
+    D_{\mathrm{V0},k}(W)
+    -
+    D_{\mathrm{S4},k}(W).
+    \label{eq:validation_policy_contrast}
+\end{equation}
+
+Positive values of $V_k(W)$ indicate lower degradation under the validation-based configuration, whereas negative values indicate greater degradation. The same capacity weighting is applied to obtain the federation-level contrast.
+
+\textit{5) Temporal impact and residual loss:}
+To examine the temporal behaviour of poisoning, evaluation is performed over two fixed windows: the final 32 rounds of the poisoning period, $W_{\mathrm{I}}$, and the final 32 rounds of training, $W_{\mathrm{L}}$ (Table~\ref{tab:evaluation_windows}).
+
+\begin{table}[t]
+    \centering
+    \caption{Primary temporal evaluation windows.}
+    \label{tab:evaluation_windows}
+    \small
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Domain} &
+        \textbf{Impact} &
+        \textbf{Residual loss} \\
+        \hline
+        Intrusion detection & 65--96 & 225--256 \\
+        Image classification & 65--96 & 161--192 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The poisoning impact is defined as $I = D(W_{\mathrm{I}})$, and the residual loss after the benign follow-up phase as $L = D(W_{\mathrm{L}})$. Degradation is described as persistent when $L$ is at least $10$~pp. This threshold is exploratory.
+
+Given the periodic nature of rolling submodel extraction in FedRolex, window coverage of a complete rotation is considered. For 5G-NIDD, one rotation spans 32 rounds and is covered by the primary windows. For the image datasets, one rotation spans 64 rounds, and a supplementary window of rounds 33--96 is used. For ToN-IoT, one rotation spans 128 rounds and exceeds the poisoning period, so its impact cannot be evaluated over a complete rotation.
+
+\textit{6) Class-specific and targeted poisoning evaluation:}
+Aggregate classification metrics may conceal differences in poisoning impact across individual classes, particularly under targeted adversarial objectives and imbalanced class distributions.
+
+For each class $c\in\mathcal{Y}$, recall is $TP_c/(TP_c+FN_c)$. Recall degradation and per-class F1-score degradation are calculated as in (\ref{eq:absolute_degradation}), using the corresponding class-specific score.
+
+Let $s$ and $t$ denote the predefined source and target classes, respectively. For a given communication round $r$, the directional misclassification rate is defined as
+\begin{equation}
+    Q_{s\rightarrow t}^{r} =
+    \frac{
+    \sum_{(x,y)\in\mathcal{D}_{\mathrm{dev}}}
+    \mathbb{I}(y=s,\hat{y}^{r}(x)=t)
+    }{
+    \sum_{(x,y)\in\mathcal{D}_{\mathrm{dev}}}
+    \mathbb{I}(y=s)
+    },
+    \label{eq:directional_error}
+\end{equation}
+where $\hat{y}^{r}(x)$ denotes the predicted class associated with input $x$ at communication round $r$.
+
+To account for misclassification between the source and target classes under benign learning, the excess directional misclassification, also referred to as attack success, is defined as
+\begin{equation}
+    M_{s\rightarrow t}(W) =
+    100\left[
+    Q_{s\rightarrow t}^{\mathrm{p}}(W)
+    -
+    Q_{s\rightarrow t}^{\mathrm{b}}(W)
+    \right],
+    \label{eq:excess_directional_error}
+\end{equation}
+where $Q_{s\rightarrow t}^{\mathrm{p}}(W)$ and $Q_{s\rightarrow t}^{\mathrm{b}}(W)$ denote the mean directional misclassification rates under the poisoned and matched benign configurations over window $W$, respectively.
+
+Positive values indicate an increase in source-to-target misclassification relative to the benign reference.
+
+For label flipping towards the benign class in the intrusion detection datasets, the primary measure is evasion, also referred to as missed attack traffic and defined as the proportion of all attack traffic classified as benign. Let $c_0$ denote the benign class. The evasion rate at round $r$ is
+\begin{equation}
+    A^{r} =
+    \frac{\sum_{(x,y)\in\mathcal{D}_{\mathrm{dev}}}\mathbb{I}(y\neq c_0,\hat{y}^{r}(x)=c_0)}
+    {\sum_{(x,y)\in\mathcal{D}_{\mathrm{dev}}}\mathbb{I}(y\neq c_0)},
+    \label{eq:evasion_rate}
+\end{equation}
+and the increase in evasion over window $W$ is
+\begin{equation}
+    A_{\mathrm{ev}}(W) = 100\left[A^{\mathrm{p}}(W)-A^{\mathrm{b}}(W)\right],
+    \label{eq:evasion_increase}
+\end{equation}
+where $A^{\mathrm{p}}(W)$ and $A^{\mathrm{b}}(W)$ denote the mean evasion rates under the poisoned and matched benign configurations. The false alarm rate is the proportion of benign traffic classified as an attack.
+
+Macro-F1 degradation is the primary measure for random label flipping, sign flipping and Gaussian noise, and is also reported for the source-to-target label flipping attack on the intrusion detection datasets. The increase in evasion is the primary measure for label flipping towards the benign class and its boosted variant on the intrusion detection datasets. Excess directional misclassification is the primary measure for targeted label flipping and its boosted variant on the image classification datasets. To compare targeted poisoning across all four datasets (RQ5), excess directional misclassification is also reported for HTTPFlood to Benign on 5G-NIDD and DDoS to normal on ToN-IoT.
+
+For attacks evaluated using evasion or directional misclassification, the capacity-matched, server-side learning and, where applicable, validation-policy contrasts are calculated by substituting the corresponding measure for macro-F1 degradation.
+
+As an exploratory measure, the mean update length of malicious clients is divided by that of honest clients over rounds $65$--$96$.
+
+\subsection{Statistical Analysis and Experimental Controls}
+\label{subsec:statistical_analysis}
+
+The statistical analysis is designed to account for variability across experimental repetitions, differences in benign learning performance and dependencies arising from the matched experimental configurations.
+
+\textit{1) Statistical unit and paired analysis:}
+The main experiments are conducted using the five random seeds defined in Section~\ref{subsec:training_configuration}. Each matched seed block constitutes one statistical repetition.
+
+The poisoning-induced degradation and corresponding hypothesis-specific contrasts are first calculated within each matched seed before aggregating across experimental repetitions. This preserves the pairing between benign and poisoned configurations and between the corresponding homogeneous and heterogeneous configurations.
+
+Individual clients, model capacities, classes and communication rounds are not treated as independent statistical repetitions. Comparisons are not mutually independent, as they share benign references, random seeds, training populations and malicious clients, which are nested across the three malicious-client proportions. These dependencies are considered when interpreting the results.
+
+\textit{2) Interval estimation and direction of effects:}
+Absolute effect estimates expressed in percentage points are the primary basis for interpreting H1 and H2. Let $\theta_j$ denote a contrast obtained for the $j$th matched seed, and let $\bar{\theta}$ and $s_\theta$ denote the mean and sample standard deviation over $n$ seeds. A $95\%$ confidence interval based on the $t$-distribution is calculated as
+\begin{equation}
+    \bar{\theta} \pm t_{0.975,\,n-1}\frac{s_\theta}{\sqrt{n}},
+    \label{eq:confidence_interval}
+\end{equation}
+where $t_{0.975,4}=2.776$ for five seeds and $t_{0.975,9}=2.262$ for ten seeds. The same calculation is applied to the federation-level contrasts and to the gap between capacities. The intervals are descriptive. No significance tests are performed and no $p$-values are reported, given the limited number of independent repetitions and the dependencies between comparisons.
+
+An effect is described as having a clear direction, or simply as clear, only if all five seeds agree in sign and the confidence interval excludes zero. Otherwise, it is reported as having no clear direction, which is not interpreted as evidence of no effect or of equivalence. No direction is assigned when collapsed runs are excluded and fewer than five seeds remain. A clear direction does not imply practical importance, and the magnitude of each effect is therefore always reported.
+
+As no correction for multiple comparisons is applied, the number of comparisons is reported together with the number of clear directions expected by chance, estimated by randomly reversing the signs of complete seeds.
+
+\textit{3) Benign model qualification:}
+Differences in model capacity, statistical heterogeneity and aggregation mechanisms may result in substantial differences in benign classification performance. Configurations exhibiting weak benign performance may have limited scope for further measurable degradation under poisoning.
+
+For the image classification datasets, a model capacity within a configuration is identified as weak when its mean benign macro-F1 over rounds 65--96 is below $30\%$ in any seed. Such models are retained in all averages. Limited degradation of these models is not considered evidence of robustness.
+
+\textit{4) Treatment of collapsed and incomplete runs:}
+A run is considered collapsed when training stops because model parameters, submissions or their recorded norms are no longer finite, and a second attempt under the same settings stops in the same round. Any other interruption is treated as a technical failure and repeated.
+
+A collapsed run constitutes an experimental outcome. It is not dropped, replaced or repeated under milder settings. The number of collapsed runs and the corresponding rounds are reported for each configuration.
+
+Where runs collapsed, the mean of the remaining runs is reported without an interval, or only the number of remaining runs is given. No clear direction is assigned in these cases.
+
+\textit{5) Sensitivity analysis:}
+Sensitivity analyses are exploratory and are reported separately from the primary comparisons. To examine the influence of individual seeds, selected contrasts are recalculated five times, leaving out one seed each time. The outcomes of these analyses are not used to redefine the primary evaluation criteria.
+
+For the image datasets, a clear difference in macro-F1 degradation is considered supported only if relative degradation shows the same clear direction. For FedRolex, it must also hold over a complete rotation (rounds 33--96). These checks were adopted after examining the first image results.
+
+\textit{6) Reproducibility and experimental controls:}
+Initial model states, client identities, data ordering and corresponding random streams are matched where compatible with the underlying model architectures and learning procedures. Differences required by the native aggregation mechanisms are retained as part of their respective experimental configurations.
+
+No additional poisoning defence is introduced. The native aggregation, distillation and validation procedures associated with each experimental configuration are retained throughout the corresponding trajectory.
+
+Experimental configurations, random seeds, client allocations, model states, confusion matrices and server-side decision records are retained to support reproducibility and subsequent verification.
+
+For the intrusion detection datasets, each poisoned run and its matched benign reference are executed on the same workstation and software environment.
+
+The weak-model and collapse criteria for the image classification datasets were established after examining benign results and before examining attacked results from the main experiments. For the intrusion detection datasets, the collapse criterion was adopted after two collapsed runs had been identified, but before any poisoning-induced degradation from the main experiments was summarised. It was subsequently clarified to include non-finite recorded norms, before any sign-flipping results were examined. The criterion for clear directions was established after the benign results and a small subset of attacked results, limited to label flipping towards the benign class and its boosted variant, had been examined. All registered H1 and H2 comparisons are reported irrespective of their outcome.
+
+\textit{7) Supplementary experiments:}
+Selected findings are repeated with five new seeds (1009, 1013, 1019, 1021 and 1031): the effect of non-IID data, the comparison of ClusterFedAvg with FedAvg, and the effect of server-side training. The new seeds are first analysed separately. Across all ten seeds, a clear direction requires at least nine seeds to agree and the interval to exclude zero.
+
+Two analyses examine attacker placement with three malicious clients. First, all three belong to the same capacity tier, using the image datasets under HM. Second, under HS and FedAvg with the Medium model, they are either the three clients holding most samples of a class or three clients holding none. Three and nine randomly selected malicious clients serve as further references.
+
+HTTPFlood is used as an additional source class for label flipping towards Benign on 5G-NIDD, with and without boosting. Predictions were recorded before execution for the new seeds, HTTPFlood and class-ownership experiments.
